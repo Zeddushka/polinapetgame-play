@@ -530,12 +530,12 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.8"></main>
+    <main id="stage" data-version="0.1.9"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="8-a24d54e00c907e2f">
+  <script data-build="9-793bbab0a70c7920">
 (() => {
   'use strict';
 
@@ -4384,15 +4384,17 @@ dialog .feature {width:70px;margin:auto}
     if(name==='Мама')for(const x of [6,26])r(x,20,2,3,sun);
   }
   // Для общего фото сохраняем цвета, причёски и аксессуары из телефонной книги.
-  function guest(c,name,x,y) {
+  function guest(c,name,x,y,scale,held) {
     c.save();
     c.translate(x,y);
+    c.scale(scale,scale);
     const {r,box,oval,heart}=paint(c);
     const [hair,glint,shirt]=avatars[name];
     const grandma=name==='Бабушка', grandpa=name==='Дедушка', mother=name==='Мама', father=name==='Папа';
     const glasses=grandma||grandpa||name==='Лёша';
     const adult=grandma||grandpa||mother||father;
-    const girl=name==='Ева'||name==='Алёна'||name==='Тея';
+    const polina=name==='Поля';
+    const girl=polina||name==='Ева'||name==='Алёна'||name==='Тея';
     const skin='#ffcd98', light='#ffe2b6', warm='#ed9275', denim='#47568a';
     const head=adult?19:17, size=adult?16:15;
     function tuft(a,b,w,h) {
@@ -4404,25 +4406,42 @@ dialog .feature {width:70px;margin:auto}
       oval(a,b,2,2,ink);oval(a,b,1,1,color);
     }
 
-    // У сидящих на траве друзей из-под свитера видны коленки.
-    const seated=name==='Алёна'||name==='Тея';
-    if(!adult){
-      for(const d of [-1,1]) {
-        const knee=d*(seated?12:9), bottom=seated?54:63;
-        oval(knee,bottom-5,13,14,ink);oval(knee,bottom-5,12,13,denim);
-        oval(knee,bottom-7,10,7,'#6677a7');r(knee-3,bottom-9,6,1,'#93a2c2');
-      }
-    }
-    oval(0,37,head+5,23,ink);oval(0,37,head+3,22,shirt);
-    oval(0,37,head+3,22,'#66275f44');oval(-1,34,head+2,21,shirt);
-    oval(-3,33,head-2,15,'#fff7dd36');
+    // У всех одна поза стоя. Точка привязки — середина лица.
+    const foot=adult?110:held?83:96;
+    const skirt=name==='Ева'||name==='Тея';
+    const trousers=skirt?'#fbdfa7':name==='Алёна'?'#844c79':name==='Матвей'?'#355a87':denim;
+    oval(0,foot,19,3,'#793e615e');
     for(const d of [-1,1]) {
-      if((name==='Вова'&&d<0)||(name==='Лёша'&&d>0))continue;
-      const a=d*(head-1);
-      oval(a,38,7,16,ink);oval(a,38,6,14,shirt);
-      r(a-5,40,11,3,white);r(a-3,28,2,8,'#fffcea6e');
-      oval(a,50,6,5,ink);oval(a,50,5,4,skin);oval(a-1,49,4,3,light);
-      r(a-2,51,1,2,warm);r(a+1,51,1,2,warm);
+      const a=7*d,b=a+2*d;
+      box(a-5,50,11,foot-53,trousers);
+      r(a-4,56,3,foot-67,'#d7eaff40');r(a+3,57,2,foot-62,'#42294459');
+      box(a-6,foot-12,13,5,skirt?white:trousers);r(a-5,foot-11,9,1,'#ffffff77');
+      box(b-7,foot-7,15,8,ink);box(a-5,foot-9,11,7,shirt);
+      r(b-6,foot-5,13,4,shirt);r(a-3,foot-7,6,1,white);
+      r(a-3,foot-5,6,1,white);r(b-6,foot-3,13,3,white);r(b-5,foot-1,11,1,'#d0b6c4');
+      r(b+6*d,foot-6,1,2,ink);
+    }
+    box(-13,45,27,17,trousers);r(-11,57,23,5,trousers);r(-1,59,3,4,ink);
+    if(skirt){
+      for(let j=0;j<13;j++){
+        const w=14+Math.floor(j/3);
+        r(-w,50+j,w*2+1,1,ink);
+        r(1-w,50+j,w*2-1,1,shirt);
+        for(const a of [-2,-1,0,1,2])r(a*Math.floor(w/3)-1,50+j,2,1,'#6b38613d');
+      }
+      r(-18,63,37,1,ink);r(-16,60,33,1,white);
+    }
+    oval(0,29,17,15,ink);oval(0,29,16,14,shirt);
+    box(-15,27,31,29,shirt);r(-14,26,29,8,shirt);
+    r(-14,49,29,6,'#66275f38');r(-13,53,27,1,'#fff7dd77');
+    for(const d of [-1,1]) {
+      const a=d*15;
+      oval(a,35,6,14,ink);oval(a,35,5,13,shirt);
+      r(a-4,38,9,2,white);r(a-3,28,2,8,'#fffcea6e');
+      if(!held) {
+        oval(a,50,5,6,ink);oval(a,50,4,5,skin);oval(a-1,49,3,3,light);
+        r(a-2,51,1,2,warm);r(a+1,51,1,2,warm);
+      }
     }
     oval(0,18,8,7,white);oval(0,16,6,6,warm);oval(0,16,6,5,skin);
     if(father) {
@@ -4452,6 +4471,15 @@ dialog .feature {width:70px;margin:auto}
       r(-9,36,19,2,'#fffbe888');
     }
 
+    if(polina) {
+      for(let i=0;i<5;i++)tuft(14+i,5+5*i,5,5);
+      box(14,26,9,5,white);
+      for(const d of [-1,1])for(let i=0;i<10;i++){
+        const a=d*13;
+        r(a-Math.floor(i/2),i-22,1+2*Math.floor(i/2),1,ink);
+        if(i>2)r(a-Math.floor(i/2)+1,i-22,2*Math.floor(i/2)-1,1,pink);
+      }
+    }
     if(mother)for(let i=0;i<3;i++)tuft(12+i*2,4+i*8,9,8);
     if(grandma||father) {
       tuft(-4,-18,9,8);r(-11,-15,14,2,grandma?pink:ink);
@@ -4468,13 +4496,14 @@ dialog .feature {width:70px;margin:auto}
       const a=d*size;
       oval(a,5,4,5,ink);oval(a,5,3,4,skin);oval(a+d,5,1,2,warm);
       if(mother)button(a+d,10,sun);
+      if(polina)button(a+d,10,blue);
     }
     oval(0,2,size+1,16,ink);oval(0,2,size,15,skin);
     oval(-1,3,size-2,12,light);
     // Пробор и блики на чёлке.
     for(let i=-size;i<=size;i++) {
       const dy=Math.floor(i*i/38);
-      const end=(name==='Ева'||name==='Тея')?-4+Math.floor(Math.abs(i)/8):
+      const end=polina?-11+Math.floor(Math.abs(i)*.78):(name==='Ева'||name==='Тея')?-4+Math.floor(Math.abs(i)/8):
         -10+Math.floor(Math.abs(i+4)*.43);
       r(i,-15+dy,1,18+end-dy,'#e39b7b');
       r(i,-15+dy,1,16+end-dy,ink);
@@ -4513,7 +4542,7 @@ dialog .feature {width:70px;margin:auto}
         box(a-6,-1,13,10,'#ffeecc');r(a-4,0,4,1,white);r(a-5,1,2,2,white);
         r(-1,2,3,2,ink);r(d*14-1,1,3,2,ink);
       }
-      if(name==='Матвей'||name==='Тея'||(name==='Вова'&&d>0)) {
+      if(polina||name==='Матвей'||name==='Тея'||(name==='Вова'&&d>0)) {
         for(let j=-3;j<=3;j++)r(a+j,2+Math.floor(j*j/4),1,2,ink);
       } else {
         r(a-2,2,5,4,ink);r(a-1,1,3,6,ink);r(a-1,5,3,1,'#975766');
@@ -4525,6 +4554,19 @@ dialog .feature {width:70px;margin:auto}
     if(name==='Матвей'||name==='Вова'||father)r(-3,10,7,1,white);
     if(grandpa)for(const d of [-1,1]){
       oval(d*3,10,4,2,'#84799f');oval(d*3,9,4,2,hair);r(d*3-2,8,4,1,glint);
+    }
+    if(name==='Вова'){
+      // Знак победы у плеча.
+      oval(-13,37,7,8,ink);oval(-13,37,6,7,shirt);
+      box(-18,31,11,6,white);
+      for(const d of [-1,1])for(let i=0;i<10;i++){
+        const a=-13+d*(5-Math.floor(i/3));
+        r(a-2,17+i,5,1,ink);
+        if(i)r(a-1,17+i,3,1,light);
+      }
+      oval(-13,29,6,5,ink);oval(-13,29,5,4,skin);oval(-13,28,4,3,light);
+      r(-15,27,1,3,warm);r(-12,27,1,3,warm);
+      oval(-9,29,2,2,warm);oval(-9,28,2,2,light);
     }
     c.restore();
   }
@@ -4576,129 +4618,52 @@ dialog .feature {width:70px;margin:auto}
     r(6,210,205,2,white);r(6,213,205,2,'#ef7f78');
     for(let x=8;x<210;x+=4)r(x,215,2,3,white);
 
-    oval(108,174,88,10,'#c5736959');
     for(const d of [-1,1]){
-      oval(108+d*75,185,24,5,'#c5736959');
       for(let i=0;i<4;i++){
         const x=108+d*(85+8*i),y=221-4*i;
         oval(x,y+3,10,6,'#40945a');oval(x,y,9,5,'#70c84e');oval(x-1,y-2,7,3,'#ade961');
         r(x-1,y-7,3,7,i%2?white:'#ff829b');r(x-3,y-5,7,3,i%2?white:'#ff829b');r(x,y-4,2,2,sun);
       }
     }
-
-    guest(c,'Бабушка',43,50);guest(c,'Дедушка',173,50);
-    guest(c,'Мама',86,47);guest(c,'Папа',130,44);
-    guest(c,'Вова',23,85);guest(c,'Лёша',193,86);
-    guest(c,'Матвей',61,91);guest(c,'Ева',155,90);
-    guest(c,'Алёна',35,128);guest(c,'Тея',181,128);
-    // Вова показывает знак победы. Лёша положил руку на плечо Тее.
-    oval(8,125,7,10,ink);oval(8,125,6,9,'#4bbba8');r(4,121,8,2,white);
-    for(let i=0;i<8;i++){
-      const gap=5-Math.floor(i/3);
-      for(const d of [-1,1]){
-        r(6+d*gap,105+i,5,1,ink);
-        if(i)r(7+d*gap,105+i,3,1,'#ffe2b6');
-      }
-    }
-    oval(8,117,6,5,ink);oval(8,117,5,4,'#ffcd98');
-    r(6,115,1,3,'#da856e');r(9,115,1,3,'#da856e');
-    oval(12,117,2,2,'#da856e');oval(12,116,2,2,'#ffe2b6');
-    oval(207,133,7,15,ink);oval(207,133,6,14,'#858be3');r(201,137,12,3,white);
-    oval(201,146,7,5,ink);oval(201,146,6,4,'#ffcd98');oval(201,145,5,3,'#ffe2b6');
-    for(const x of [198,201,204])r(x,147,1,3,'#da856e');
-    // Создаём портрет Поли в целых пикселях. При уменьшении не появятся щели в контурах.
-    const polina=document.createElement('canvas');
-    polina.width=120;polina.height=132;
-    const brush=polina.getContext('2d');
-    brush.translate(-36,0);
-    drawPolina(brush);
-    c.drawImage(polina,60,73,96,106);
+    for(const [name,x,y,scale] of group)guest(c,name,x,y,scale,owners.has(name));
     return canvas;
   }
 
-  function drawPolina(c) {
-    const {r,oval,box}=paint(c);
-    const hair='#683438', warm='#985340', skin='#ffcf99', light='#ffe2ad';
-    const orange='#ff9336', denim='#394572';
-    for(let i=0;i<7;i++) {
-      const x=127+i*3, y=54+i*7;
-      oval(x,y,8,7,ink);oval(x,y,6,6,hair);
-      r(x-(i%2?4:0),y-3,5,3,warm);
-    }
-    oval(147,107,7,10,ink); oval(147,107,5,8,hair);box(139,96,15,6,white);
-    for(const d of [-1,1]) {
-      const x=96+d*27;
-      for(let j=0;j<20;j++) {
-        const w=Math.min(j,11);
-        r(x-w-d*Math.floor(j/3),5+j,w*2+2,1,ink);
-        if(j>=5) r(x-d*Math.floor(j/3)-w+4,5+j,w*2-6,1,'#ff869d');
-      }
-    }
-    oval(96,44,37,33,ink);oval(96,44,35,31,hair);
-    // Ушки частично скрыты за щёчками, серьги видны под мочками.
-    for(const d of [-1,1]) {
-      const x=96+d*31;
-      oval(x,52,5,7,ink);oval(x,52,4,5,skin);
-      oval(x+d,52,2,3,'#ec9179');oval(x,53,2,2,skin);
-    }
-    oval(96,46,32,31,ink);oval(96,47,30,29,skin);
-    oval(95,48,28,25,light);
-    for(const d of [-1,1]) {
-      const x=96+d*32;
-      box(x-2,56,5,7,white);r(x-1,59,3,3,blue);
-      // Side bangs and a streak of sunlight on the fringe.
-      for(let i=0;i<32;i++) {
-        const dx=d*i;
-        const top=15+Math.round(.016*i*i), end=22+Math.round(i*.75);
-        r(96+dx,top,2,end-top+2,ink);
-        r(96+dx,top,2,end-top,hair);
-        if(i>2&&i<23) r(96+dx,17+Math.floor(i*.55),2,3,warm);
-        if(i>10&&i<16)r(96+dx,17+Math.floor(i*.55),2,1,'#d58a45');
-      }
-      const eye=96+d*13;
-      for(let j=-7;j<=7;j++) {
-        const y=Math.floor(j*j/10);
-        r(eye+j,39+Math.floor(j*j/19),1,2,hair);
-        r(eye+j,48+y,1,3,ink);
-      }
-      oval(96+d*18,58,6,3,'#ffab91');
-      for(let i=0;i<3;i++)r(96+d*18+i*3-3,57,1,2,'#ee777a');
-    }
-    r(95,55,3,2,'#f8bc8d');
-    oval(96,63,7,4,ink);r(89,59,15,2,light);
-    oval(96,65,4,2,pink);
-    // Folded jeans, the orange jacket and her little pink watch.
-    for(const d of [-1,1]) {
-      const x=96+d*25;
-      oval(x,115,23,14,ink);oval(x,115,21,12,denim);
-      oval(x,111,18,7,'#5171a8');r(x-6,120,14,2,'#6692c4');
-      oval(x,93,15,20,ink);oval(x,93,13,18,orange);
-      r(x+(d<0?-9:7),86,3,11,sun);
-      r(x-12,88,24,3,white);r(x-12,91,24,2,'#f35863');
-      box(x-11,98,22,12,white);
-    }
-    box(78,75,37,43,white);
-  }
+  // Два ряда. Все дети впереди нарисованы в одном масштабе.
+  const group=[
+    ['Вова',20,68,.875],['Бабушка',55,62,.875],['Мама',90,59,.875],
+    ['Папа',126,50,.875],['Дедушка',161,60,.875],['Лёша',196,69,.875],
+    ['Алёна',24,120,1],['Матвей',66,116,1],['Поля',108,121,1],
+    ['Ева',150,118,1],['Тея',192,121,1]
+  ];
+  const owners=new Map(Object.entries(Game.pets).map(([kind,[,name]])=>[name,kind]));
 
   function reunion(c,pet,t) {
     c.drawImage(photo ||= picnic(),0,0,216,222);
     const {r,oval,box,spark}=paint(c);
-    Art.pet(c,{...pet,aura:null},108,169,1.2,t,'idle');
-    for(const x of [92,124]) {
-      oval(x,160,7,6,ink);oval(x,160,6,4,'#ffcf99');oval(x-1,159,5,3,'#ffe2ad');
-      r(x-2,161,1,3,'#ea8f77');r(x+1,161,1,3,'#ea8f77');
+    // Рукава за зверьком, руки обнимают его поверх шерсти.
+    for(const [name,x,y,scale] of group) {
+      const kind=owners.get(name);
+      if(!kind)continue;
+      c.save();
+      c.translate(x,y);
+      c.scale(scale,scale);
+      for(const d of [-1,1]){
+        oval(d*14,46,6,6,ink);oval(d*14,46,5,5,avatars[name][2]);
+        box(d*14-4,43,9,9,white);
+      }
+      Art.pet(c,pet.kind===kind?{...pet,aura:null}:{kind},0,53,1,t+x/100,'idle',x<108);
+      for(const d of [-1,1]){
+        const a=d*11;
+        oval(a,48,5,4,ink);oval(a,48,4,3,'#ffcf99');oval(a-1,47,3,2,'#ffe2ad');
+        r(a-1,49,1,2,'#ea8f77');r(a+1,49,1,2,'#ea8f77');
+      }
+      if(name==='Поля'){
+        box(13,44,7,7,pink);box(14,45,5,5,blue);r(15,46,1,1,white);
+      }
+      c.restore();
     }
-    box(126,153,10,8,pink);box(128,154,6,6,blue);r(129,155,2,1,white);
-    // Любимец игрока на руках у Поли. Остальные пятеро сидят перед ней.
-    const pets=['corgi','chick','owlcat','bunny','bear','kitten'].filter(kind=>kind!==pet.kind);
-    const places=[[24,184],[65,200],[108,211],[151,200],[192,184]];
-    for(const [i,[x,y]] of places.entries()) {
-      Art.pet(c,{kind:pets[i]},x,y,1.15,t+i*.64,'idle',i<2);
-    }
-    for(const d of [-1,1]) {
-      spark(108+d*14,9+Math.round(Math.sin(t*2)*2));
-      spark(108+d*72,197+Math.round(Math.sin(t*2+d)*2));
-    }
+    for(const d of [-1,1])spark(108+d*14,9+Math.round(Math.sin(t*2)*2));
   }
   // Спокойный эфир с городского пруда. Город и берег рисуем один раз.
   let park;
@@ -7344,7 +7309,7 @@ dialog .feature {width:70px;margin:auto}
   function reunion(fromWall=false) {
     if(!Game.progress(save).photo)return;
     const picture='<canvas width="432" height="444" aria-label="Полина с семьёй, друзьями и всеми питомцами"></canvas>';
-    if(fromWall)show('photo','<h1>Семейное фото</h1>'+picture+btn('home','Закрыть'));
+    if(fromWall)show('photo',picture+btn('home','Закрыть'));
     else show('ending center','<h1>Снова дома!</h1>'+picture+
       '<p>Спасибо за игру, следующая игра обязательно будет!</p>'+primary('home','Домой'));
     const c=ctx(stage.querySelector('canvas'));
