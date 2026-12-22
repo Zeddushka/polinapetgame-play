@@ -558,13 +558,13 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.11"></main>
+    <main id="stage" data-version="0.1.12"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <dialog id="training" aria-label="Режим тестирования"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="11-74c29ff91b193fcf">
+  <script data-build="12-049ffc46d5da3f47">
 (() => {
   'use strict';
 
@@ -2610,23 +2610,23 @@ dialog .feature {width:70px;margin:auto}
   const tricks = ['pan','pollen','ball'];
   const damage = level=>level<=3?1:level<=7?2:3;
   const moves = {
-    sneeze:{aim:'А-а-а…', fire:'Апчхи!', weak:'Где платок?',
+    sneeze:{aim:'А-а-а…', fire:'Апчхи!',
       tip:'Прицел замрёт на «Апчхи!». Убеги с мишени и коснись Чихуна.'},
-    specs:{aim:'Целюсь!', fire:'Выстрел!', weak:'Всё запотело!',
+    specs:{aim:'Целюсь!', fire:'Выстрел!',
       tip:'Уйди с красной мишени. Пока он протирает очки, царапни спереди!'},
-    roll:{aim:'Надуваюсь!', fire:'Качусь!', weak:'Сдуваюсь…', cue:'inflate', sound:'rush', rest:'deflate',
+    roll:{aim:'Надуваюсь!', fire:'Качусь!', cue:'inflate', sound:'rush', rest:'deflate',
       tip:'Сойди со стрелок. Когда костюм сдуется, кусай за бок!'},
-    pan:{aim:'Задний ход!', fire:'Бип-бип!', weak:'А где сковородка?!', sound:'rush', rest:'clang',
+    pan:{aim:'Назад!', fire:'Бип-бип!', sound:'rush', rest:'clang',
       tip:'Уйди со следов. Сковородка застрянет в заборе. Кусай сзади!'},
-    pollen:{aim:'Сонная пыльца!', fire:'Аромат!', weak:'Хр-р-р…', sound:'pollen', rest:'sleep',
+    pollen:{aim:'Пыльца!', fire:'Усни!', sound:'pollen', rest:'sleep',
       tip:'Убеги за полоски. Когда он сам уснёт, коснись его!'},
-    stomp:{aim:'Затопаю!', weak:'Сапог застрял!',
+    stomp:{aim:'Затопаю!',
       tip:'Уйди с отпечатков сапог. После третьего топота атакуй!'},
-    ball:{aim:'Лови мяч!', fire:'Липучка!', weak:'Склеились!', sound:'throw', rest:'sticky',
+    ball:{aim:'Лови!', fire:'Липучка!', sound:'throw', rest:'sticky',
       tip:'Сойди с пунктира. Мяч отскочит обратно и склеит ему перчатки.'},
-    slide:{aim:'Намылю!', fire:'Скольжу!', weak:'Ой, упал!', sound:'skid', rest:'plop',
+    slide:{aim:'Намылю!', fire:'Скольжу!', sound:'skid', rest:'plop',
       tip:'Перейди на сухую траву. Когда он сядет в пену, коснись его!'},
-    dragon:{aim:'Три сопла!', fire:'Залп!', weak:'Шлем сполз!', sound:'dragon', rest:'armor',
+    dragon:{aim:'Заряжаю!', fire:'Залп!', sound:'dragon', rest:'armor',
       tip:'Беги к бабочкам. После залпа шлем закроет ему глаза. Атакуй!'}
   };
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -2704,8 +2704,7 @@ dialog .feature {width:70px;margin:auto}
       this.path = [];
       this.step = 0;
       this.round = 0;
-      this.note = '';
-      this.noteTime = 0;
+      this.healTime = 0;
       this.blocked = 0;
       this.shade = 0;
       this.sounds = [];
@@ -2715,12 +2714,6 @@ dialog .feature {width:70px;margin:auto}
     stage(name, time) {
       this.phase = name;
       this.time = this.duration = time;
-    }
-
-    say(text, sound = 'tap') {
-      this.note = text;
-      this.noteTime = 1.25;
-      this.sounds.push(sound);
     }
 
     get speed() { return 7 + .35 * (this.stats.speed - 1); }
@@ -2754,7 +2747,6 @@ dialog .feature {width:70px;margin:auto}
       this.safe=[];
       this.trail=null;
       this.power=this.foe.hp*3<=this.maxHP?2:this.foe.hp*3<=this.maxHP*2?1:0;
-      this.noteTime=0;
       this.track();
       const f=this.foe, p=f.aim;
       if (this.charge || this.move==='ball') {
@@ -2799,6 +2791,13 @@ dialog .feature {width:70px;margin:auto}
       this.collide();
     }
 
+    // Номер клетки под движущимся снарядом одинаков для подсказки и столкновения.
+    get trailIndex() {
+      const t=this.progress;
+      const part=this.move==='ball'?1-Math.abs(1-2*t):t;
+      return Math.round(part*this.trail.length)-1;
+    }
+
     // У каждой атаки максимум одно попадание, даже на обратном пути мяча.
     collide() {
       const t=this.progress;
@@ -2814,10 +2813,9 @@ dialog .feature {width:70px;margin:auto}
           this.beat=0;
           this.sounds.push('bounce');
         }
-        const part=ball?1-Math.abs(1-2*t):t;
         // На диагонали округляем номер шага, иначе на границе клеток
         // можно задеть соседнюю клетку, которой не было в предупреждении.
-        hazard=this.trail[Math.round(part*this.trail.length)-1];
+        hazard=this.trail[this.trailIndex];
       }
       if (this.foe.blind || this.struck)return;
       const hit=this.trail ? hazard && splash(this.cell,hazard,this.power)
@@ -2826,7 +2824,8 @@ dialog .feature {width:70px;margin:auto}
         this.struck=true;
         this.hurt={age:0,damage:Math.min(this.hp,damage(this.level))};
         this.hp-=this.hurt.damage;
-        this.say('Ой, клонит в сон…','hurt');
+        this.healTime=0;
+        this.sounds.push('hurt');
         if (!this.hp)this.path=[];
       }
     }
@@ -2894,27 +2893,24 @@ dialog .feature {width:70px;margin:auto}
         const protectedEyes = f.glasses > 0 && this.move!=='dragon' && !this.wiping;
         if (protectedEyes) f.glasses--;
         else f.blind = true;
-        this.impact('scratch',this.stats.claws,protectedEyes ? 'Очки спасли глаза!' : 'Злодей ослеп!',protectedEyes);
+        this.impact('scratch',this.stats.claws,protectedEyes);
       } else if (angle < 0 && f.plate && this.move!=='pan') {
         f.plate--;
-        this.impact('bite',0,'Пластинка на попе слетела!',true);
+        this.impact('bite',0,true);
       } else if (f.suit && !(this.move==='roll'&&angle===0) && !(this.move==='pan'&&angle<0)) {
         f.suit--;
-        this.impact('bite',0,'Защита слетела!',true);
+        this.impact('bite',0,true);
       } else {
         const rear = angle < 0;
-        this.impact(rear ? 'rear' : 'bite',this.stats.teeth + Number(rear),rear ? 'Кусь за жопку!' : 'Кусь!');
+        this.impact(rear ? 'rear' : 'bite',this.stats.teeth + Number(rear));
       }
     }
 
-    impact(kind,damage,message,armor=false) {
+    impact(kind,damage,armor=false) {
       const f = this.foe;
       const dealt = Math.min(f.hp,damage);
       f.hp -= dealt;
-      const exclamation = !dealt ? 'Броня!' : ['Ай!','Попал!','Больно!'][(this.round-1)%3];
-      this.hit = {kind,damage:dealt,armor,exclamation,age:0};
-      this.note = message + (dealt ? '  −' + dealt : '');
-      this.noteTime = this.time;
+      this.hit = {kind,damage:dealt,armor,age:0};
       this.sounds.push(kind);
       if (armor) this.sounds.push('armor');
     }
@@ -2926,8 +2922,6 @@ dialog .feature {width:70px;margin:auto}
       this.foe.blind = false;
       if (!this.hp)return this.stage('sleep',1.2);
       if (this.struck && !this.dartAttack) {
-        this.note='Увернись, чтобы атаковать!';
-        this.noteTime=1.1;
         this.stage('recover',1.1);
         return;
       }
@@ -2938,7 +2932,8 @@ dialog .feature {width:70px;margin:auto}
     heal() {
       if (this.end || !this.hp || this.hp === this.stats.health) return false;
       this.hp = this.stats.health;
-      this.say('Все сердечки на месте!', 'potion');
+      this.healTime=1;
+      this.sounds.push('potion');
       return true;
     }
 
@@ -2961,7 +2956,7 @@ dialog .feature {width:70px;margin:auto}
 
     tick(dt) {
       if (this.end) return;
-      this.noteTime -= dt;
+      this.healTime -= dt;
       this.blocked -= dt;
       if (this.hit) this.hit.age += dt;
       if (this.hurt && (this.hurt.age+=dt)>=1)this.hurt=null;
@@ -3002,45 +2997,47 @@ dialog .feature {width:70px;margin:auto}
       }
     }
 
+    // Пока прицел следует за питомцем, бежать рано. После фиксации
+    // предупреждаем лишь о тех клетках, до которых удар ещё доберётся.
+    get threatened() {
+      if (this.foe.blind || this.struck) return false;
+      if (this.phase==='aim' && this.dartAttack) return false;
+      if (this.phase!=='aim' && this.phase!=='lock' && this.phase!=='fire') return false;
+      const pet=this.cell;
+      if (this.phase!=='fire' || !this.trail) return this.danger.some(q=>equal(q,pet));
+      const ball=this.move==='ball';
+      return this.trail.some((q,i)=>{
+        if (!splash(pet,q,this.power)) return false;
+        if (this.move==='stomp') return 3*this.progress-i<.55;
+        if (ball) return this.progress<.5 || i<=this.trailIndex;
+        return i>=this.trailIndex;
+      });
+    }
+
     foeLine() {
-      if (this.blocked > 0) return 'Я непобедим!';
-      if (this.hit) return this.hit.exclamation;
-      if (this.phase === 'weak') return this.move==='specs'&&!this.wiping?'Перезаряжаю!':moves[this.move].weak;
+      if (this.blocked > 0) return 'shield';
+      if (this.foe.blind && this.foe.hp) return 'blind';
+      if (this.hit?.armor) return this.hit.kind==='scratch'?'glasses':'cracked';
+      if (this.hit) return ['Ай!','Попал!','Больно!'][(this.round-1)%3];
+      if (this.phase === 'weak') return 'Бей!';
       if (this.phase === 'recover') return 'Попал!';
       if (this.phase === 'patrol') return this.level===FOES.length ?
-        {pan:'Сковородку!',pollen:'Дайте цветок!',ball:'Теперь мяч!'}[this.nextMove] : 'Догоню!';
+        {pan:'Сковородку!',pollen:'Цветок!',ball:'Мяч!'}[this.nextMove] : 'Догоню!';
       if (this.phase === 'sleep') return 'Попался!';
-      if (this.foe.blind) return 'Не вижу!';
-      if (this.phase==='aim')return moves[this.move].aim;
-      if(this.move==='stomp')return ['Раз!','Два!','Три!'][this.beat];
-      if(this.move==='ball' && this.beat===0)return 'Ой, обратно!';
+      if (this.phase === 'aim') return moves[this.move].aim;
+      if (this.move==='stomp') return ['Раз!','Два!','Три!'][this.beat];
+      if (this.move==='ball' && this.beat===0) return 'Отскок!';
       return moves[this.move].fire;
     }
 
     petLine() {
-      if (this.phase !== 'strike') return '';
-      if (this.hit.kind === 'rear') return 'КУСЬ ЗА ЖОПКУ!';
-      return this.hit.kind === 'scratch' ? 'Царап!' : 'Кусь!';
-    }
-
-    hint() {
-      if (this.noteTime > 0) return this.note;
-      if (this.phase === 'weak') {
-        if(this.move==='pan')return 'Коснись злодея! Кусай сзади!';
-        if(this.move==='roll')return 'Коснись его сбоку для укуса!';
-        if(this.wiping)return 'Очки сняты! Царапни спереди!';
-        return 'Злодей устал! Коснись его!';
+      if (!this.hp) return 'Z-z-z…';
+      if (this.threatened) return 'Беги!';
+      if (this.hit) {
+        if (this.hit.kind==='rear') return 'КУСЬ!';
+        return this.hit.kind==='scratch' ? 'Царап!' : 'Кусь!';
       }
-      if (this.phase === 'patrol') return this.level===FOES.length?'Главарь меняет трюк!':'Он снова на ногах!';
-      if (this.phase === 'sleep') return 'Глазки закрываются…';
-      if (this.foe.blind) return 'Злодей ослеп и промахнётся!';
-      if (this.power && (this.trail || (this.dartAttack && this.phase !== 'aim'))) return 'Беги за красные полоски!';
-      if (!this.dartAttack) return {
-        roll:'Уйди со стрелок в сторону!',pan:'Сойди со следов!',pollen:'Выбеги за полоски!',
-        stomp:'Уйди с трёх следов!',ball:'Сойди с пути мяча!',slide:'Беги на сухую траву!',
-        dragon:'Беги к бабочкам!'
-      }[this.move];
-      return this.phase === 'aim' ? 'Как рамка покраснеет — беги!' : 'Беги с мишени!';
+      return this.healTime>0?'heal':'';
     }
   }
 
@@ -3079,6 +3076,68 @@ dialog .feature {width:70px;margin:auto}
       }
     }
     return {rect, soft, box, sparkle, oval};
+  }
+
+  const iconLabels = {
+    blind:'Злодей ослеп и промахнётся', shield:'Я непобедим!',
+    glasses:'Очки защитили от царапки', cracked:'Броня приняла удар',
+    heal:'Все сердечки восстановлены'
+  };
+
+  // Рисуем только при смене состояния. Пиксели крупные даже на iPhone SE.
+  function statusIcon(id) {
+    const canvas=document.createElement('canvas');
+    canvas.width=17;
+    canvas.height=15;
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label',iconLabels[id]);
+    const {rect:r,soft,box,sparkle}=pen(canvas.getContext('2d'));
+    if (id==='blind') {
+      for (let j=-5;j<=5;j++) {
+        const w=[8,8,7,6,5,3][Math.abs(j)];
+        r(8-w,7+j,2*w+1,1,ink);
+        if (Math.abs(j)<4) r(10-w,7+j,2*w-3,1,'#fff');
+      }
+      box(4,3,9,9,blue,3);
+      soft(6,5,5,5,ink);
+      r(6,5,2,2,'#fff');
+      for (const edge of [1,0]) for (let i=0;i<13;i++) {
+        r(1+i-edge,13-i,3+edge*2,1,edge?milk:'#d7194d');
+      }
+    } else if (id==='glasses') {
+      r(0,5,17,2,ink);
+      for (const x of [0,9]) {
+        box(x,4,8,8,blue,2);
+        r(x+1,8,6,2,'#4797d9');
+        r(x+2,5,2,2,'#fff');
+        r(x+4,7,1,1,milk);
+      }
+      sparkle(13,3,gold);
+    } else if (id==='heal') {
+      for (const x of [1,8]) box(x,1,8,8,pink,2);
+      for (let i=0;i<8;i++) {
+        r(1+i,7+i,15-2*i,1,ink);
+        if (i<6) r(3+i,7+i,11-2*i,1,pink);
+      }
+      r(4,4,9,4,pink);
+      r(5,6,7,3,'#fff');
+      r(7,4,3,7,'#fff');
+    } else {
+      const cracked=id==='cracked';
+      for (let j=0;j<15;j++) {
+        const w=j<8?6:14-j;
+        const cut=cracked?[0,1,-1,0][Math.floor(j/2)%4]:0;
+        for (let i=-w;i<=w;i++) {
+          const x=Math.abs(i);
+          if (j*3<x) continue;
+          const rim=j*3<x+4 || x===6 || x>=w-1;
+          const color=rim?ink:cracked?'#e78764':i<0?'#64e0ff':'#5392e7';
+          if (!cracked || i!==cut) r(8+i, j,1,1,cracked&&Math.abs(i-cut)===1?ink:color);
+        }
+      }
+      if (!cracked) sparkle(8,7,milk);
+    }
+    return canvas;
   }
 
   // Одинаковая маска у всей банды, разные силуэты, головные уборы и реквизит.
@@ -4009,14 +4068,17 @@ dialog .feature {width:70px;margin:auto}
     const {rect,box}=pen(ctx);
     const digits=[[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7]];
     const step=fight.phase==='fire'?fight.beat:-1;
+    const markers=[];
     fight.trail.forEach((q,i)=>{
       if(i<step)return;
       const x=centre(q.x)-18,y=centre(q.y)-18;
+      markers.push({x,y,w:12,h:16});
       box(x,y,12,16,i===step?gold:milk,2);
       digits[i].forEach((bits,j)=>{
         for(let k=0;k<3;k++)if(bits & (4>>k))rect(x+3+2*k,y+3+2*j,2,2,ink);
       });
     });
+    return markers;
   }
 
   // Вся разметка берётся из тех же клеток, на которых проверяется попадание.
@@ -4264,7 +4326,7 @@ dialog .feature {width:70px;margin:auto}
       ctx.restore();
     }
     window.Art.pet(ctx,pet,px+shake(hurt),py+15,1,t,pose,fight.flip);
-    if (aiming && !f.blind && fight.move==='stomp')stompNumbers(ctx,fight);
+    const markers=aiming && !f.blind && fight.move==='stomp' ? stompNumbers(ctx,fight) : [];
     if ((tracking || phase === 'lock') && !f.blind) {
       const color = tracking ? gold : pink;
       for (const sx of [-1,1]) for (const sy of [-1,1]) {
@@ -4294,7 +4356,7 @@ dialog .feature {width:70px;margin:auto}
       }
     }
     if (fight.shade) rect(0,0,WIDTH,WIDTH,'rgba(49,31,86,'+fight.shade+')');
-    return {x,y,px,py};
+    return {x,y,px,py,markers};
   }
 
   const css = `
@@ -4303,7 +4365,7 @@ dialog .feature {width:70px;margin:auto}
       background:#fff1d2; color:#422944; text-align:center; box-sizing:border-box; }
     .arena .ar-board { flex:1; min-height:0; display:flex; flex-direction:column; gap:7px; }
     .arena .ar-image { position:relative; flex:1; min-height:0; }
-    .arena .ar-image canvas { position:absolute; inset:0; width:100%; height:100%;
+    .arena .ar-image > canvas { position:absolute; inset:0; width:100%; height:100%;
       object-fit:contain; touch-action:manipulation; image-rendering:pixelated; }
     .arena .ar-image.ar-park { overflow:hidden; background:#83c872; border-radius:8px; }
     .arena .ar-image canvas.ar-beyond { top:50%; transform:translateY(-50%); height:auto; pointer-events:none; }
@@ -4335,6 +4397,12 @@ dialog .feature {width:70px;margin:auto}
       bottom:auto; top:50%; left:-6px; transform:translateY(-50%) rotate(135deg); }
     .arena .ar-says[data-side=right]::after { left:auto; right:-6px; transform:translateY(-50%) rotate(-45deg); }
     .arena .ar-pet-says { --bubble:#b4edff; }
+    .arena .ar-says[data-icon] { padding:3px 5px; }
+    .arena .ar-says[data-icon] canvas { width:34px; height:30px; }
+    .arena .ar-says[data-icon=blind] { --bubble:#fffbed; }
+    .arena .ar-pet-says[data-tone=run] { --bubble:#ffb19a; }
+    .arena .ar-pet-says[data-tone=rear] { --bubble:#ffdc55; font-size:clamp(16px,5vw,22px); }
+    .arena .ar-pet-says[data-icon=heal] { --bubble:#92f6c6; }
     .arena .ar-foe-says[data-tone=weak] { --bubble:#92f6c6; }
     .arena .ar-foe-says[data-tone=pollen] { --bubble:#edd1ff; }
     .arena .ar-foe-says[data-tone=danger] { --bubble:#ffb19a; }
@@ -4391,7 +4459,7 @@ dialog .feature {width:70px;margin:auto}
       <div data-screen="paused" hidden>
         <div class="ar-panel ar-help"><h2>${training?'Тестовый бой':'Пауза'}</h2>
           <strong class="ar-advice"></strong>
-          <p>Тап по траве — бежать. Увидишь стрелку — коснись злодея! Спереди — царап, сбоку — кусь, сзади укус сильнее.</p>
+          <p>«Беги!» — коснись чистой травы. «Бей!» — коснись злодея. Спереди — царап, сбоку — кусь, сзади укус сильнее.</p>
         </div>
         <button data-command="resume" class="primary ar-action">Продолжить</button>
         <button data-command="retry" class="ar-action">Начать заново</button>
@@ -4405,7 +4473,7 @@ dialog .feature {width:70px;margin:auto}
     grass.width = grass.height = WIDTH;
     lawn(grass.getContext('2d'));
     const scenery = parkImage();
-    let story, page, ctx, hint, timer, petBar, foeBar, potion, park, foeText, petText;
+    let story, page, ctx, timer, petBar, foeBar, potion, park, foeText, petText;
     let foeDamage, petDamage;
     let last = 0, t = 0, frame, dead = false, paused = false, lastNext = -Infinity;
 
@@ -4442,16 +4510,14 @@ dialog .feature {width:70px;margin:auto}
         <div class="ar-image ar-park"><canvas class="ar-beyond" width="${WIDTH}" height="${WIDTH*2}" aria-hidden="true"></canvas>
         <canvas tabindex="0" data-command="move" width="${WIDTH*2}" height="${WIDTH*2}"
           aria-label="Арена. Стрелки для движения, пробел для атаки, Escape для паузы"></canvas>
-          <div class="ar-says ar-foe-says"></div><div class="ar-says ar-pet-says" hidden></div>
-          <div class="ar-damage ar-foe-damage" hidden></div><div class="ar-damage ar-pet-damage" hidden></div></div>
-        <div class="ar-panel" aria-live="polite"></div>`;
+          <div class="ar-says ar-foe-says" role="status"></div><div class="ar-says ar-pet-says" role="status" hidden></div>
+          <div class="ar-damage ar-foe-damage" hidden></div><div class="ar-damage ar-pet-damage" hidden></div></div>`;
       surroundings(board.querySelector('.ar-beyond').getContext('2d'));
       ctx = board.querySelector('[data-command=move]').getContext('2d');
       // Preserve the 64px pet sprite without changing logical cells or touch coordinates.
       ctx.scale(2,2);
       ctx.imageSmoothingEnabled = false;
       if (byKeyboard) ctx.canvas.focus({preventScroll:true});
-      hint = board.querySelector('.ar-panel');
       timer = board.querySelector('.ar-time');
       petBar = board.querySelector('.ar-hearts');
       foeBar = board.querySelector('.ar-foe-health');
@@ -4470,22 +4536,35 @@ dialog .feature {width:70px;margin:auto}
       bar.lastElementChild.textContent = value + '/' + max;
     }
 
+    function showCue(el,cue,tone) {
+      if (el.dataset.tone!==tone) el.dataset.tone=tone;
+      if (el.dataset.icon===cue || (!el.dataset.icon && el.textContent===cue)) return;
+      el.hidden=!cue;
+      if (iconLabels[cue]) {
+        el.dataset.icon=cue;
+        el.replaceChildren(statusIcon(cue));
+      } else {
+        delete el.dataset.icon;
+        el.textContent=cue;
+      }
+      if (tone==='rear') el.setAttribute('aria-label','КУСЬ ЗА ЖОПКУ!');
+      else el.removeAttribute('aria-label');
+    }
+
     // Учитываем свободные поля вокруг квадратного canvas и размеры реплик в CSS-пикселях.
     // Когда герои стоят друг над другом, нижняя реплика переезжает вбок.
-    function dialogue({x,y,px,py}) {
+    function dialogue({x,y,px,py,markers}) {
       const {phase,foe,move,hit,hurt} = fight;
       if (park.dataset.phase !== phase) {
         park.dataset.phase = phase;
         park.dataset.foe = foe.x+','+foe.y;
         park.dataset.move = move;
       }
-      const tone = fight.blocked > 0 ? 'block' : hit ? 'hit' : phase === 'weak' ? 'weak'
+      const tone = fight.blocked > 0 ? 'block' : foe.blind || hit ? 'hit' : phase === 'weak' ? 'weak'
         : move==='pollen' && phase === 'aim' ? 'pollen' : phase === 'lock' || phase === 'fire' ? 'danger' : '';
-      if (foeText.dataset.tone !== tone) foeText.dataset.tone = tone;
-      for (const [el,text] of [[foeText,fight.foeLine()],[petText,fight.petLine()]]) {
-        if (el.textContent !== text) el.textContent = text;
-        if (el.hidden === !!text) el.hidden = !text;
-      }
+      showCue(foeText,fight.foeLine(),tone);
+      const petCue=fight.petLine();
+      showCue(petText,petCue,petCue==='Беги!'?'run':hit?.kind==='rear'?'rear':'');
       // Возраст самого попадания останавливается на паузе вместе с игрой.
       for (const [el,event] of [[foeDamage,hit],[petDamage,hurt]]) {
         if (el.hidden === !!event) el.hidden=!event;
@@ -4502,6 +4581,10 @@ dialog .feature {width:70px;margin:auto}
       const place=(a,b)=>({x:width/2+(a-WIDTH/2)*scale,y:height/2+(b-WIDTH/2)*scale});
       const enemy=place(x,y), buddy=place(px,py);
       const occupied=[enemy,buddy].map(p=>({x:p.x-16*scale,y:p.y-21*scale,w:32*scale,h:37*scale}));
+      // «Беги!» должно оставлять видимым порядок ударов Топотуна.
+      for (const mark of markers) {
+        occupied.push({...place(mark.x,mark.y),w:mark.w*scale,h:mark.h*scale});
+      }
       function bubble(el,at,gap,event) {
         if (el.hidden) return;
         const rise=event&&!reduced?6:0;
@@ -4560,8 +4643,6 @@ dialog .feature {width:70px;margin:auto}
     }
 
     function paintFight() {
-      const text = fight.hint();
-      if (hint.textContent !== text) hint.textContent = text;
       timer.style.transform = 'scaleX(' + Math.min(1,fight.time/fight.duration) + ')';
       timer.style.background = fight.phase === 'weak' ? '#3ddeb7' : '#ff7663';
       potion.disabled = fight.hp <= 0 || fight.hp === stats.health;
