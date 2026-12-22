@@ -254,7 +254,9 @@ button[aria-pressed=true]:not(.square) {
 .bar>h1 {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .avatar {min-width:0;flex:1;padding:2px 7px 4px;height:49px}
 .avatar canvas {width:38px;flex:none}
-.avatar span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pet-name {min-width:0}
+.pet-name span,.pastime {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pastime {font-size:clamp(11px,3.2vw,14px);line-height:1.16;color:#80505b}
 .money {display:flex;justify-content:center;align-items:center;gap:5px;flex:none;font-size:1.05em}
 button.money {background:#fff1b0;padding:4px 9px 6px}
 .money .ico {width:29px}
@@ -407,6 +409,9 @@ dialog .feature {width:70px;margin:auto}
 }
 @media(max-width:355px) {
   .logo {font-size:22px}
+  .bar .avatar {padding-inline:3px;gap:3px}
+  .avatar canvas {width:29px}
+  .home .bar {gap:5px}
   .roster {padding:0}
   .sheet h1 {font-size:19px}
   .sheet {padding-inline:10px}
@@ -427,12 +432,12 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.4"></main>
+    <main id="stage" data-version="0.1.5"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="4-bcd57ba959787652">
+  <script data-build="5-ab92e26b5a722d05">
 (() => {
   'use strict';
 
@@ -980,7 +985,7 @@ dialog .feature {width:70px;margin:auto}
     }
   }
 
-  function ears(p,kind,fur,sleep,twitch) {
+  function ears(p,kind,fur,sleep,twitch,back=false) {
     const {oval,poly,r}=p;
     const [f,s,h,,,d]=fur;
     if(kind==='chick') {
@@ -995,8 +1000,8 @@ dialog .feature {width:70px;margin:auto}
       if(kind==='bear') {
         const x=i?40:4;
         oval(x,4+lean,21,21,ink); oval(x+2,6+lean,17,17,f);
-        oval(x+4,7+lean,10,4,h); oval(x+5,10+lean,12,12,d);
-        oval(x+7,12+lean,9,8,'#e89078');
+        oval(x+4,7+lean,10,4,h);
+        if(!back) {oval(x+5,10+lean,12,12,d);oval(x+7,12+lean,9,8,'#e89078');}
       } else if(kind==='bunny') {
         if(sleep) {
           const x=i?41:2;
@@ -1005,6 +1010,7 @@ dialog .feature {width:70px;margin:auto}
           shape(ink,14,26,10,10,11,4,15,0,21,0,25,4,28,20);
           shape(s,16,24,12,10,13,5,16,2,20,2,23,5,26,20);
           shape(f,15,22,12,10,14,4,19,2,22,6,23,20);
+          if(back)continue;
           shape('#ef7699',17,21,15,10,16,6,19,6,21,11,22,20);
           r(i?44:17,9+lean,2,9,'#ffb5c3');
         }
@@ -1015,8 +1021,10 @@ dialog .feature {width:70px;margin:auto}
         shape(d,8,24,6,14,6,tip+5,8,tip+2,12,tip+2,17,tip+5,24,14,21,18);
         shape(f,8,19,6,tip+5,9,tip+2,13,tip+3,21,13,17,18);
         shape(h,6,tip+5,9,tip+2,13,tip+3,17,tip+7,11,tip+5,8,tip+6,7,15);
-        shape(owl?'#50316d':'#d05261',9,20,9,tip+6,13,tip+7,19,15,14,19);
-        shape(owl?gold:'#ffa28a',10,tip+8,14,tip+11,16,15,13,13,12,17);
+        if(!back) {
+          shape(owl?'#50316d':'#d05261',9,20,9,tip+6,13,tip+7,19,15,14,19);
+          shape(owl?gold:'#ffa28a',10,tip+8,14,tip+11,16,15,13,13,12,17);
+        }
         shape(i?s:h,8,20,9,15,12,18,12,14,15,16,17,14,19,19);
         if(owl)shape(h,5,16,0,9,7,12,5,8,13,14);
       }
@@ -1134,10 +1142,11 @@ dialog .feature {width:70px;margin:auto}
   }
 
   // На полу питомец сворачивается клубочком и кладёт щёчку на передние лапки.
-  function curled(c,p,kind,special,fur,bob) {
+  function curled(c,p,kind,special,fur,bob,closed,wave,twitch) {
     const [f,s,h,b,l,d]=fur, {oval,r,poly}=p;
     oval(18,28,54,34,ink); oval(20,30,50,30,d);
     oval(21,30,48,27,s); oval(23,30,45,22,f); oval(43,31,20,6,h);
+    c.save();c.translate(0,wave*2);
     if(kind==='kitten'||kind==='owlcat') {
       poly(ink,48,55,62,47,63,38,70,37,74,42,72,54,67,61,49,63);
       poly(f,49,57,64,48,65,40,69,39,72,43,70,54,65,59,50,61);
@@ -1146,9 +1155,10 @@ dialog .feature {width:70px;margin:auto}
       oval(49,44,22,18,ink);oval(51,46,18,14,kind==='bunny'?white:l);
       oval(55,46,14,11,kind==='corgi'?b:h);
     }
+    c.restore();
     c.save();c.translate(-7,12+bob);
-    ears(p,kind,fur,true,0);
-    face(p,kind,fur,true,false);
+    ears(p,kind,fur,closed,twitch);
+    face(p,kind,fur,closed,false);
     c.restore();
     for (const x of [3,34]) {
       oval(x,52,16,12,ink);oval(x+2,54,12,8,d);
@@ -1158,6 +1168,44 @@ dialog .feature {width:70px;margin:auto}
     if(special&&kind!=='bear'&&kind!=='owlcat') {
       oval(46,51,11,11,'#aa3065');oval(47,52,9,9,rose);oval(48,53,7,7,white);
       r(51,54,1,3,'#c63c70');r(51,56,3,1,'#c63c70');
+    }
+  }
+
+  // Питомец со спины. Холодный свет экрана подсвечивает затылок и уши.
+  function viewer(c,p,kind,special,fur,bob,wave,twitch) {
+    const [f,s,h,b,l,d]=fur, {oval,r,poly,box}=p;
+    const cat=kind==='kitten'||kind==='owlcat';
+    const fox=kind==='corgi'&&special;
+    if(cat||fox)tail(p,kind,special,fur,wave);
+    oval(11,29,42,35,ink);oval(13,31,38,31,d);oval(13,34,37,25,s);
+    oval(16,39,29,19,f);oval(18,50,12,5,h);
+    if(kind==='bear'&&special) {
+      box(19,38,26,21,'#2ea399',ink,4);box(22,46,20,11,mint,ink,2);
+      r(27,48,7,2,white);r(36,49,3,4,gold);
+    } else if(kind==='chick'&&special) {
+      box(14,39,36,11,rose,ink,3);r(20,46,16,2,'#ffb3c2');
+    } else if(cat||kind==='corgi') {
+      box(13,34,38,15,cat?teal:rose,ink,4);r(20,45,17,2,cream);
+    }
+    c.save();c.translate(0,bob);
+    ears(p,kind,fur,false,twitch,true);
+    const y=kind==='bunny'?16:10;
+    oval(5,y,54,46-y,ink);oval(7,y+1,50,43-y,d);
+    oval(7,y+1,49,40-y,s);oval(8,y+1,46,35-y,f);
+    oval(13,y+1,36,14,h);oval(14,y+6,32,14,f);
+    oval(20,y+2,17,3,'#c7ffff');
+    oval(14,y+5,4,2,'#e1ffff');oval(39,y+4,6,2,'#e1ffff');
+    if(cat) {
+      for(const x of [19,28,37])poly(d,x,15,x+6,15,x+4,25,x+1,21);
+      if(kind==='kitten')poly('#ffac50',7,17,10,9,22,16,18,24,7,28);
+    }
+    if(kind==='corgi')poly(b,16,38,23,40,29,37,34,39,42,36,46,40,35,44,28,44,16,41);
+    c.restore();
+    if(!cat&&!fox) {
+      const x=32+wave*3;
+      oval(x-10,48,20,17,ink);oval(x-8,50,16,13,l);
+      oval(x-8,50,15,10,kind==='bunny'||kind==='corgi'?b:f);
+      oval(x-5,51,7,3,white);
     }
   }
 
@@ -1171,7 +1219,8 @@ dialog .feature {width:70px;margin:auto}
     canvas.width=84;canvas.height=76;
     const c=canvas.getContext('2d'), p=brush(c);
     const fur=coat[kind];
-    if(pose==='curl') curled(c,p,kind,special,fur,bob);
+    if(pose==='curl'||pose==='rug') curled(c,p,kind,special,fur,bob,closed,wave,twitch);
+    else if(pose==='watch') viewer(c,p,kind,special,fur,bob,wave,twitch);
     else upright(c,p,kind,special,fur,pose,frame,wave,bob,closed,twitch);
     if(frames.size>=128)frames.delete(frames.keys().next().value);
     frames.set(key,canvas);
@@ -1536,7 +1585,11 @@ dialog .feature {width:70px;margin:auto}
     }
     // У кроватки лежит плюшевый зайчонок.
     soft(41,42,12,4,cast);
-    stamp(41,31,[
+    plushBunny(p,41,31);
+  }
+
+  function plushBunny(p,x,y) {
+    p.stamp(x,y,[
       '.oo....oo.', 'oaao..oaao', 'oapo..opao', 'oaaohhoaao',
       '.ohhaaaao.','ohhaaaaaao','oaoaaaaoao','oaaawwaaso',
       '.oswwwwso.','..orrrro..','.oaarraao.','.osawwaso.',
@@ -1956,6 +2009,92 @@ dialog .feature {width:70px;margin:auto}
         {o:'#513276',w:i?'#9df2fa':white});
     }
   }
+  // Утёнок плывёт за сердечком на экране в гостиной.
+  function cartoon(p,t) {
+    const {rect:r,soft,stamp}=p;
+    soft(44,67,25,11,'#8ee4ff');
+    r(44,74,25,3,'#309acc');
+    for(let i=0;i<4;i++)r(65-(6*i+Math.floor(6*t))%21,75+i%2,3,1,'#d7ffff');
+    const x=48+Math.round(Math.sin(t*1.35)*3), y=68+Math.round(Math.cos(t*4));
+    stamp(x,y,[
+      '....ooo..','...oyyyo.','...oyykrr','...oyyyo.','oooyyyo..',
+      'oyhhyyyo.','.oyyyyo..','..oooo...'
+    ],{o:'#914239',k:ink,y:gold,h:cream,r:'#f77645'});
+    stamp(61,68+Math.round(Math.sin(t*3)),heart,heartColors);
+    for(let i=0;i<6;i++)r(44-i*2,78+i*3,25+i*4,3,'#ffec9030');
+  }
+
+  // Свет и тень неподвижны, разноцветные секции мяча вращаются при качении.
+  const ballFrames=[];
+  function ballFrame(index) {
+    if(ballFrames[index])return ballFrames[index];
+    const rows=[];
+    for(let y=-7;y<=7;y++) {
+      let row='';
+      for(let x=-7;x<=7;x++) {
+        const dist=x*x+y*y,angle=Math.atan2(y,x)+Math.PI-index*Math.PI/12;
+        const panel='rywbpw'[(Math.floor(angle*3/Math.PI)+6)%6];
+        row+=dist>54?'.':dist>40?'i':dist<4?'w':y+x>4?panel.toUpperCase():panel;
+      }
+      rows.push(row);
+    }
+    return ballFrames[index]=rows;
+  }
+  const panels={i:ink,w:white,W:'#c9bcdf',r:'#ff547c',R:'#c22860',y:gold,Y:'#ec8927',
+    b:'#46d6f1',B:'#1592d0',p:'#a483ff',P:'#724dc5'};
+  function playBall(ctx,p,animal,x,y,t) {
+    // Удар лапкой, три затухающих отскока, рикошет от клубочка на краю ковра.
+    const phase=t%2.8;
+    const d=phase<1.2?phase/1.2:1-(phase-1.2)/1.6;
+    const bounce=(start,span,h)=>{
+      const u=(phase-start)/span;
+      return u>=0&&u<=1?4*h*u*(1-u):0;
+    };
+    const height=Math.round(bounce(0,.64,15)+bounce(.64,.36,5)+bounce(1,.2,1.5));
+    const bx=x+17+Math.round(d*22), by=y-3-height;
+    const raise=Math.max(0,1-Math.min(phase,2.8-phase)*4);
+    const lean=Math.round(3*raise);
+    pet(ctx,animal,x+lean,y,.9,t,phase>.45&&phase<.82?'joy':'idle',true);
+    const [fur,,,chest]=coat[animal.kind];
+    if(lean>0) {
+      const a=x+6+lean,b=y-8-lean;
+      p.box(a,b,9,7,fur,ink,3);p.soft(a+1,b+1,6,4,chest,2);
+      p.rect(a+4,b+2,2,2,rose);
+    }
+    const size=7-Math.round(height*.19);
+    p.soft(bx-size,y+3,size*2+1,4,cast,2);
+    p.stamp(bx-7,by-7,ballFrame(Math.round(d*12)),panels);
+    p.soft(bx-5,by-5,4,3,white);p.rect(bx-5,by-2,1,1,white);
+    if(phase<.19||Math.abs(phase-1.2)<.10) {
+      const edge=phase<.19?-1:1;
+      p.spark(bx+7*edge,by-7,gold);p.rect(bx+9*edge,by-4,2,1,white);
+    }
+  }
+
+  function balconyVisitor(ctx,p,animal,x,y,t) {
+    const angle=t*1.72, side=Math.sin(angle), right=side>0;
+    const bx=x+Math.round(side*21),by=y-32+Math.round(10*Math.sin(angle*2-.9)+2*Math.cos(t*5));
+    const reach=by>y-27;
+    pet(ctx,animal,x+Math.round(side*2),y-(reach?1:0),.87,t,reach?'joy':'idle',right);
+    if(reach) {
+      const ax=x+(right?12:-19),ay=y-18-Math.round(2*Math.cos(t*7));
+      p.box(ax,ay,7,10,coat[animal.kind][0],ink,3);
+      p.soft(ax+1,ay+1,5,5,cream,2);p.soft(ax+2,ay+2,3,3,rose);
+    }
+    const span=3+Math.round(Math.abs(Math.cos(t*10))*4);
+    for(const dir of [-1,1]) {
+      const a=dir<0?bx-span:bx+1;
+      p.soft(a,by-5,span,6,ink,2);
+      p.soft(a+1,by-4,span-2,4,'#ff78ae',1);
+      if(span>=4)p.rect(a+1,by-3,2,1,white);
+      p.soft(bx+(dir<0?-4:1),by,4,4,ink);
+      p.rect(bx+(dir<0?-3:2),by+1,2,2,gold);
+      p.rect(bx+dir*2,by-6,1,1,ink);
+    }
+    p.rect(bx,by-3,1,6,ink);
+    p.spark(bx+Math.round(8*Math.cos(angle)),by-8,gold);
+  }
+
   function runningDust(p,x,y,t,flip) {
     for(let i=0;i<3;i++) {
       const a=(t*2+i/3)%1;
@@ -1968,6 +2107,55 @@ dialog .feature {width:70px;margin:auto}
       {o:'#ea7b26',y:gold,w:white});
   }
 
+  function cuddle(ctx,p,animal,x,y,t) {
+    const [fur,,light,chest]=coat[animal.kind];
+    const squeeze=(1-Math.cos(t*Math.PI*2/3))/2;
+    const up=Math.round(3*squeeze);
+    pet(ctx,animal,x,y,.9,t,squeeze>.55?'joy':'idle');
+    plushBunny(p,x-5,y-12-up);
+    for(const dir of [-1,1]) {
+      const paw=x-3+dir*(8-up);
+      p.box(paw,y-5-up,7,6,chest,ink,2);
+      p.rect(paw+1,y-4-up,5,2,fur);
+      p.rect(paw+2,y-4-up,2,1,light);
+    }
+    if(squeeze>.35) {
+      p.stamp(x+9,y-27-up,heart,heartColors);
+      p.spark(x-14,y-20-up,gold);
+    }
+  }
+
+  function soapPlay(ctx,p,animal,x,y,t) {
+    const [fur,,,chest]=coat[animal.kind];
+    const phase=t%2;
+    pet(ctx,animal,x,y,.85,t,phase>1.3&&phase<1.85?'joy':'idle');
+    // Пузыри летят от края ванны. Самый близкий лопается под лапкой.
+    for(let i=0;i<4;i++) {
+      const a=(t+i*.5)%2;
+      const px=x-19-i%2*2+Math.round(Math.sin(a*2+i)*3), py=y-13-Math.round(13*a);
+      const n=i%2?2:3;
+      p.soft(px-n,py-n,2*n+1,2*n+1,'#558dbb',n);
+      p.soft(px-n+1,py-n+1,2*n-1,2*n-1,'#b4ecff',n-1);
+      p.rect(px-1,py-n,2,2,white);
+      p.rect(px,py+n-1,2,1,'#ffaacc');
+    }
+    const bx=x+12, by=y-19;
+    if(phase<1.3) {
+      const py=by+10-Math.round(phase*8);
+      p.soft(bx-4,py-4,9,9,'#4797be',3);
+      p.soft(bx-3,py-3,7,7,'#acf1ff',2);
+      p.rect(bx-2,py-2,2,2,white);p.rect(bx,py+2,3,1,'#ffb3d6');
+    } else if(phase<1.7) {
+      for(let i=0;i<6;i++) {
+        const a=i*Math.PI/3, r=4+(phase-1.3)*13;
+        p.soft(bx+Math.round(r*Math.sin(a))-1,by+Math.round(r*Math.cos(a))-1,3,3,i%2?white:sky,1);
+      }
+    }
+    const paw=y-9-Math.round(Math.max(0,1-Math.abs(phase-1.3)*3)*9);
+    p.box(x+8,paw,7,6,fur,ink,2);
+    p.soft(x+10,paw+1,4,3,chest,1);
+  }
+
   // Координаты в сетке домика. При уходе за питомцем передний край мебели
   // скрывает его лапки. Ткань и миску оставляем того уровня, который уже куплен.
   function carePet(ctx,who,x,y,t,{action='',flip=false,pose='idle',dirty=false,progress=0}={}) {
@@ -1976,7 +2164,11 @@ dialog .feature {width:70px;margin:auto}
     const [fur,shade,light,chest]=coat[who.kind];
     x=Math.round(x);y=Math.round(y);
     const breathe=Math.round(Math.sin(t*2.5));
-    if(action==='sleep') {
+    if(action==='toy') {
+      cuddle(ctx,p,animal,x,y,t);
+    } else if(action==='bubbles') {
+      soapPlay(ctx,p,animal,x,y,t);
+    } else if(action==='sleep') {
       x=21;y=28;
       ctx.save();
       ctx.beginPath();ctx.rect(5,2,32,22);ctx.clip();
@@ -1988,6 +2180,16 @@ dialog .feature {width:70px;margin:auto}
         r(a+1,24+breathe,4,2,chest);r(a+2,25+breathe,1,1,shade);
       }
       snores(p,23,34,t);
+    } else if(action==='watch') {
+      cartoon(p,t);
+      pet(ctx,animal,x,y,.91,t,'watch');
+    } else if(action==='rug') {
+      pet(ctx,animal,x,y,.94,t,'rug');
+      stamp(x+9,y-27+breathe,heart,heartColors);
+    } else if(action==='ball') {
+      playBall(ctx,p,animal,x,y,t);
+    } else if(action==='butterfly') {
+      balconyVisitor(ctx,p,animal,x,y,t);
     } else if(action==='nap'||action==='hungry') {
       const hungry=action==='hungry';
       x=hungry?140:Math.max(19,Math.min(149,x));
@@ -4845,10 +5047,32 @@ dialog .feature {width:70px;margin:auto}
   };
   const destinations=[[24,48],[88,44],[144,44],[28,120],[84,112],[144,116],[24,180],[80,176],[136,176]];
   const approachSpeed=110;
+  const pastimes={
+    watch:     {label:'Смотрит мультик',  target:[56,120], seconds:8},
+    ball:      {label:'Играет с мячиком', target:[44,124], seconds:7},
+    rug:       {label:'Лежит на ковре',   target:[64,128], seconds:6},
+    butterfly: {label:'Ловит бабочку',    target:[136,180],seconds:7},
+    toy:       {label:'Обнимает зайку',   target:[48,48],  seconds:6},
+    bubbles:   {label:'Ловит пузыри',     target:[96,52],  seconds:6}
+  };
+  // Места на полу рядом с предметами. Сам уход всегда остаётся за игроком.
+  const waitingSpots={
+    food:[136,112],hygiene:[92,52],sleep:[48,52],toilet:[144,52],exercise:[36,152],love:[56,132]
+  };
+  function itinerary() {
+    // Чередуем гостиную с другими комнатами и не повторяем занятие до конца круга.
+    const lounge=['watch','ball','rug'], away=['butterfly','toy','bubbles'];
+    const pick=list=>list.splice(Math.floor(Math.random()*list.length),1)[0];
+    const order=[];
+    while(lounge.length)order.push(pick(lounge),pick(away));
+    return order;
+  }
   // Путь через дверные проёмы. Соседние узлы разделены четырьмя пикселями.
   const walkable=[];
   for(let y=32;y<=188;y+=4)for(let x=12;x<=156;x+=4) {
-    if(y>=56 && y<=68 && ![44,48,52,92,96,100,140,144,148].includes(x)) continue;
+    // У выхода из спальни нужен поворот к зазору между телевизором и тумбой.
+    const besideTV=y===68&&(x===36||x===40);
+    if(y>=56 && y<=68 && !besideTV && ![44,48,52,92,96,100,140,144,148].includes(x))continue;
     if(y<56 && ((x>60&&x<76)||(x>120&&x<136))) continue;
     if(y>68&&y<144&&x>=112&&x<=120&&(y<108||y>116))continue;
     if(y>=144&&y<=156 && ![28,32,36,72,76,80,132,136].includes(x))continue;
@@ -4885,6 +5109,61 @@ dialog .feature {width:70px;margin:auto}
     c.scale(2,2);
     let at=Art.spots.start, route=[], flip=false, nextTV=6, ice=0, joy=0;
     let action='', elapsed=0, approach=0, wish=null, progress, countdown, seconds, lastAnchor;
+    const caption=$('.pastime');
+    let quiet=0, delay=8, plan=[], leisure='', playing=0, requesting=false;
+
+    // Фоновые занятия можно прервать первым же касанием. Они не входят в busy,
+    // не меняют шкалы и не сохраняют маршрут при выходе из домика.
+    function interrupt() {
+      quiet=0;delay=8;
+      if(!leisure)return;
+      route=[];
+      leisure='';
+      delete stage.dataset.leisure;
+      caption.hidden=true;
+    }
+
+    function wander(dt) {
+      const need=care.wish(save);
+      if(need&&!requesting)interrupt();
+      requesting=!!need;
+      const urgent=need&&(save.care.waitingFood||save.care.levels[need]<=10);
+      if(urgent&&leisure&&leisure!=='wait')interrupt();
+      if(!leisure) {
+        if(route.length||joy||ice)return;
+        quiet+=dt;
+        if(quiet<(need?14:delay))return;
+        quiet=playing=0;
+        // Сначала показываем просьбу и подходим к предмету. Если ещё есть силы,
+        // можно немного поиграть, пока игрок не отозвался.
+        if(need)route=walk(at,...waitingSpots[need]);
+        if(route.length) {
+          leisure='wait';
+        } else {
+          if(urgent)return;
+          if(!plan.length)plan=itinerary();
+          leisure=plan.shift();
+          route=walk(at,...pastimes[leisure].target);
+        }
+        stage.dataset.leisure='walk';
+        caption.textContent='Гуляет';
+        caption.hidden=false;
+      }
+      move(dt*48);
+      if(route.length)return;
+      if(leisure==='wait')return interrupt();
+      const activity=pastimes[leisure];
+      if(stage.dataset.leisure!==leisure) {
+        stage.dataset.leisure=leisure;
+        caption.textContent=activity.label;
+        flip=false;
+      }
+      playing+=dt;
+      if(playing>=activity.seconds) {
+        interrupt();
+        delay=2+Math.random();
+      }
+    }
     function resize() {
       const w=Math.floor(Math.min(floor.clientWidth,floor.clientHeight*168/200));
       map.style.width=w+'px';
@@ -4930,7 +5209,7 @@ dialog .feature {width:70px;margin:auto}
       const targets=['health','tv','claws','teeth','bath','toilet','speed','balcony'];
       if(pet.special&&pet.kind==='kitten')targets.push('berry');
       let best;
-      for(const below of [false,true]) {
+      for(const below of leisure==='watch'?[true,false]:[false,true]) {
         const top=below?y+5:y-31-h;
         if(top<0||top+h>200)continue;
         for(const offset of [w/2,w/2+11,w-13,13]) {
@@ -4973,6 +5252,7 @@ dialog .feature {width:70px;margin:auto}
 
     function begin(id) {
       if(action)return;
+      interrupt();
       if(id==='pet') {
         route=[];
         care.use(save,'pet');
@@ -5009,6 +5289,7 @@ dialog .feature {width:70px;margin:auto}
         if(fresh)persist();
         const event=save.care.event;
         if(event) {
+          interrupt();
           route=[];
           if(event.kind==='hungry') {
             if(fresh&&!reduced)route=walk(at,140,116);
@@ -5033,8 +5314,12 @@ dialog .feature {width:70px;margin:auto}
         move(dt*(action==='zoom'?143:100));
         return 1-ms/care.duration;
       }
-      move(dt*(action?approachSpeed:76));
-      if(!action)return 0;
+      if(!action) {
+        if(!leisure)move(dt*76);
+        wander(dt);
+        return 0;
+      }
+      move(dt*approachSpeed);
       elapsed+=dt;
       const value=elapsed/(approach+activities[action].seconds);
       if(value>=1)finish(action);
@@ -5050,12 +5335,14 @@ dialog .feature {width:70px;margin:auto}
       warning.hidden=!!action||!dirty;
       showWish();
       Art.home(c,t,save.upgrades,true,pet);
-      if(!action&&(nextTV-=dt)<=0){sound('tv');nextTV=31;}
+      const pastime=route.length?'':leisure;
+      if(!action&&pastime!=='watch'&&(nextTV-=dt)<=0){sound('tv');nextTV=31;}
       const [x,y]=at.map(Math.round);
-      Art.carePet(c,pet,x,y,t,{
-        action:route.length&&action!=='zoom'?'':action,
+      const fraction=activities[action]?Math.max(0,elapsed-approach)/activities[action].seconds:value;
+      Art.carePet(c,pet,x,y,pastime&&!reduced?playing:t,{
+        action:route.length&&action!=='zoom'?'':action||pastime,
         pose:route.length?'walk':joy?'joy':'idle',flip,dirty,
-        progress:activities[action]?Math.max(0,elapsed-approach)/activities[action].seconds:value
+        progress:fraction
       });
       const {heart,r,oval,spark}=Scenes.paint(c);
       if(joy)heart(x,Math.max(3,y-34),'#f95883');
@@ -5067,6 +5354,10 @@ dialog .feature {width:70px;margin:auto}
 
     function interact(x,y) {
       if(action)return;
+      const touchPet=Math.abs(x-at[0])<15 && y>at[1]-30 && y<at[1]+3;
+      const atPlay=!!leisure;
+      interrupt();
+      if(atPlay&&touchPet)return begin('pet');
       const near=(id,rx=13,ry=12)=>{
         const [a,b]=Art.spots[id];
         return Math.abs(x-a)<=rx&&Math.abs(y-b)<=ry;
@@ -5082,7 +5373,7 @@ dialog .feature {width:70px;margin:auto}
           id==='bath'?near(spot,21,15):
           id==='balcony'?x>=116&&y>=153:near(spot,16,15))return furnish(id);
       }
-      if(Math.abs(x-at[0])<15 && y>at[1]-30 && y<at[1]+3)return begin('pet');
+      if(touchPet)return begin('pet');
       sound();
       route=walk(at,x,y);
     }
@@ -5092,11 +5383,13 @@ dialog .feature {width:70px;margin:auto}
     };
     canvas.onkeydown=e=>{
       if(action)return;
+      interrupt();
       const delta={ArrowDown:[0,12],ArrowUp:[0,-12],ArrowLeft:[-12,0],ArrowRight:[12,0]}[e.key];
       if(delta) {e.preventDefault();route=walk(at,at[0]+delta[0],at[1]+delta[1]);}
       if(e.key===' '||e.key==='Enter'){e.preventDefault();begin('pet');}
     };
-    return {draw,begin,get busy(){return !!action;},destroy(){observer.disconnect();}};
+    return {draw,begin,interrupt,pause:interrupt,get busy(){return !!action;},
+      destroy(){interrupt();observer.disconnect();}};
   }
   window.Home={activities,start};
 })();
@@ -5346,7 +5639,8 @@ dialog .feature {width:70px;margin:auto}
   function home() {
     if(Game.tick(save,Date.now()))persist();
     show('home','<div class="bar">'+pause+
-      btn('profile',petImage('me')+'<span>'+esc(save.pet.name)+'</span>','avatar')+
+      btn('profile',petImage('me')+'<div class="pet-name"><span>'+esc(save.pet.name)+'</span>'+
+        '<small class="pastime" hidden></small></div>','avatar')+
       btn('shop',amount(save.coins),'money','Монеты · '+save.coins)+'</div>'+
       '<div class="floor"><div class="map">'+
       '<canvas id="rooms" width="336" height="400" tabindex="0" aria-label="Домик. Коснись мебели или пола. Стрелки — пройти, пробел — погладить"></canvas>'+
@@ -5567,6 +5861,7 @@ dialog .feature {width:70px;margin:auto}
   document.addEventListener('click',e=>{
     const action=e.target.closest('[data-do]');
     if(!action||action.disabled||component?.busy)return;
+    if(screen==='home')component.interrupt();
     const [cmd,arg]=action.dataset.do.split('/');
     if(cmd!=='sound')sound();
     commands[cmd](arg);
