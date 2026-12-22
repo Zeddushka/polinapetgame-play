@@ -482,6 +482,11 @@ dialog small {color:#735061}
 dialog .feature {width:70px;margin:auto}
 #popup:has(.practice-button) {gap:clamp(7px,1.6dvh,14px);padding:clamp(12px,2.4dvh,20px)}
 #popup:has(.practice-button) p {font-size:.92em;line-height:1.3}
+.mix {display:flex;gap:8px}
+.mix:empty {display:none}
+.mix button {flex:1;gap:5px;font-size:clamp(14px,4vw,17px);padding:4px 3px 7px}
+.mix button:disabled {opacity:.55}
+.mix .ico {width:23px}
 .practice-button {background:#d7c4fc;box-shadow:inset 0 3px #f7eeff,inset 0 -4px #b397e9,0 3px var(--ink)}
 #training {
   width:min(100%,460px);height:100dvh;max-width:100%;max-height:100dvh;
@@ -558,13 +563,13 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.12"></main>
+    <main id="stage" data-version="0.1.13"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <dialog id="training" aria-label="Режим тестирования"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="12-049ffc46d5da3f47">
+  <script data-build="13-f166f771c6ba603a">
 (() => {
   'use strict';
 
@@ -4437,6 +4442,7 @@ dialog .feature {width:70px;margin:auto}
   function start(container, options) {
     const {pet, level, stats, sound, reduced,training} = options;
     const fight = new Fight(level, stats);
+    const theme=level===FOES.length?'boss':'battle';
     const stories = {
       intro: ['Вот классный питомец! Выпустить…', fight.foe.title],
       win: [level===FOES.length ? 'Ура! Главный злодей сбежал. Все питомцы на свободе!' :
@@ -4462,6 +4468,7 @@ dialog .feature {width:70px;margin:auto}
           <p>«Беги!» — коснись чистой травы. «Бей!» — коснись злодея. Спереди — царап, сбоку — кусь, сзади укус сильнее.</p>
         </div>
         <button data-command="resume" class="primary ar-action">Продолжить</button>
+        <div class="mix"></div>
         <button data-command="retry" class="ar-action">Начать заново</button>
         ${options.onTraining?'<button data-command="training" class="ar-action practice-button">Режим тестирования</button>':''}
         <button data-command="exit" class="ar-action">${training?'К злодеям':'Домой'}</button>
@@ -4478,6 +4485,7 @@ dialog .feature {width:70px;margin:auto}
     let last = 0, t = 0, frame, dead = false, paused = false, lastNext = -Infinity;
 
     function panel(name, index) {
+      options.battleMusic?.(null);
       story = name;
       page = index;
       t = 0;
@@ -4498,6 +4506,7 @@ dialog .feature {width:70px;margin:auto}
 
     function play() {
       story = null;
+      options.battleMusic?.(theme);
       const byKeyboard = document.activeElement?.matches(':focus-visible');
       board.innerHTML = `<div class="ar-hud">
         <div class="ar-vitals">
@@ -4678,6 +4687,8 @@ dialog .feature {width:70px;margin:auto}
     function pause() {
       if (dead || paused || story) return;
       paused = true;
+      options.battleMusic?.(null);
+      options.soundControls?.(overlay.querySelector('.mix'));
       cancelAnimationFrame(frame);
       board.inert = true;
       overlay.querySelector('.ar-advice').textContent=moves[fight.phase==='patrol'?fight.nextMove:fight.move].tip;
@@ -4688,6 +4699,7 @@ dialog .feature {width:70px;margin:auto}
     function resume() {
       if (dead || !paused) return;
       paused = false;
+      options.battleMusic?.(theme);
       board.inert = false;
       overlay.hidden = true;
       ctx.canvas.focus({preventScroll:true});
@@ -4756,6 +4768,7 @@ dialog .feature {width:70px;margin:auto}
     function destroy() {
       if (dead) return;
       dead = true;
+      options.battleMusic?.(null);
       cancelAnimationFrame(frame);
       scene.removeEventListener('click',click);
       document.removeEventListener('keydown',keyboard);
@@ -5058,6 +5071,17 @@ dialog .feature {width:70px;margin:auto}
       if(type==='sound') {
         r(12,8,2,5,ink);r(15,5,2,2,ink); r(16,7,2,7,ink);r(15,14,2,2,ink);
       } else for(let i=0;i<6;i++){r(12+i,7+i,2,2,'#cb375c');r(12+i,12-i,2,2,'#cb375c');}
+    } else if(type==='music'||type==='musicOff') {
+      for(const [x,y,tint] of [[4,15,pink],[14,12,blue]]){
+        r(x+1,y-11,4,12,ink);r(x+2,y-9,2,8,'#b48add');
+        oval(x,y,4,3,ink);oval(x,y,3,2,tint);r(x-2,y-1,2,1,white);
+      }
+      for(let i=0;i<4;i++)r(5+i*3,4-i,4,5,ink);
+      for(let i=0;i<4;i++)r(6+i*3,5-i,3,3,'#b48add');
+      if(type==='musicOff') {
+        for(let i=0;i<16;i++)r(1+i,17-i,4,2,white);
+        for(let i=0;i<16;i++)r(2+i,17-i,2,2,'#cf2853');
+      }
     } else if(type==='heart') {
       for(let y=0;y<2;y++)for(let x=0;x<2;x++) {
         oval(6+x*8,7+y,5,5,ink);oval(6+x*8,7+y,4,4,pink);
@@ -5155,23 +5179,177 @@ dialog .feature {width:70px;margin:auto}
     Тея:     ['#ac4e49','#ff9965','#96cc51','#ffe389'],
     Папа:    ['#743837','#c77740','#fffdf1','#b7edee'],
     Мама:    ['#81413f','#c17149','#ff7883','#ffcfba'],
-    Вова:    ['#b3673c','#feba6a','#4bbba8','#c0dcec'],
-    Лёша:    ['#493351','#876489','#858be3','#aee9da'],
-    Бабушка: ['#ebe0d7','#fffee8','#a67bde','#ffc2c6'],
-    Дедушка: ['#b5b2ca','#e5e3ef','#63b8ad','#ffdf9a']
+    Вова:    ['#594047','#9b6b56','#343249','#b5deff'],
+    Лёша:    ['#754632','#b87951','#ffe1b9','#aee9da'],
+    Бабушка: ['#e79a56','#ffe39b','#403247','#ffc2c6'],
+    Дедушка: ['#5b4242','#a58a7f','#606277','#ffdf9a']
   };
+
+  // Эти родные стоят без питомцев. В телефоне берём верхние 32 строки
+  // того же спрайта, что и на общей фотографии.
+  const relatives=new Map();
+  function relative(name) {
+    if(!['Лёша','Вова','Бабушка','Дедушка'].includes(name))return;
+    if(relatives.has(name))return relatives.get(name);
+    const sprite=document.createElement('canvas');
+    sprite.width=32;sprite.height=54;
+    const {r,box,oval}=paint(sprite.getContext('2d'));
+    const [hair,glint,shirt]=avatars[name];
+    const grandma=name==='Бабушка',grandpa=name==='Дедушка',alex=name==='Лёша',vova=name==='Вова';
+    const skin='#ffcd98', light='#ffe2b6', warm='#ed9275', blush='#ffa18d';
+
+    // Плечи, рукава и ладошки.
+    oval(16,34,11,11,ink);oval(16,34,10,10,shirt);
+    box(6,32,21,21,shirt);r(7,31,19,8,shirt);
+    r(7,48,19,3,'#56254235');r(7,50,19,1,'#fff6da6b');
+    for(const d of [-1,1]){
+      const a=16+10*d;
+      oval(a,38,4,10,ink);oval(a,38,3,9,shirt);
+      if(vova&&d===-1)continue;
+      oval(a,48,3,4,ink);oval(a,48,2,3,skin);
+      if(alex||vova){
+        r(a-2,37,5,11,skin);r(a-2,37,5,2,warm);
+        r(a-2,36,5,1,ink);
+      }
+      r(a-1,46,2,3,light);r(a+1,49,1,2,warm);
+      r(a-2,33,1,3,'#fffdea40');
+    }
+    oval(16,26,6,4,ink);oval(16,26,5,3,warm);
+    if(grandma){
+      // Тёмная блузка с песочным геометрическим принтом.
+      const sand='#efbf83';
+      for(const [x,y] of [[6,30],[16,34],[4,38],[21,40],[9,44],[22,28]]){
+        for(let i=0;i<5;i++)r(x+i,y+Math.floor(i/2),1,3,sand);
+        r(x+1,y+1,1,1,shirt);r(x+3,y+3,4,1,shirt);
+      }
+      for(const [x,y] of [[12,30],[21,34],[7,36],[11,41],[18,46]]){
+        r(x,y,5,1,sand);r(x,y+2,2,1,sand);r(x+3,y+2,2,1,sand);
+      }
+    }else if(grandpa){
+      box(9,24,15,7,'#424257');
+      for(let x=11;x<=21;x+=2)r(x,26,1,4,'#75788b');
+      for(let x=7;x<=25;x+=3)r(x,31,1,18,'#55556b');
+      r(11,31,11,1,'#47475e');
+      box(23,42,7,5,'#27273e');r(25,43,2,1,blue);
+    }else if(alex){
+      // Светлая футболка с закатом на груди.
+      r(10,31,13,1,'#a16a64');r(12,33,9,1,'#c99682');
+      oval(16,40,6,5,'#ef8e68');r(9,42,15,3,shirt);
+      for(const [x,y] of [[11,41],[14,39],[17,40],[19,38]])r(x,y,3,43-y,'#a24949');
+    }else{
+      r(20,33,4,1,'#78687a');r(23,34,1,3,'#78687a');
+      r(15,30,3,1,'#726074');
+    }
+
+    // У дедушки открытый лоб, у Лёши лицо немного длиннее.
+    if(grandpa||grandma) {
+      oval(16,15,11,11,ink);oval(16,15,10,10,grandpa?skin:hair);
+    }else{
+      oval(16,12,11,9,ink);oval(16,12,10,8,hair);
+      if(vova){r(11,3,11,1,ink);r(12,4,9,1,hair);}
+      else {r(13,3,7,1,ink);r(12,4,9,1,hair);}
+    }
+    for(const x of [6,26]){
+      oval(x,18,2,3,ink);oval(x,18,1,2,skin);r(x,18,1,2,warm);
+    }
+    oval(16,17,10,alex?11:10,ink);oval(16,17,9,alex?10:9,skin);
+    oval(15,16,8,9,light);
+    if(grandma){
+      // Короткие волны и объёмная чёлка с боковым пробором.
+      const curl=(x,y,w,h)=>{
+        oval(x,y,w,h,ink);oval(x,y,w-1,h-1,hair);
+        r(x-1,y-h+1,3,1,glint);r(x-2,y-h+2,2,1,glint);
+      };
+      curl(7,11,3,4);curl(25,11,3,4);curl(21,7,5,5);
+      curl(16,6,6,4);curl(11,8,6,4);
+      oval(13,7,6,3,hair);oval(20,7,3,2,hair);
+      for(let i=0;i<5;i++)r(8+i*2,9-i,4,1,glint);
+      r(8,10,4,1,glint);r(16,5,4,1,'#fff1c4');
+      r(21,5,2,2,glint);r(23,7,2,3,glint);r(25,10,1,3,glint);
+      for(const x of [5,26]){box(x-1,20,3,4,sun);r(x,21,1,1,white);}
+    }else if(grandpa){
+      oval(16,12,8,7,skin);oval(15,12,7,6,light);
+      for(const d of [-1,1]){
+        for(let i=0;i<6;i++){
+          const x=16+(5+i)*d;
+          r(x,5+Math.floor(i*i/7),1,3+i,hair);
+          r(x,6+Math.floor(i*i/7),1,2,glint);
+        }
+        r(16+10*d,13,1,3,glint);
+      }
+      r(14,5,3,1,glint);r(17,6,2,1,glint);r(12,10,8,1,'#f9bf95');
+    }else if(alex){
+      for(let i=-9;i<=9;i++){
+        const y=5+Math.floor(i*i/16);
+        r(16+i,y,1,11-y+Math.floor(i*i/24),hair);
+      }
+      r(13,10,3,2,hair);r(12,11,2,2,hair);r(17,10,1,2,hair);
+      r(10,5,9,1,glint);r(8,7,4,1,glint);r(15,6,2,2,glint);
+      // Узкая бородка светлее волос, щёки и улыбка открыты.
+      for(let j=0;j<7;j++){
+        const w=[7,6,6,5,4,3,2][j];
+        r(16-w,23+j,2*w+1,1,ink);
+        if(j<6)r(17-w,23+j,2*w-1,1,'#a9653e');
+      }
+      r(12,23,9,1,light);r(13,24,7,1,light);r(15,25,2,2,'#d49156');r(18,25,1,2,hair);
+    }else{
+      // Ровный короткий срез и выбритые виски.
+      r(8,7,17,3,hair);r(10,6,13,3,hair);
+      r(11,5,8,1,glint);r(9,6,4,1,glint);r(21,6,1,1,glint);
+      for(const x of [7,24]){r(x,10,2,2,glint);r(x,12,2,2,'#ca8b65');}
+    }
+    for(const d of [-1,1]){
+      const x=16+d*4;
+      const brow=vova&&d===1?13:14;
+      r(x-2,brow,5,1,grandma?'#8f5446':hair);r(x+2*d,brow+1,1,1,hair);
+      r(x+d-2,20,5,2,blush);
+      if(grandpa||grandma){
+        r(x-1,16,3,1,ink);
+        r(x-2,17,grandpa?2:5,1,ink);r(x+d*3,18,1,1,warm);
+        if(grandpa)r(x+1,17,2,1,ink);
+        if(grandma)r(x+d*3,16,1,1,ink);
+      }else{
+        r(x-1,16,3,4,ink);r(x-1,16,1,1,white);
+        r(x-1,19,2,1,alex?'#4b7f95':'#845548');
+      }
+    }
+    r(16,19,1,1,warm);
+    if(grandma||grandpa){
+      r(12,21,9,1,ink);r(13,22,7,2,ink);r(14,22,5,1,white);
+      r(14,23,5,1,grandma?'#ee5d67':pink);
+    }else{
+      r(13,22,7,1,ink);if(alex)r(12,21,1,1,ink);r(20,21,1,1,ink);
+      r(15,23,3,1,'#ed8469');
+    }
+    if(vova){
+      // Два пальца вверх и чёрный браслет.
+      oval(6,36,4,6,ink);oval(6,36,3,5,shirt);
+      box(2,30,7,5,'#25243a');r(3,31,4,1,'#67637b');
+      for(const d of [-1,1]) for(let j=0;j<8;j++){
+        const x=(d===-1?2:9)-d*Math.floor(j/2);
+        r(x-1,20+j,3,1,ink);if(j)r(x,20+j,1,1,light);
+      }
+      oval(5,29,4,4,ink);oval(5,29,3,3,skin);oval(4,28,2,2,light);
+      r(4,25,1,3,light);r(7,25,1,3,light);
+      r(7,28,2,1,warm);r(3,28,1,2,warm);r(5,28,1,2,warm);
+    }
+    relatives.set(name,sprite);
+    return sprite;
+  }
+
   function portrait(c,name) {
-    const {r,box,oval,spark}=paint(c);
+    const {r,oval,spark}=paint(c);
     const [hair,glint,shirt,sky]=avatars[name],skin='#ffcb99';
     const girl=['Поля','Алёна','Ева','Тея'].includes(name);
-    const old=name==='Бабушка'||name==='Дедушка';
     r(0,0,32,32,sky);r(0,23,32,9,'#ffffff3d');spark(4,8);spark(28,20);
+    const sprite=relative(name);
+    if(sprite){c.drawImage(sprite,0,0,32,32,0,0,32,32);return;}
     const curl=(x,y,n)=>{
       oval(x,y,n,n,ink);oval(x,y,n-1,n-1,hair);r(x-2,y-n+2,3,1,glint);
     };
     if(name==='Алёна') {curl(5,15,5);curl(26,15,5);}
     if(name==='Мама') {curl(22,16,8);curl(23,24,7);}
-    if(name==='Папа'||name==='Бабушка') {curl(13,5,5);r(10,6,8,2,name==='Папа'?ink:pink);}
+    if(name==='Папа') {curl(13,5,5);r(10,6,8,2,ink);}
     if(name==='Поля') {
       for(let j=0;j<4;j++)curl(23+j,18+j*3,3);
       r(23,27,6,2,white);
@@ -5187,7 +5365,7 @@ dialog .feature {width:70px;margin:auto}
     r(13,25,7,7,white);r(15,26,3,2,skin);
     if(name==='Папа') {
       r(12,26,1,6,'#9392b7');r(20,26,1,6,'#9392b7');r(15,30,3,2,'#49659a');
-    } else if(old||name==='Матвей') {
+    } else if(name==='Матвей') {
       r(9,28,5,2,white);r(19,28,5,2,white);
     } else if(name==='Поля') {
       r(10,26,3,6,ink);r(20,26,3,6,ink);r(21,29,2,1,blue);
@@ -5196,7 +5374,7 @@ dialog .feature {width:70px;margin:auto}
     oval(16,18,10,9,ink);oval(16,18,9,8,skin);oval(15,17,8,7,'#ffe0b0');
     // Чёлка, пробор и светлые пряди.
     for(let y=0;y<6;y++) {
-      const part=(name==='Ева'||name==='Вова')?17:14;
+      const part=name==='Ева'?17:14;
       r(6,9+y,part-6-y,1,hair);r(part+y*2,9+y,13-y*2,1,hair);
     }
     r(11,6,6,1,glint);r(9,7,3,1,glint);r(8,8,2,1,glint);
@@ -5206,23 +5384,12 @@ dialog .feature {width:70px;margin:auto}
     }
     if(name==='Тея'){r(21,9,5,3,white);r(22,8,3,5,white);r(22,10,2,2,sun);}
     if(name==='Матвей') {curl(7,10,4);curl(12,8,4);curl(18,9,4);curl(23,10,3);}
-    if(name==='Лёша'){
-      for(let j=0;j<6;j++)r(10+j,3+j,2+j,1,hair);
-      r(10,3,4,1,ink);r(14,4,5,1,ink);
-    }
-    if(name==='Вова'){
-      box(5,5,22,8,'#308c94');box(2,10,18,4,'#7ae6bf');r(14,6,3,3,sun);
-    }
     for(const x of [11,19]){
       r(x,16,3,4,ink);r(x+1,16,1,1,white);r(x,19,2,1,'#4e677e');
       r(x-1,20,5,2,'#ff9b88');
       if(!girl)r(x-1,14,4,1,hair);
-      if(old||name==='Лёша') {
-        box(x-2,15,7,6,'#ffe0ae');r(x,17,2,2,ink);r(x-1,16,2,1,white);r(16,17,1,1,ink);
-      }
     }
     r(14,22,5,1,ink);r(15,23,3,1,'#e7656b');
-    if(name==='Дедушка'){r(12,21,9,2,hair);r(15,21,3,1,skin);}
     if(name==='Мама')for(const x of [6,26])r(x,20,2,3,sun);
   }
   // Для общего фото сохраняем цвета, причёски и аксессуары из телефонной книги.
@@ -5232,9 +5399,9 @@ dialog .feature {width:70px;margin:auto}
     c.scale(scale,scale);
     const {r,box,oval,heart}=paint(c);
     const [hair,glint,shirt]=avatars[name];
-    const grandma=name==='Бабушка', grandpa=name==='Дедушка', mother=name==='Мама', father=name==='Папа';
-    const glasses=grandma||grandpa||name==='Лёша';
-    const adult=grandma||grandpa||mother||father;
+    const mother=name==='Мама', father=name==='Папа';
+    const sprite=relative(name);
+    const adult=mother||father||!!sprite;
     const polina=name==='Поля';
     const girl=polina||name==='Ева'||name==='Алёна'||name==='Тея';
     const skin='#ffcd98', light='#ffe2b6', warm='#ed9275', denim='#47568a';
@@ -5264,6 +5431,13 @@ dialog .feature {width:70px;margin:auto}
       r(b+6*d,foot-6,1,2,ink);
     }
     box(-13,45,27,17,trousers);r(-11,57,23,5,trousers);r(-1,59,3,4,ink);
+    if(sprite) {
+      // Привязываем к центру лица, как и остальные фигуры.
+      c.scale(1.5,1.5);
+      c.drawImage(sprite,-16.5,-15.5);
+      c.restore();
+      return;
+    }
     if(skirt){
       for(let j=0;j<13;j++){
         const w=14+Math.floor(j/3);
@@ -5294,13 +5468,6 @@ dialog .feature {width:70px;margin:auto}
         r(d*10,28,1,7,denim);
       }
       button(10,36,blue);r(-12,33,5,2,denim);
-    } else if(grandma) {
-      for(let i=-9;i<=9;i+=3)oval(i,26-Math.floor(i*i/15),1,1,white);
-      r(-1,29,2,12,'#853979');
-      button(0,33,sun);
-    } else if(grandpa) {
-      for(let i=0;i<10;i++)r(i-5,19+i,10-i,1,white);
-      r(-6,31,13,2,'#367582');r(-6,35,13,2,'#b1eac7');
     } else if(mother) {
       r(0,24,1,22,'#cd576f');heart(0,25,'#e44469');
       for(const v of [32,37])oval(0,v,1,1,white);
@@ -5323,8 +5490,8 @@ dialog .feature {width:70px;margin:auto}
       }
     }
     if(mother)for(let i=0;i<3;i++)tuft(12+i*2,4+i*8,9,8);
-    if(grandma||father) {
-      tuft(-4,-18,9,8);r(-11,-15,14,2,grandma?pink:ink);
+    if(father) {
+      tuft(-4,-18,9,8);r(-11,-15,14,2,ink);
     }
     if(name==='Алёна')for(const d of [-1,1]){
       tuft(d*17,-2,7,8);r(d*14-3,-8,6,3,pink);r(d*14-1,-9,3,2,white);
@@ -5366,25 +5533,13 @@ dialog .feature {width:70px;margin:auto}
       for(const [a,b] of [[13,-13],[9,-10],[17,-10],[11,-6],[15,-6]])oval(a,b,3,3,white);
       oval(13,-10,2,2,sun);
     }
-    if(name==='Вова'){
-      oval(0,-10,17,10,ink);oval(0,-10,16,9,'#288492');
-      oval(-4,-12,11,6,'#37b6a4');box(-19,-8,33,6,'#3ac4a9');r(-16,-7,26,2,'#94f4ca');
-      button(3,-14,sun);
-    }
-    if(name==='Лёша'){
-      for(let i=0;i<8;i++){r(-9+i,-22+i,i+5,1,ink);r(-7+i,-21+i,i+2,1,hair);}
-    }
-    // Улыбки, очки и румянец.
+    // Улыбки и румянец.
     for(const d of [-1,1]) {
       const a=d*7;
       oval(a+d*3,9,4,2,'#ffa18d');r(a+d*3-1,8,2,1,'#ffc4a0');
       if(girl||mother)for(const e of [-2,1])r(a+d*3+e,9,1,2,'#f77b76');
-      if(!girl&&name!=='Вова'){r(a-2,-3,5,1,hair);r(a+2*d,-2,2,1,hair);}
-      if(glasses){
-        box(a-6,-1,13,10,'#ffeecc');r(a-4,0,4,1,white);r(a-5,1,2,2,white);
-        r(-1,2,3,2,ink);r(d*14-1,1,3,2,ink);
-      }
-      if(polina||name==='Матвей'||name==='Тея'||(name==='Вова'&&d>0)) {
+      if(!girl){r(a-2,-3,5,1,hair);r(a+2*d,-2,2,1,hair);}
+      if(polina||name==='Матвей'||name==='Тея') {
         for(let j=-3;j<=3;j++)r(a+j,2+Math.floor(j*j/4),1,2,ink);
       } else {
         r(a-2,2,5,4,ink);r(a-1,1,3,6,ink);r(a-1,5,3,1,'#975766');
@@ -5393,23 +5548,7 @@ dialog .feature {width:70px;margin:auto}
       }
     }
     r(-4,10,9,2,ink);r(-3,12,7,2,ink);r(-2,12,5,2,pink);
-    if(name==='Матвей'||name==='Вова'||father)r(-3,10,7,1,white);
-    if(grandpa)for(const d of [-1,1]){
-      oval(d*3,10,4,2,'#84799f');oval(d*3,9,4,2,hair);r(d*3-2,8,4,1,glint);
-    }
-    if(name==='Вова'){
-      // Знак победы у плеча.
-      oval(-13,37,7,8,ink);oval(-13,37,6,7,shirt);
-      box(-18,31,11,6,white);
-      for(const d of [-1,1])for(let i=0;i<10;i++){
-        const a=-13+d*(5-Math.floor(i/3));
-        r(a-2,17+i,5,1,ink);
-        if(i)r(a-1,17+i,3,1,light);
-      }
-      oval(-13,29,6,5,ink);oval(-13,29,5,4,skin);oval(-13,28,4,3,light);
-      r(-15,27,1,3,warm);r(-12,27,1,3,warm);
-      oval(-9,29,2,2,warm);oval(-9,28,2,2,light);
-    }
+    if(name==='Матвей'||father)r(-3,10,7,1,white);
     c.restore();
   }
 
@@ -5636,6 +5775,89 @@ dialog .feature {width:70px;margin:auto}
 })();
 
 ;
+// Номер просьбы меняет вопросы, победы в сюжете задают сложность.
+// При повторе той же просьбы пример и порядок ответов сохраняются.
+((root)=>{
+  'use strict';
+  const spelling=[
+    [['ЛИС_','А','О','У'],['КОШ_А','К','П','Ж'],['КРОЛ_К','И','Е','А'],['РАДУ_А','Г','Д','К']],
+    [['СОБ_КА','А','О','Ы'],['М_РКОВЬ','О','А','Е'],['Р_БЯТА','Е','И','Я'],['САП_ГИ','О','А','И']],
+    [['ДОРО_КА','Ж','Ш','З'],['БЕРЁ_КА','З','С','Ж'],['УЛЫ_КА','Б','П','В'],['СКА_КА','З','С','Ш']],
+    [['МАЛЬЧ_К','И','Ы','Е'],['ПЛОЩ_ДКА','А','Я','О'],['СНЕЖ_НКА','И','Ы','Е'],['Щ_ВЕЛЬ','А','Я','Е']],
+    [['ПАС_АЖИР','С','З','Ц'],['КОЛ_ЕКЦИЯ','Л','И','Е'],['КЛА_СНЫЙ','С','З','Ц'],['СУБ_ОТА','Б','П','О']],
+    [['ОБ_ЯВЛЕНИЕ','Ъ','Ь','Ы'],['ПРАЗ_НИК','Д','Т','З'],['ЛЕС_НИЦА','Т','Д','С'],['ПУТЕШ_СТВИЕ','Е','И','Э']]
+  ];
+
+  // По два пропуска на отрывок. После первого круга меняется и само задание.
+  const poems=[
+    ['А. Пушкин','Зимний вечер',
+      'Буря мглою небо кроет,\nВихри снежные крутя;\nТо, как зверь, она завоет,\nТо заплачет, как дитя…',
+      ['крутя','шутя','чертя'],['мглою','тьмою','зимою']],
+    ['С. Есенин','Берёза',
+      'Белая берёза\nПод моим окном\nПринакрылась снегом,\nТочно серебром.',
+      ['снегом','мехом','пухом'],['окном','крыльцом','холмом']],
+    ['А. Плещеев','Травка зеленеет…',
+      'Травка зеленеет,\nСолнышко блестит;\nЛасточка с весною\nВ сени к нам летит.',
+      ['летит','спешит','бежит'],['блестит','горит','манит']],
+    ['И. Суриков','Зима',
+      'Белый снег, пушистый\nВ воздухе кружится\nИ на землю тихо\nПадает, ложится.',
+      ['тихо','мягко','плавно'],['ложится','струится','кружит']],
+    ['А. Блок','Зайчик',
+      'Маленькому зайчику\nНа сырой ложбинке\nПрежде глазки тешили\nБелые цветочки…',
+      ['цветочки','грибочки','листочки'],['сырой','крутой','лесной']],
+    ['А. Фет','Чудная картина…',
+      'Свет небес высоких,\nИ блестящий снег,\nИ саней далёких\nОдинокий бег.',
+      ['бег','след','скрип'],['саней','коней','теней']],
+    ['Ф. Тютчев','Весенняя гроза',
+      'Люблю грозу в начале мая,\nКогда весенний, первый гром,\nКак бы резвяся и играя,\nГрохочет в небе голубом.',
+      ['гром','гул','звон'],['играя','блистая','сверкая']],
+    ['М. Лермонтов','Парус',
+      'Белеет парус одинокой\nВ тумане моря голубом!..\nЧто ищет он в стране далёкой?\nЧто кинул он в краю родном?..',
+      ['парус','остров','берег'],['кинул','видел','бросил']]
+  ];
+
+  function arithmetic(level,n) {
+    const a=4+(n*5)%6, b=2+(n*5)%8;
+    const x=12+(n*11)%34, y=11+(n*7)%27;
+    switch(level) {
+      case 0: return [a+' + '+b,a+b];
+      case 1: return [a+b+' − '+b,a];
+      case 2: return [x+' + '+b,x+b];
+      case 3: return [x+y+' − '+x,y];
+      case 4: return [a+' × '+(2+n%4),a*(2+n%4)];
+      case 5: return [a+' × '+b,a*b];
+      case 6: return [a*b+' ÷ '+a,b];
+      case 7: return [x+' + '+y+' − '+b,x+y-b];
+      case 8: return [y+' + '+a+' × '+b,y+a*b];
+      case 9: return [a*b+' ÷ '+b+' + '+x,a+x];
+      default: return ['('+(x+b)+' − '+x+') × '+a,b*a];
+    }
+  }
+  function lesson(wins,round) {
+    let seed=(round+1)*271+wins*41;
+    function question(text,answer,wrong1,wrong2) {
+      const choices=[answer,wrong1,wrong2].map(String);
+      for(let i=2;i>0;i--) {
+        seed=seed*16807%2147483647;
+        const j=seed%(i+1);
+        [choices[i],choices[j]]=[choices[j],choices[i]];
+      }
+      return {text,answer:String(answer),choices};
+    }
+    const [sum,result]=arithmetic(wins,round+wins);
+    const delta=1+round%3;
+    const example=question(sum+' = ?',result,Math.max(0,result-delta),result+(wins<4?1:2)+round%4);
+    const words=spelling[Math.min(5,Math.floor(wins/2))];
+    const word=question(...words[(round+wins)%words.length]);
+    const [author,title,verse,first,second]=poems[round%poems.length];
+    const options=Math.floor(round/poems.length)%2?second:first;
+    const poem=question(verse.replace(options[0],'____'),...options);
+    return {example,word,poem:{...poem,author,title}};
+  }
+  root.School={lesson};
+})(typeof module==='object'?module.exports:window);
+
+;
 /* Задания друзей. Game выдаёт награду сразу, экран победы открывается после реакции. */
 (() => {
   'use strict';
@@ -5644,7 +5866,7 @@ dialog .feature {width:70px;margin:auto}
   const W=168, density=2;
   const heights={tidy:200, wash:146, dinner:142, yard:164, catch:164, aura:137, choose:136, school:130};
 
-  function start(container,{offer,job=offer?.job,pet,sound,reduced,onComplete,onWin,completed}) {
+  function start(container,{offer,job=offer?.job,pet,sound,reduced,onComplete,onWin,completed=0,wins=0}) {
     const H=heights[job];
     const root=document.createElement('section');
     root.className='pt-game';
@@ -5666,6 +5888,15 @@ dialog .feature {width:70px;margin:auto}
         .pt-game .pt-actions button{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;
           justify-content:center;min-height:46px;padding:5px 1px 9px;line-height:1.1;gap:3px;font-size:clamp(13px,3.8vw,18px)}
         .pt-game .pt-actions canvas{display:block;width:36px;height:36px;image-rendering:pixelated}
+        .pt-game[data-task=school] .pt-board{container-type:inline-size}
+        .pt-game .pt-sum{color:#fffdf0;font-size:7.7cqw;white-space:nowrap}
+        .pt-game .pt-poem{left:4%;width:92%;color:#fffdf0;font-size:5.2cqw;line-height:1.26;white-space:pre}
+        .pt-game .pt-poem small{display:block;font-size:4.25cqw;color:#ffdd85;margin-bottom:1.3cqw}
+        .pt-game .pt-note b{color:#ffdc70}
+        .pt-game[data-task=school] .pt-actions button{font-size:clamp(16px,5vw,22px)}
+        .pt-game[data-task=school] .pt-actions.words button{font-size:clamp(13px,3.8vw,18px)}
+        .pt-game[data-task=school] button.miss{opacity:.55;background:#ffc6bc}
+        .pt-game[data-task=school] button.correct{background:#89ebc3;box-shadow:inset 0 -4px #5ccb9e,0 3px #60324b}
       </style>
       <p role="status"></p>
       <div class="pt-field"><div class="pt-board"><canvas class="pt-canvas" aria-hidden="true"></canvas></div></div>
@@ -5738,7 +5969,7 @@ dialog .feature {width:70px;margin:auto}
       ? {kind:kinds.find(k=>Game.pets[k][1]===offer.who) || kinds[offer.id%kinds.length]}
       : {...pet,aura:null};
     let finishAt=Infinity;
-    const draw=games[job]({ c, ...Scenes.paint(c), pet, friend, completed, sound, reduced,
+    const draw=games[job]({ c, ...Scenes.paint(c), pet, friend, completed, wins, offerId:offer?.id||0, sound, reduced,
       active, hint, win, choice, spot, note, actions, time:()=>elapsed, done:()=>finished });
     fit();
     function frame(stamp) {
@@ -5772,13 +6003,33 @@ dialog .feature {width:70px;margin:auto}
     r(x-3,y+1,4,1,white);
   }
 
+  // При перезапуске просьбы оставляем раскладку, при следующей просьбе меняем.
+  function shuffled(list,seed) {
+    const result=list.slice();
+    for(let i=result.length-1;i>0;i--) {
+      seed=(seed+1)*16807%2147483647;
+      const j=seed%(i+1);
+      [result[i],result[j]]=[result[j],result[i]];
+    }
+    return result;
+  }
+
   function tidy(ui) {
-    const {c,pet,oval,r,box,spark,hint,spot,sound,win,done}=ui;
-    const trash=[[38,41,'paper'],[121,44,'bottle'],[22,104,'can'],[99,128,'fish'],[139,170,'apple']];
-    const count=()=>hint('Собери мусор · '+(5-trash.length)+' из 5');
+    const {c,pet,oval,r,box,spark,hint,spot,sound,win,done,wins,offerId}=ui;
+    const positions=[[38,41],[121,44],[22,104],[99,128],[139,170],[80,61],[134,96],[43,170],[22,139],[80,23]];
+    const names={paper:'бумагу',bottle:'бутылки',can:'банки',fish:'косточки',apple:'огрызки'};
+    const kinds=shuffled(Object.keys(names),offerId);
+    const total=5+Math.floor(wins/2);
+    const trash=shuffled(positions,offerId).slice(0,total).map(([x,y],i)=>[x,y,kinds[Math.floor(i*kinds.length/total)]]);
+    // В старших заданиях собираем по видам. После промаха стрелки подсказывают нужный вид.
+    const sorting=wins>=4;
+    let reveal=false;
+    const count=()=>hint('Собери '+(sorting?names[trash[0][2]]:'мусор')+' · '+(total-trash.length)+'/'+total);
     count();
     for(const point of trash) {
-      spot('trash','Убрать мусор',point[0],point[1],b=>{
+      spot('trash','Убрать '+names[point[2]],point[0],point[1],b=>{
+        if(sorting && point[2]!==trash[0][2]) {reveal=true;sound('bad');return;}
+        reveal=false;
         b.remove();
         trash.splice(trash.indexOf(point),1);
         if (!trash.length) return win('Как чисто!');
@@ -5815,7 +6066,7 @@ dialog .feature {width:70px;margin:auto}
           r(x-4,y-2,3,3,white);r(x,y,4,1,'#8587ac');r(x+1,y+2,2,1,'#8587ac');
           r(x-2,y-3,6,2,rose);r(x+3,y-4,1,1,ink);
         }
-        pointer(ui,x,y-19,t);
+        if(!sorting || reveal && type===trash[0][2])pointer(ui,x,y-19,t);
       }
       if(done()) for(const [x,y] of [[37,44],[75,99],[142,155],[44,85],[91,35]]) spark(x,y);
     };
@@ -5991,20 +6242,35 @@ dialog .feature {width:70px;margin:auto}
   }
 
   function wash(ui) {
-    const {c,r,oval,spark,friend,hint,sound,win,choice,time,reduced}=ui;
+    const {c,r,oval,spark,friend,hint,sound,win,choice,time,reduced,wins,offerId,spot}=ui;
     const order=['water','shampoo','water','towel'];
     const tips=['Намочи шёрстку','Вспень шампунь','Смой пену водой','Вытри полотенцем'];
     let step=0,changed=0;
     const buttons={};
+    const bubbles=[];
     function indicate() {
-      hint(tips[step]);
-      for(const id in buttons) buttons[id].classList.toggle('primary',id===order[step]);
+      hint(bubbles.length?'Лопни пузыри · осталось '+bubbles.length:tips[step]);
+      for(const id in buttons) {
+        buttons[id].disabled=bubbles.length>0;
+        buttons[id].classList.toggle('primary',!bubbles.length && id===order[step]);
+      }
+    }
+    function foam() {
+      const spots=shuffled([[34,37],[128,35],[35,80],[84,23],[111,111],[64,111]],offerId);
+      for(const point of spots.slice(0,1+Math.floor(wins/2))) {
+        bubbles.push(point);
+        spot('bubble','Лопнуть пузырь',...point,b=>{
+          bubbles.splice(bubbles.indexOf(point),1);
+          b.remove();sound('plop');indicate();
+        },29);
+      }
     }
     for (const [id,label] of [['water','Вода'],['shampoo','Шампунь'],['towel','Полотенце']]) {
       buttons[id]=choice(id,label,()=>{
         if(id!==order[step]) {sound('bad');hint('Сначала '+tips[step].toLowerCase());return;}
         sound(id==='shampoo'?'bubbles':id);
         step++; changed=time();
+        if(step===2 && offerId && wins>=2)foam();
         if (step===4) return win('Какой пушистик!');
         indicate();
       },ctx=>tool(ctx,id));
@@ -6037,6 +6303,12 @@ dialog .feature {width:70px;margin:auto}
         for(let i=0;i<10;i++) spark(33+i*31%100,39+i*19%50+Math.sin(t*5+i)*3,i%2?white:gold);
       }
       tub(ui,t);
+      for(const [x,y] of bubbles) {
+        oval(x,y,12,12,ink);oval(x,y,11,11,'#8fd7ff');oval(x,y,9,10,'#c7fcff');
+        oval(x,y+3,8,7,'#c4bfff');oval(x,y+6,5,3,'#ffbade');
+        oval(x-4,y-5,3,2,white);r(x-7,y-3,2,4,white);
+        spark(x+6,y-4,white);pointer(ui,x,y-21,t);
+      }
     };
   }
 
@@ -6068,17 +6340,36 @@ dialog .feature {width:70px;margin:auto}
   }
 
   function catchPet(ui) {
-    const {c,friend,r,oval,heart,hint,spot,sound,win,time,reduced,done}=ui;
-    const steps=[[37,87],[115,132],[120,59],[52,143]];
-    let pos=0, moved=-1;
-    hint('Нажми на беглеца');
+    const {c,friend,r,oval,heart,hint,spot,sound,win,time,reduced,done,wins,offerId}=ui;
+    const places=shuffled([56,102,148].flatMap(y=>[28,84,140].map(x=>[x,y])),offerId);
+    const steps=places.slice(0,4+Math.floor(wins/3));
+    const species=Object.keys(Game.pets).filter(k=>k!==friend.kind && k!=='owlcat');
+    const others=shuffled(species,offerId).slice(0,Math.floor(wins/4));
+    const target=Game.pets[friend.kind][0];
+    let pos=0,moved=-1,showArrow=false;
+    const visitors=[];
+    function prompt() {
+      if(pos===steps.length-1)hint('Он уснул! Бери на ручки.');
+      else if(others.length)hint('Кто сбежал? '+target+'!');
+      else hint(pos?'Ой, убежал! Нажми ещё.':'Нажми на беглеца');
+    }
     function next() {
+      prompt();
+      showArrow=!others.length;
+      for(const pet of visitors)pet.button.remove();
+      visitors.length=0;
+      others.forEach((kind,i)=>{
+        const [x,y]=places[pos+1+i];
+        const button=spot('visitor',Game.pets[kind][0],x,y-17,()=>{
+          sound('bad');showArrow=true;hint('Наш беглец — '+target+'!');
+        },43);
+        visitors.push({kind,x,y,button});
+      });
       const [x,y]=steps[pos];
-      spot('catch','Поймать питомца',x,y-17,b=>{
+      spot('catch',target,x,y-17,b=>{
         if(!reduced && time()-moved<.4)return;
         if(pos===steps.length-1)return win('Попался! Пора домой.');
         b.remove();pos++;moved=time();sound('step');
-        hint(pos===steps.length-1?'Он уснул! Бери на ручки.':'Ой, убежал! Нажми ещё.');
         next();
       },43);
     }
@@ -6100,15 +6391,17 @@ dialog .feature {width:70px;margin:auto}
       const a=reduced?1:Math.min(1,(time()-moved)/.4);
       const walking=a<1, asleep=pos===steps.length-1;
       const pose=done()?'joy':walking?'walk':asleep?'sleep':'idle';
+      for(const {kind,x,y} of visitors)Art.pet(c,{kind},x,y,1.25,t,'idle');
       Art.pet(c,friend,Math.round(px+(x-px)*a),Math.round(py+(y-py)*a-Math.sin(a*Math.PI)*9),1.25,t,pose,x<px);
       if(done())heart(x+21,y-40,rose);
-      else if(!walking)pointer(ui,x,y-50,t);
+      else if(!walking && showArrow)pointer(ui,x,y-50,t);
     };
   }
 
   function yard(ui) {
-    const {c,r,box,oval,spot,hint,sound,win,active,done}=ui;
-    const points=[[33,68],[114,52],[62,119],[134,101]];
+    const {c,r,box,oval,spot,hint,sound,win,active,done,wins,offerId}=ui;
+    const points=shuffled([[23,57],[63,45],[104,60],[143,44],[29,112],[64,98],[102,103],[140,100]],offerId)
+      .slice(0,4+Math.ceil(wins/3));
     const piles=[];
     let cut=0,bag,drag,held=false;
     hint('Нажми на пучки травы');
@@ -6213,11 +6506,65 @@ dialog .feature {width:70px;margin:auto}
       }
       r(9,10,4,2,'#ffbf3e');r(7,14,2,1,'#ffbf3e');r(13,12,3,1,'#d94c30');
       r(13,2,3,5,leaf);r(17,1,3,7,leaf);r(16,6,6,3,leaf);
-    } else {
+    } else if(id===2) {
       box(2,7,20,10,'#4eaf57');
       for(let j=0;j<3;j++) {
         const u=6+j*6;
         oval(u,12,4,4,'#257153');oval(u,12,3,3,'#98df53');r(u-1,10,2,1,white);
+      }
+    } else if(id===3) {
+      // Красный лук с сухим хвостиком.
+      r(11,1,2,7,ink);r(9,2,2,4,ink);r(13,1,2,4,'#b3684d');
+      oval(12,9,5,5,ink);oval(12,14,9,8,ink);
+      oval(12,9,4,4,'#b04684');oval(12,14,8,7,'#b04684');
+      oval(10,13,6,6,'#ed85af');r(10,6,3,4,'#ed85af');
+      r(7,11,2,5,'#ffbfe1');r(9,9,2,2,white);
+      r(13,8,1,3,'#833c74');r(14,11,1,6,'#833c74');r(13,17,1,2,'#833c74');
+    } else if(id===4) {
+      oval(12,13,10,9,ink);oval(12,13,9,8,'#c53047');oval(11,12,8,7,'#fa5848');
+      r(6,10,2,4,'#ffba88');r(7,9,2,2,cream);
+      r(10,2,3,6,'#24654b');r(6,5,13,2,'#24654b');r(9,6,6,2,leaf);
+      r(8,7,3,2,leaf);r(14,7,2,2,leaf);r(11,3,1,3,mint);
+    } else if(id===5) {
+      r(11,2,3,7,'#24654b');r(13,1,4,3,'#24654b');r(12,3,1,3,leaf);
+      for(const x of [7,17,12]) {
+        const y=x===12?14:13;
+        oval(x,y,5,8,ink);oval(x,y,4,7,'#ed8e2b');oval(x-1,y-1,3,6,gold);
+        r(x-2,y-5,2,5,'#fff688');
+      }
+    } else if(id===6) {
+      oval(12,17,5,6,ink);oval(12,17,4,5,cream);r(9,12,7,4,'#efbb7f');
+      c.save();c.beginPath();c.rect(1,2,22,12);c.clip();
+      oval(12,11,10,8,ink);oval(12,11,9,7,'#98473b');oval(10,10,7,5,'#cf7037');
+      r(4,11,17,2,'#98473b');r(6,7,4,2,'#ffda88');r(10,6,3,1,cream);
+      r(3,13,19,1,ink);c.restore();
+    } else if(id===7) {
+      box(2,10,20,11,'#ed9634');r(3,11,18,3,gold);
+      for(let j=0;j<8;j++){
+        const x=18-j*2;
+        r(x,3+j,22-x,1,ink);r(x+1,4+j,20-x,1,gold);
+      }
+      r(6,10,14,1,'#fff18e');
+      for(const [x,y] of [[15,8],[7,15],[16,17]]){
+        oval(x,y,2,2,'#ce612d');r(x-1,y+1,3,1,'#ffe670');
+      }
+    } else if(id===8) {
+      for(const x of [4,12,20]) {
+        for(let j=0;j<14;j++)r(12+(x-12)*j/13,21-j,2,2,'#257153');
+        const y=x===12?5:9;
+        for(const [dx,dy] of [[-1,-1],[1,1],[0,4]]){
+          oval(x+dx,y+dy,3,3,'#257153');oval(x+dx,y+dy-1,2,2,'#72c441');
+        }
+      }
+      box(9,17,7,4,'#ff7765');
+    } else {
+      oval(12,11,7,10,ink);oval(12,11,6,9,'#e5852f');
+      for(let y=4;y<18;y+=3)for(let x=8;x<17;x+=3) {
+        r(x,y,2,2,gold);r(x,y,2,1,'#fff28d');
+      }
+      for(const d of [-1,1])for(let i=0;i<11;i++){
+        const x=12+d*(9-Math.floor(i*.7));
+        r(x-2,12+i,5,1,'#24654b');r(x-1,12+i,3,1,leaf);
       }
     }
   }
@@ -6314,27 +6661,48 @@ dialog .feature {width:70px;margin:auto}
   }
 
   function dinner(ui) {
-    const {c,r,oval,friend,win,choice,sound,hint,time,done,reduced}=ui;
-    const labels=['Картошка','Морковь','Горошек'];
-    const tips=['Сначала картошка','Добавь морковку','Теперь зелёный горошек'];
+    const {c,r,box,oval,friend,win,choice,actions,sound,hint,time,done,reduced,wins,offerId}=ui;
+    const labels=['Картошка','Морковь','Горошек','Лук','Томат','Перец','Грибы','Сыр','Зелень','Кукуруза'];
+    const colors=[cream,'#f56722',leaf,'#af5a93','#e53741','#ffb627','#874332',gold,'#287b59','#ffde62'];
+    const recipes=[
+      ['Овощной суп','#ffc651',[0,1,2,3,4,5,9,8]],
+      ['Грибной суп','#daa368',[6,0,3,1,2,5,7,8]],
+      ['Сырный суп','#ffe995',[0,1,7,3,5,6,9,8]],
+      ['Томатный суп','#ff654b',[4,3,5,0,1,9,2,8]]
+    ];
+    const round=Math.floor(Math.max(0,offerId-1)/Object.keys(Game.jobs).length);
+    const [title,broth,recipe]=recipes[round%recipes.length];
+    const order=recipe.slice(0,3+Math.ceil(wins/2));
+    const buttons=[];
     let n=0,added=0;
-    hint(tips[0]);
-    for(const i of [1,2,0])choice('food'+i,labels[i],b=>{
-      if(i!==n){sound('bad');hint(tips[n]+'!');return;}
-      b.disabled=true;b.style.opacity=.45;
-      sound('plop');
-      added=time();n++;
-      if(n===3)return win('Суп готов!');
-      hint(tips[n]);
-    },ctx=>food(ctx,i));
+    // На первых уровнях подсказываем название, затем читаем рецепт по картинкам.
+    function prompt() {
+      hint(title+' · '+(wins<4?labels[order[n]]:(n+1)+'/'+order.length));
+      buttons[order[n]].setAttribute('aria-current','step');
+    }
+    actions.style.flexWrap='wrap';
+    for(const i of shuffled(order,offerId)) {
+      const button=choice('food'+i,labels[i],b=>{
+        if(i!==order[n]) {sound('bad');hint('Дальше · '+labels[order[n]]);return;}
+        b.removeAttribute('aria-current');b.disabled=true;b.style.opacity=.45;
+        sound('plop');
+        added=time();n++;
+        if(n===order.length)return win(title+' готов!');
+        prompt();
+      },ctx=>food(ctx,i));
+      button.style.flexBasis=order.length===5||order.length===6?'30%':'22%';
+      button.style.fontSize='clamp(12px,3.55vw,16px)';
+      buttons[i]=button;
+    }
+    prompt();
     const room=backdrop(ui,kitchen);
     return t=>{
       room();
       Art.pet(c,friend,36,111,1.42,t,done()?'joy':'idle');
       stove(ui);
       oval(107,74,33,5,n?'#f68e33':blue);
-      oval(107,73,30,4,n?gold:'#8eddf3');
-      for(let i=0;i<n*4;i++)r(83+i*17%48,71+i*7%5,4,2,[cream,'#f56722',leaf][Math.floor(i/4)]);
+      oval(107,73,30,4,n?broth:'#8eddf3');
+      for(let i=0;i<n*3;i++)r(83+i*17%48,71+i*7%5,4,2,colors[order[Math.floor(i/3)]]);
       for(let i=0;i<8;i++){
         const d=Math.sin(t*4+i*3),x=82+i*7,y=73+d*2;
         r(x,y,4,1,'#fffbc3');if(d>.4)r(x+2,y-1,2,1,white);
@@ -6344,8 +6712,20 @@ dialog .feature {width:70px;margin:auto}
         oval(x,y,2,4,'#fff9e963');oval(x+2,y-3,2,3,'#fff9e94d');
       }
       if(n && !reduced && time()-added<.46) {
-        c.save();c.translate(95,Math.round(4+60*((time()-added)/.46)**2));food(c,n-1);c.restore();
+        c.save();c.translate(95,Math.round(4+60*((time()-added)/.46)**2));food(c,order[n-1]);c.restore();
       }
+      const start=84-order.length*10;
+      box(start-2,116,order.length*20+4,24,'#93524a');
+      order.forEach((id,i)=>{
+        const x=start+i*20;
+        box(x,118,20,20,i<n?mint:i===n?gold:cream);
+        c.drawImage(buttons[id].firstChild,x+1,119,18,18);
+        if(i===n)pointer(ui,x+10,109,t);
+        if(i<n) {
+          r(x+1,119,18,18,'#8fe6caaf');
+          for(let j=0;j<10;j++)r(x+4+j,126+(j<4?j:8-j),3,3,ink);
+        }
+      });
     };
   }
 
@@ -6434,35 +6814,69 @@ dialog .feature {width:70px;margin:auto}
   }
 
   function school(ui) {
-    const {c,note,friend,completed,hint,choice,actions,sound,win,done}=ui;
-    const board=note(31);
-    board.style.color=white;
-    board.style.fontSize='clamp(23px,7vw,33px)';
-    const a=2+completed%6,b=1+(completed*3)%5;
-    const words=[['ЛИС_','А'],['КОШ_А','К'],['КРОЛ_К','И'],['СОБ_КА','А'],['КНИ_А','Г']];
-    const [word,letter]=words[Math.floor(completed/3)%words.length];
-    const letters=['Э','Ф','Я'];
-    function ask(question,answer,options,proceed) {
+    const {c,r,box,note,friend,wins,offerId,hint,choice,actions,sound,win,done}=ui;
+    const round=Math.floor(Math.max(0,offerId-1)/Object.keys(Game.jobs).length);
+    const {example,word,poem}=School.lesson(wins,round);
+    const board=note(33);
+    board.classList.add('pt-sum');
+    const room=backdrop(ui,classroom);
+    let reading=false;
+    function write(text,slot='',value=slot) {
+      board.replaceChildren();
+      if(reading) {
+        const byline=document.createElement('small');
+        byline.textContent=poem.author+' · '+poem.title;
+        board.append(byline);
+      }
+      if(!slot)return board.append(text);
+      const [before,after]=text.split(slot);
+      const highlight=document.createElement('b');
+      highlight.textContent=value;
+      board.append(before,highlight,after);
+    }
+    function ask(question,title,slot,proceed) {
       actions.replaceChildren();
-      board.textContent=question;
-      for(const value of options)choice('answer',String(value),()=>{
-        if(value!==answer) {
+      board.style.fontSize=!reading&&question.text.length>10?'6cqw':'';
+      hint(title);
+      write(question.text,slot);
+      for(const value of question.choices)choice('answer',value,b=>{
+        if(value!==question.answer) {
           sound('bad');
+          b.classList.add('miss');
+          b.disabled=true;
           hint('Попробуй ещё раз');
-        } else proceed();
+          return;
+        }
+        if(proceed) {
+          sound('good');
+          proceed();
+        } else {
+          b.classList.add('correct');
+          write(question.text,slot,value);
+          win('Всё верно!');
+        }
       });
     }
-    hint('Сколько получится?');
-    const numbers=[a+b-1,a+b,a+b+2];
-    ask(a+' + '+b+' = ?',a+b,numbers.slice(completed%3).concat(numbers.slice(0,completed%3)),()=>{
-      sound('good');hint('Какая буква пропала?');
-      letters[(completed+1)%3]=letter;
-      ask(word,letter,letters,()=>{board.textContent=word.replace('_',letter);win('Всё верно!');});
+    ask(example,'1/3 · Реши пример','',()=>{
+      ask(word,'2/3 · Вставь букву','_',()=>{
+        reading=true;
+        board.className='pt-note pt-poem';
+        board.style.top='30%';
+        actions.classList.add('words');
+        ask(poem,'3/3 · Вставь слово','____');
+      });
     });
-    const room=backdrop(ui,classroom);
     return t=>{
       room();
-      Art.pet(c,friend,38,114,1.52,t,done()?'joy':'idle');
+      if(reading) {
+        // На время чтения опускаем большую доску перед маленькой.
+        box(1,2,166,74,'#a85b46');
+        r(2,3,164,3,'#eb9b56');r(3,3,162,1,'#ffde90');
+        box(4,6,160,66,'#21585d');r(6,8,156,62,'#24665e');
+        r(2,72,164,2,'#ee9353');r(126,70,10,2,white);r(137,70,7,2,gold);
+        for(const x of [3,163])r(x,4,2,1,cream);
+      }
+      Art.pet(c,friend,38,114,reading?1.18:1.52,t,done()?'joy':'idle');
       desk(ui);
     };
   }
@@ -6477,8 +6891,13 @@ dialog .feature {width:70px;margin:auto}
         r(x-d,y+j,2*d+1,1,color);
       }
       r(x-1,y-1,2,2,white);
-    } else {
+    } else if(id===2) {
       oval(x,y,5,5,ink);oval(x,y,4,4,color);r(x-2,y-2,2,2,white);
+    } else {
+      for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3]]) {
+        oval(x+dx,y+dy,2,2,ink);oval(x+dx,y+dy,1,1,color);
+      }
+      oval(x,y,2,2,color);oval(x,y,1,1,white);
     }
   }
 
@@ -6524,32 +6943,45 @@ dialog .feature {width:70px;margin:auto}
   }
 
   function aura(ui) {
-    const {c,spark,friend,hint,choice,actions,win,sound,done}=ui;
-    const colors=[rose,gold,'#72f6ff'];
-    let shape=0,paint=0,count=5;
+    const {c,spark,friend,hint,choice,actions,win,sound,done,wins}=ui;
+    const colors=[rose,gold,'#72f6ff','#81ff8f'];
+    const amounts=wins>=6?[3,5,7,9]:[3,5,7];
+    let shape=0,paint=0,count=5,pattern=0;
     function options(tip,labels,choose,render) {
       hint(tip);actions.replaceChildren();
       labels.forEach((label,i)=>choice('part'+i,label,()=>{
         sound('magic');choose(i);
       },ctx=>{ctx.scale(2,2);render(ctx,i);}));
     }
+    function gift() {
+      hint('Подарим эту ауру?');actions.replaceChildren();
+      choice('redo','Сначала',()=>{sound('tap');start();});
+      choice('give','Подарить',()=>win('Красота!')).className='primary';
+    }
+    function shade(i,mode=pattern) {
+      if(mode===1)return colors[(paint+i%2)%colors.length];
+      if(mode===2)return colors[(paint+i)%colors.length];
+      return colors[paint];
+    }
+    function dots(ctx,n,mode) {
+      for(let i=0;i<n;i++) {
+        const u=i*Math.PI*2/n;
+        Scenes.paint(ctx).oval(5+4*Math.cos(u),5+4*Math.sin(u),1,1,shade(i,mode));
+      }
+    }
     function start() {
-      options('Что будет летать?',['Сердце','Звезда','Шарик'],i=>{
+      pattern=0;
+      options('Что будет летать?',['Сердце','Звезда','Шарик','Цветок'].slice(0,wins>=2?4:3),i=>{
         shape=i;
-        options('Выбери цвет',['Розовый','Жёлтый','Голубой'],j=>{
+        options('Выбери цвет',['Розовый','Жёлтый','Голубой','Лайм'].slice(0,wins>=4?4:3),j=>{
           paint=j;
-          options('Сколько штук?',['3','5','7'],k=>{
-            count=[3,5,7][k];
-            hint('Подарим эту ауру?');actions.replaceChildren();
-            choice('redo','Сначала',()=>{sound('tap');start();});
-            choice('give','Подарить',()=>win('Красота!')).className='primary';
-          },(ctx,k)=>{
-            const n=3+k*2;
-            for(let a=0;a<n;a++) {
-              const u=a*Math.PI*2/n;
-              Scenes.paint(ctx).oval(5+4*Math.cos(u),5+4*Math.sin(u),1,1,colors[paint]);
-            }
-          });
+          options('Сколько штук?',amounts.map(String),k=>{
+            count=amounts[k];
+            if(wins<8)return gift();
+            options('Смешаем цвета?',['Один цвет','Два цвета','Радуга'],m=>{
+              pattern=m;gift();
+            },(ctx,m)=>dots(ctx,count,m));
+          },(ctx,k)=>dots(ctx,amounts[k],0));
         },(ctx,j)=>auraShape(ctx,shape,6,6,colors[j]));
       },(ctx,i)=>auraShape(ctx,i,6,6,colors[paint]));
     }
@@ -6564,13 +6996,13 @@ dialog .feature {width:70px;margin:auto}
       Art.pet(c,friend,84,108,2.1,t,done()?'joy':'idle');
       for(let i=0;i<count;i++) {
         const a=t*.95+i*Math.PI*2/count;
-        auraShape(c,shape,84+51*Math.cos(a),65+49*Math.sin(a),colors[paint]);
+        auraShape(c,shape,84+51*Math.cos(a),65+49*Math.sin(a),shade(i));
       }
     };
   }
 
   function choose(ui) {
-    const {c,r,box,oval,heart,note,completed,choice,actions,hint,win,sound,done}=ui;
+    const {c,r,box,oval,heart,note,completed,choice,actions,hint,win,sound,done,wins,offerId}=ui;
     const profiles=[
       ['corgi','Люблю бегать за мячом.','Хочу рыжие ушки и короткие лапки.'],
       ['chick','Обожаю слушать «пи-пи»!','Хочу жёлтый пушок и клювик.'],
@@ -6578,22 +7010,31 @@ dialog .feature {width:70px;margin:auto}
       ['bear','Люблю спать всю зиму.','Хочу круглые ушки и бурый мех.'],
       ['kitten','Люблю играть с клубком.','Хочу усы и мягкое «мяу».']
     ];
+    const riddles=[
+      'Мой друг зарыл косточку в саду.',
+      'Он сам выбрался из скорлупы.',
+      'Летом серый, зимой белый.',
+      'Лапу в мёд, потом в берлогу.',
+      'Уселся на окошке и замурлыкал.'
+    ];
     const i=completed%profiles.length, [kind,hobby,looks]=profiles[i];
+    const count=3+Math.floor(wins/4);
     const bubble=note(31);
     bubble.textContent='Помоги найти друга!';
     hint('Задай пару вопросов');
     choice('ask','Что ты любишь?',()=>{
       actions.replaceChildren();sound('chat');bubble.textContent=hobby;
       choice('ask','О ком мечтаешь?',()=>{
-        actions.replaceChildren();sound('chat');bubble.textContent=looks;
+        actions.replaceChildren();sound('chat');bubble.textContent=wins>=6?riddles[i]:looks;
         hint('Кого посоветуешь?');
-        for(let n=0;n<3;n++) {
-          const candidate=profiles[(i+5+n-(completed%3))%5][0];
-          choice(candidate,Game.pets[candidate][0],()=>{
-            if(candidate!==kind) {hint('Есть другой вариант?');sound('bad');return;}
+        const candidates=shuffled(profiles.map(p=>p[0]).filter(k=>k!==kind),offerId).slice(0,count-1);
+        for(const candidate of shuffled([...candidates,kind],offerId)) {
+          const button=choice(candidate,Game.pets[candidate][0],()=>{
+            if(candidate!==kind) {bubble.textContent=looks;hint('Есть другой вариант?');sound('bad');return;}
             bubble.textContent='Именно о таком я мечтаю!';
             win('Новый друг найден!');
           },ctx=>Art.pet(ctx,{kind:candidate},12,23,.68,0));
+          if(count>3)button.lastChild.remove(); // Название остаётся в aria-label.
         }
       });
     });
@@ -7342,6 +7783,302 @@ dialog .feature {width:70px;margin:auto}
 })(typeof window==='undefined'?module.exports:window);
 
 ;
+// Музыка «Домика лапок». Партии записаны по тактам, одна буква — восьмая.
+// C…B — первая октава, c…b — вторая, ^ — диез, - тянет ноту, . даёт паузу.
+// Цифры в басу и переборе — ступени аккорда. x — терция с квинтой, p — квинта с басом.
+(() => {
+  'use strict';
+  const scores = {
+    home: {
+      bpm:92, key:-2, swing:.13, voice:'flute', backing:'pluck',
+      chords:'C Em F G C Am Dm G F Em Dm Am F G C G',
+      tune:'E-G.c-GE B--G..ED A-GA.c-A G---.D-E E-G.c-ed c--A.G-E F-AD-F-A G--D..EG '+
+           'Ac-f.e-c B-G-.E-G A-dcA-FE C---..EG A-GAc-AF d-c-B-AG E--G.c-G D--..G-D',
+      bass:'1--.5--. 1--.5-3.',
+      keys:'.3.5.8.5 ..x..5.x',
+      drums:'k...t... k.ht..h.'
+    },
+    fetch: {
+      bpm:134, key:2, voice:'pulse', backing:'pluck',
+      chords:'C G Am F C Dm G G F C Dm G',
+      tune:'G.c.d-ec B-G.D-GB A.c.e-cA F-.A.c-A G.c.e-ge f-d.A-FA B.d.g-dB G---.EDG '+
+           'A-AGF-AC E-EG.E-G F-.AD-FA G.B.d.BG',
+      bass:'1.58.51. 1.5.8.5.',
+      keys:'.x.x.5.x .x.5.x.8',
+      drums:'k.h.s.hk k.h.s.ht'
+    },
+    tidy: {
+      bpm:116, key:-5, swing:.22, voice:'pluck', backing:'pulse',
+      chords:'C F C G Am Dm F G',
+      tune:'c..G.ec. .A.ca-f- e.dce-.G B.G.d-GB A..E.Ac. .d.fd-AG A.A.c-AF G-B..d.B',
+      bass:'1.3.5..8 1.5..8.5',
+      keys:'..x..x.x .8..5..x',
+      drums:'kh..sh.h k.hksh.h'
+    },
+    wash: {
+      bpm:104, beats:3, key:0, voice:'bell', backing:'flute',
+      chords:'C Am F G Em Am Dm G',
+      tune:'E-Gc-E A--.GE F-Ac-A G--.DG B-ed-B A-cE-. F-ad-A G--.ED',
+      bass:'1--5-. 1--.5.',
+      keys:'.35853 .53.85',
+      drums:'..h..h .....h'
+    },
+    school: {
+      bpm:86, key:3, voice:'pluck', backing:'flute',
+      chords:'C Am Em F Dm G C G',
+      tune:'E--.G-ED C--.A-CE G-E.B-GE F---..EG A--.F-AD G--B.G-D E-G.C--. D---.GED',
+      bass:'1---.5.. 1---3--.',
+      keys:'..x...x. ..5..8.5',
+      drums:'..t...t. ......t.'
+    },
+    dinner: {
+      bpm:140, beats:3, key:-3, voice:'reed', backing:'pulse',
+      chords:'C G G C C F Dm G Am F G G',
+      tune:'G-EE.C D-.GB- d-BG-D E--.EG c-ec-G A-cA-F D-FA-d B--.GB e-e.cA f-c.AF G-Bd-B G-.D.E',
+      bass:'1-.5.. 1-.3..',
+      keys:'..x.x. ..x.58',
+      drums:'k.t.t. k.t.th'
+    },
+    yard: {
+      bpm:102, key:-1, voice:'flute', backing:'bell',
+      chords:'F C Dm Am F C Dm G',
+      tune:'A--c.A-G E-G-E--. F-AD.F-A E---.G-A c-A.c-f- e--G.c-G A-FAd-cA G--B.D-G',
+      bass:'1--.5.3. 1--.8.5.',
+      keys:'5..3.8.. .35..3.5',
+      drums:'kh..t.h. k..ht..h'
+    },
+    catch: {
+      bpm:156, key:2, voice:'reed', backing:'pluck',
+      chords:'Am Em F E Am Dm E E',
+      tune:'A.E.AcBA G.E.GB-G F.C.FAGF E-^G-B-.E A.E.AcAe d.A.dfed e.B.^G-BE ^G-.BE-.^G',
+      bass:'1.18.5.3 1.15.8.5',
+      keys:'..x..x.x .5.x.5.x',
+      drums:'k.hkst.h kh..skhh'
+    },
+    aura: {
+      bpm:80, beats:3, key:-5, voice:'bell', backing:'pluck',
+      chords:'Am F C G Am F Dm E',
+      tune:'e--.cA f--.ef g-e--c d---BG c--e.a f-c.A- d-AG-F E--.B^G',
+      bass:'1----. 1--5--',
+      keys:'135858 153585',
+      drums:'.....h ......'
+    },
+    choose: {
+      bpm:112, key:1, swing:.18, voice:'pulse', backing:'bell',
+      chords:'C Am Dm G Em Am F G',
+      tune:'C.EG-E.G A-.c-.AE F-DF.A-d B-G--.DG B.Ge-dBG A-AE-.EG A.c.f-ed B--G-.DE',
+      bass:'1..3.5.. 1.3.5.8.',
+      keys:'..5..x.. .x...8.5',
+      drums:'k.t..ht. kht..ht.'
+    },
+    battle: {
+      bpm:149, key:-5, voice:'reed', backing:'pulse',
+      chords:'Am F Dm E Am G F E C G Dm Am F G E E',
+      tune:'A-AEc-BA F-CA-.GF D-DFAd-c B-.^G.E-B A-AEc-ee d-B.G-dB c-A.F-AG ^G-BE-.E^G '+
+           'c--G.ecG B-dg-d-B A--F.dAF E-Ac-e-c f--e.dcA B-dg-f-d e-B.^G-BE ^G--B.^GB^G',
+      bass:'1.115.18 1.185.13',
+      keys:'13583585 85353583',
+      drums:'kh.hs.khk.hhs.ht kh.hs.hkk.hts.hk'
+    },
+    boss: {
+      bpm:164, key:0, voice:'brass', backing:'reed',
+      chords:'Am F G E Am F Dm E Am G F E Dm Am E E F G C Am Dm F E E',
+      tune:'A--EA-ce f--eca-c d--GB-dg e-B.^G-BE A--EA-ce f--Afc-A d-fa-fdA B---.E^GB '+
+           'e.e.ce-a g.g.dg-B f.f.cf-A e.B.^G-EB d.F.Ad-f e.c.Ac-e B.^G.B-eb ^G--.E-^G- '+
+           'A--.c-f- B--.d-g- c-eg--ed c-A.e--c d-fad-AG F-Acf-ec B-^G-e-B^G E--.^G-B-',
+      second:'E--CE-Ac c--AcF-A B--DGB-d B-^G.E-^GB E--CE-Ac c--FcA-F A-df-dAF ^G---.B^GE '+
+             'A---E--- G---D--- F---C--- E---B--- F---D--- C---E--- ^G---B--- E---B--- '+
+             'F--.A-c- G--.B-d- G-ce--cB A-E.c--A A-dfA-FE C-FAc-AG ^G-E-B-^GE B--.E-^G-',
+      bass:'1-1.11.18.115.18 11.18.115.118.15',
+      keys:'p..p.p..p..p.p.. 1.5358531.535853',
+      drums:'k..ko.hhkk..s.kh k.kks.htk.khshkh k.hhokhkk..ks.th k.hksskkk.hososs'
+    }
+  };
+
+  const rate=24000;
+  const notes={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const roots={C:0,D:2,E:4,F:5,G:-5,A:-3};
+
+  // Одно колебание из нескольких гармоник. У импульсных тембров смягчены
+  // верхние частоты, чтобы рядом с музыкой было слышно прицел и монетки.
+  function voice(partials, sustain, gate, attack) {
+    const wave=new Float32Array(2048);
+    let peak=0;
+    for(let i=0;i<wave.length;i++) {
+      for(let j=0;j<partials.length;j++) {
+        wave[i]+=partials[j]*Math.sin(i*(j+1)*Math.PI*2/wave.length);
+      }
+      peak=Math.max(peak,Math.abs(wave[i]));
+    }
+    for(let i=0;i<wave.length;i++)wave[i]/=peak;
+    return {wave,sustain,gate,attack};
+  }
+  const voices={
+    flute:voice([1,.07,.17,0,.045],.57,.93,.013),
+    pulse:voice([1,0,.31,0,.15,0,.07],.42,.84,.005),
+    pluck:voice([1,.45,.16,0,-.08,-.05],.07,.91,.004),
+    bell:voice([1,.15,0,.29,0,0,.13],.13,.98,.004),
+    reed:voice([1,.6,.23,0,-.17,-.1],.48,.85,.006),
+    brass:voice([1,.5,.34,.24,.14,.08],.76,.95,.011),
+    bass:voice([1,.26,-.11,0,.05],.56,.84,.005)
+  };
+
+  function tone(voice,pitch,duration) {
+    const {wave,sustain,gate,attack}=voices[voice];
+    const step=440*2**((pitch-69)/12)*wave.length/rate;
+    const length=Math.floor(duration*gate);
+    const data=new Float32Array(length);
+    const release=Math.min(rate*.045,length*.35);
+    const vibrato=(voice==='brass'||voice==='flute')&&duration>rate*.22;
+    for(let i=0;i<length;i++) {
+      const fade=1-i/length;
+      const env=Math.min(1,i/(attack*rate),(length-1-i)/release);
+      const shift=vibrato?Math.sin(5.5*i*2*Math.PI/rate)*Math.min(3,i/1400):0;
+      data[i]=wave[Math.floor((i+shift)*step)%wave.length]*env*(sustain+(1-sustain)*fade**3);
+    }
+    return data;
+  }
+
+  // Короткое падение тона у бочки и малого барабана, дробный шум у тарелки.
+  function drum(id) {
+    const [pitch,length,noise,volume]={
+      k:[74,.18,.06,.026],s:[192,.14,.62,.018],h:[0,.058,1,.008],
+      t:[430,.049,.4,.009],o:[118,.28,.14,.028],c:[0,1.3,1,.008]
+    }[id];
+    const data=new Float32Array(Math.round(length*rate));
+    let seed=71,prev=0,phase=0;
+    for(let i=0;i<data.length;i++) {
+      seed=seed*16807%2147483647;
+      const sample=seed/1073741824-1;
+      const air=sample-(id==='h'||id==='c' ? .78 : .25)*prev;
+      prev=sample;
+      const fade=1-i/(data.length-1);
+      phase+=Math.PI*2*pitch*(1+1.6*fade**12)/rate;
+      data[i]=volume*Math.min(1,i/32)*fade**2*(Math.sin(phase)*(1-noise)+air*noise);
+    }
+    return data;
+  }
+
+  function arrangement(context,score) {
+    const chords=score.chords.split(' ');
+    const beats=score.beats||4, barLength=rate*60*beats/score.bpm;
+    const buffer=context.createBuffer(1,Math.round(barLength*chords.length),rate);
+    const mix=buffer.getChannelData(0);
+    const echo=Math.round(barLength*.75/beats);
+    const samples=new Map();
+    const parts=['bass','keys','drums','second','tune'].filter(id=>score[id])
+      .map(id=>[id,score[id].split(' ').map(line=>line.match(/\^?./g))]);
+    let bar=0;
+
+    // Хвосты эха и барабанов в конце пьесы переходят на первый такт.
+    function add(data,at,level) {
+      for(let i=0;i<data.length;i++)mix[(at+i)%mix.length]+=level*data[i];
+    }
+    function play(voice,pitch,at,length,level,delay=false) {
+      const key=voice+' '+pitch+' '+length;
+      if(!samples.has(key))samples.set(key,tone(voice,pitch,length));
+      const data=samples.get(key);
+      add(data,at,level);
+      if(delay)add(data,at+echo,level*.13);
+    }
+    function renderBar() {
+      const chord=chords[bar];
+      const root=roots[chord[0]]+score.key;
+      const degrees={1:[0],3:[chord.endsWith('m')?3:4],5:[7],8:[12],p:[0,7]};
+      degrees.x=[...degrees[3],7];
+      if(score.second && bar%4===0)add(drum('c'),Math.round(bar*barLength),1);
+      for(const [part,lines] of parts) {
+        const line=lines[bar%lines.length];
+        // Все голоса привязаны к общей сетке, округление не накапливается.
+        const time=i=>Math.round((bar+(i+(i%2)*(score.swing||0))/line.length)*barLength);
+        for(let i=0;i<line.length;i++) {
+          const note=line[i];
+          if(note==='.'||note==='-') continue;
+          const at=time(i);
+          const accent=i===0 ? 1 : i%2 ? .83 : .95;
+          if(part==='drums') {
+            if(!samples.has(note))samples.set(note,drum(note));
+            add(samples.get(note),at,accent);
+            continue;
+          }
+          let end=i+1;
+          while(line[end]==='-')end++;
+          const duration=time(end)-at;
+          if(part==='bass'||part==='keys') {
+            const bass=part==='bass';
+            const pitches=degrees[note];
+            const level=bass ? .015 : pitches.length>1 ? .006 : .008;
+            for(const interval of pitches) {
+              play(bass?'bass':score.backing,(bass?48:60)+root+interval,at,duration,level*accent);
+            }
+          } else {
+            const letter=note.at(-1), sharp=note.length-1;
+            const pitch=(letter===letter.toUpperCase()?60:72)+notes[letter.toUpperCase()]+sharp+score.key;
+            if(part==='tune') play(score.voice,pitch,at,duration,(score.second ? .023 : .018)*accent,true);
+            else play('pulse',pitch,at,duration,.008*accent);
+          }
+        }
+      }
+      return ++bar===chords.length;
+    }
+    return {buffer,renderBar};
+  }
+
+  // Считаем только выбранную пьесу, небольшими порциями. Дальше весь цикл
+  // ведут часы Web Audio. Игровые кадры и таймеры на ритм не влияют.
+  function create(context) {
+    const cache=new Map(), positions=new Map();
+    const fade=.04;
+    let selected=null, current=null, timer;
+    function start(name,buffer) {
+      cache.delete(name);
+      cache.set(name,buffer);
+      if(cache.size>2)cache.delete(cache.keys().next().value);
+      const source=context.createBufferSource(), gain=context.createGain();
+      const now=context.currentTime, offset=positions.get(name)||0;
+      source.buffer=buffer;
+      source.loop=true;
+      source.connect(gain);
+      gain.connect(context.destination);
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(1,now+fade);
+      source.onended=()=>{source.disconnect();gain.disconnect();};
+      source.start(now,offset);
+      current={name,source,gain,start:now,offset};
+    }
+    function set(name) {
+      if(selected===name)return;
+      selected=name;
+      clearTimeout(timer);
+      if(current) {
+        const {name,source,gain,start,offset}=current;
+        const now=context.currentTime;
+        positions.set(name,(now-start+offset)%source.buffer.duration);
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.min(1,(now-start)/fade),now);
+        gain.gain.linearRampToValueAtTime(0,now+fade);
+        source.stop(now+fade);
+        current=null;
+      }
+      if(!scores[name])return;
+      if(cache.has(name))return start(name,cache.get(name));
+      const piece=arrangement(context,scores[name]);
+      function batch() {
+        const until=performance.now()+3;
+        do {
+          if(piece.renderBar())return start(name,piece.buffer);
+        } while(performance.now()<until);
+        timer=setTimeout(batch,0);
+      }
+      batch();
+    }
+    return {set};
+  }
+  if(typeof module!=='undefined')module.exports={scores,arrangement,create};
+  else window.Music={create};
+})();
+
+;
 // Короткие эффекты собираются из нот, скольжений высоты и фильтрованного шума.
 // У слоя заданы начало и длина в мс, частоты в начале и конце в Гц, громкость и тембр.
 (() => {
@@ -7470,14 +8207,34 @@ dialog .feature {width:70px;margin:auto}
     return new Audio(URL.createObjectURL(new Blob([header,pcm],{type:'audio/wav'})));
   }
 
-  let touched=false;
-  for(const name of ['pointerup','click','keydown']) {
-    document.addEventListener(name,()=>{touched=true;},{capture:true,once:true});
-  }
   function create() {
     const sounds=new Map(), active=new Set(), last=new Map();
-    let context;
+    let context, score, requested=null, touched=false;
+    function unlock() {
+      if(context===undefined) {
+        try {context=new (window.AudioContext||window.webkitAudioContext)();}
+        catch {context=null;}
+      }
+      if(context&&context.state!=='running')context.resume().catch(()=>{});
+    }
+    // На iPhone вкладка с сохранённой игрой открывается уже в доме.
+    // Даже там ждём первого жеста. После блокировки тот же жест оживляет звук.
+    function gesture() {
+      touched=true;
+      if(requested && (!score || context.state!=='running'))music(requested);
+    }
+    for(const name of ['pointerup','click','keydown'])document.addEventListener(name,gesture,true);
+    function music(name) {
+      requested=name;
+      if(!touched||!name)return score?.set(null);
+      unlock();
+      if(context) {
+        score ||= Music.create(context);
+        score.set(name);
+      }
+    }
     function stop() {
+      music(null);
       for(const src of active) {
         if(context)src.stop();
         else src.pause();
@@ -7489,11 +8246,7 @@ dialog .feature {width:70px;margin:auto}
       const now=performance.now();
       if(now-last.get(kind)<(kind==='block'?270:55))return;
       last.set(kind,now);
-      if(context===undefined) {
-        try {context=new (window.AudioContext||window.webkitAudioContext)();}
-        catch {context=null;}
-      }
-      if(context&&context.state!=='running')context.resume().catch(()=>{});
+      unlock();
       if(!sounds.has(kind)) {
         const data=synth(cues[kind]);
         if(context) {
@@ -7515,7 +8268,7 @@ dialog .feature {width:70px;margin:auto}
         src.play().catch(()=>active.delete(src));
       }
     }
-    return {play,stop};
+    return {play,music,stop};
   }
   window.Sounds={create};
 })();
@@ -7746,11 +8499,15 @@ dialog .feature {width:70px;margin:auto}
     }
   }
 
-  let save, stored, muted=false, storageOK=true, offline='', audio;
+  const audio=Sounds.create();
+  let save, stored, muted=false, musicOff=false, storageOK=true, offline='';
+  let pageTrack=null, battleTrack=null, menuPaused=false;
   let lastTick=0, unsavedTime=0;
   const muteKey = 'polinapetgame.mute';
+  const musicKey = 'polinapetgame.musicOff';
   try {
     muted=localStorage.getItem(muteKey)==='1';
+    musicOff=localStorage.getItem(musicKey)==='1';
     stored=localStorage.getItem(Game.key);
     save=Game.restore(stored);
   } catch { storageOK=false; }
@@ -7789,9 +8546,17 @@ dialog .feature {width:70px;margin:auto}
   function sound(kind='tap') {
     if(muted || document.hidden) return;
     try {
-      audio ||= Sounds.create();
       audio.play(kind);
     } catch { /* All cues have a visual counterpart. */ }
+  }
+  function syncMusic() {
+    // В тренировке исходное меню паузы остаётся под ареной.
+    const track=battleTrack || (!menuPaused&&!training.open?pageTrack:null);
+    audio.music(muted||musicOff||document.hidden?null:track);
+  }
+  function battleMusic(track) {
+    battleTrack=track;
+    syncMusic();
   }
 
   let screen='', component, draw, resize, toastTimer, lastFrame=0, time=0, joy=0;
@@ -7802,13 +8567,16 @@ dialog .feature {width:70px;margin:auto}
     toastEl.hidden=false;
     toastTimer=setTimeout(()=>{toastEl.hidden=true;},2200);
   }
-  function show(where,html) {
+  function show(where,html,track) {
     if (popup.open) popup.close();
     popup.replaceChildren();
     component?.destroy();
     component=draw=resize=stage.onchoice=null;
     toastEl.hidden=true;
     screen=where.split(' ')[0];
+    menuPaused=false;
+    pageTrack=track || (['home','phone','chat','shop','photo'].includes(screen)?'home':screen==='fetch'?'fetch':null);
+    syncMusic();
     stage.className=where;
     stage.innerHTML=html;
     stage.scrollTop=0;
@@ -7834,15 +8602,25 @@ dialog .feature {width:70px;margin:auto}
     popup.close();
     popup.replaceChildren();
     component?.resume?.();
+    menuPaused=false;
+    syncMusic();
     Updates.applyIfReady();
   }
   popup.addEventListener('cancel',e=>{e.preventDefault(); dismiss();});
   function soundButton() {
     return btn('sound',icon(muted?'mute':'sound'),'square',muted?'Включить звук':'Выключить звук');
   }
+  function soundControls(row) {
+    row.innerHTML=btn('sound',icon(muted?'mute':'sound')+'Звук','',muted?'Включить звук':'Выключить звук')+
+      btn('music',icon(muted||musicOff?'musicOff':'music')+'Музыка','',musicOff?'Включить музыку':'Выключить музыку');
+    row.lastElementChild.disabled=muted;
+    decorate(row);
+  }
   const statusText = () => '<small>Версия '+stage.dataset.version+' · <span id="status">'+offline+'</span></small>';
   function menu() {
     component?.pause?.();
+    menuPaused=true;
+    syncMusic();
     const creating=screen==='opening';
     const hint = creating ? [
       'Коснись зверька и придумай ему имя. Некоторые имена волшебные!',
@@ -7853,10 +8631,11 @@ dialog .feature {width:70px;margin:auto}
       : 'Улучши четыре вещи в домике, чтобы открыть бой по ТВ. Победа откроет новые улучшения.';
     modal(creating?'Как играть':'Пауза',
       '<p>'+hint+'</p>'+primary('resume',creating?'Понятно':'Продолжить')+
-      (!creating ? btn('sound',icon(muted?'mute':'sound')+(muted?'Включить звук':'Выключить звук')) : '')+
+      (!creating ? '<div class="mix"></div>' : '')+
       (!creating ? btn('training','Режим тестирования','practice-button') : '')+
       (screen==='home'?btn('restart','Начать заново'):component?.retry?btn('retry','Начать заново'):'')+
       (!storageOK?'<p>Сохранение на устройстве недоступно</p>':'')+statusText());
+    if(!creating)soundControls(popup.querySelector('.mix'));
   }
   function draft() {return Game.makePet(kind,nickname,aura);}
   function opening(n) {
@@ -8005,7 +8784,7 @@ dialog .feature {width:70px;margin:auto}
   }
   function care(id) {
     if(id==='bath') {
-      show('task','<div class="bar">'+back('home')+'<h1>Купание</h1>'+pause+'</div><div id="activity"></div>');
+      show('task','<div class="bar">'+back('home')+'<h1>Купание</h1>'+pause+'</div><div id="activity"></div>','wash');
       component=Tasks.start($('#activity'),{job:'wash',pet:save.pet,sound,reduced,
         onComplete(){Game.care.use(save,'bath');persist();},
         onWin(){home();toast('Чистые лапки!');}
@@ -8079,9 +8858,9 @@ dialog .feature {width:70px;margin:auto}
     if(!Game.accept(save,id))return;
     persist();
     const offer=save.offers.find(o=>o.id===id);
-    show('task','<div class="bar">'+back('chat/'+offer.who)+'<h1>'+jobs[offer.job][0]+'</h1>'+pause+'</div><div id="activity"></div>');
+    show('task','<div class="bar">'+back('chat/'+offer.who)+'<h1>'+jobs[offer.job][0]+'</h1>'+pause+'</div><div id="activity"></div>',offer.job);
     let completed;
-    component=Tasks.start($('#activity'),{offer,pet:save.pet,completed:save.completed,sound,reduced,
+    component=Tasks.start($('#activity'),{offer,pet:save.pet,completed:save.completed,wins:save.wins,sound,reduced,
       // The player can leave during the short celebration. Credit the prize before it starts.
       onComplete(){ completed=settleJob(id,'done'); },
       onWin(){ reward(completed); }
@@ -8170,7 +8949,7 @@ dialog .feature {width:70px;margin:auto}
     const pet={...save.pet};
     const levels=Object.fromEntries(Object.keys(upgrades).map(id=>[id,level]));
     const stats=Game.stats({pet,upgrades:levels,items:{}});
-    practiceArena=Arena.start(training,{pet,stats,level,training:true,retry,potion:true,reduced,sound,
+    practiceArena=Arena.start(training,{pet,stats,level,training:true,retry,potion:true,reduced,sound,battleMusic,soundControls,
       onEnd:result=>result==='retry'?practice(level,true):trainingList()});
   }
   training.addEventListener('cancel',e=>{
@@ -8181,7 +8960,7 @@ dialog .feature {width:70px;margin:auto}
     const level=Game.progress(save).opponent;
     if(!level)return tv();
     show('battle','');
-    component=Arena.start(stage,{pet:save.pet,stats:Game.stats(save),level,retry,onTraining:trainingList,
+    component=Arena.start(stage,{pet:save.pet,stats:Game.stats(save),level,retry,onTraining:trainingList,battleMusic,soundControls,
       potion:!!save.items.potion,reduced,sound,
       onPotion(){delete save.items.potion;persist();},
       onVictory(){if(Game.win(save,level))persist();},
@@ -8231,13 +9010,20 @@ dialog .feature {width:70px;margin:auto}
     if(!fromWall)sound('ending');
   }
   const commands={
+    music() {
+      musicOff=!musicOff;
+      try{localStorage.setItem(musicKey,musicOff?'1':'0');}catch {}
+      syncMusic();
+      document.querySelectorAll('.mix').forEach(soundControls);
+    },
     sound() {
       muted=!muted;
       try{localStorage.setItem(muteKey,muted?'1':'0');}catch {}
       if(!muted)sound('good');
-      else audio?.stop();
+      else audio.stop();
+      syncMusic();
       if(screen==='dad')dadSound();
-      else if(popup.open)menu();
+      else if($('.mix'))document.querySelectorAll('.mix').forEach(soundControls);
       else {
         $('[data-do=sound]').outerHTML=soundButton();
         decorate(stage);
@@ -8305,8 +9091,8 @@ dialog .feature {width:70px;margin:auto}
   });
   document.addEventListener('visibilitychange',()=>{
     lastTick=0;
-    if(!document.hidden)return;
-    audio?.stop();
+    if(!document.hidden)return syncMusic();
+    audio.stop();
     flushCare();
     if(training.open)practiceArena?.pause();
     else if(screen==='battle')component.pause();
