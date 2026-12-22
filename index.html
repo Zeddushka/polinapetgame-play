@@ -262,6 +262,11 @@ button.money {background:#fff1b0;padding:4px 9px 6px}
 .money .ico {width:29px}
 .floor {flex:1;min-height:0;position:relative}
 .floor .map {position:absolute;inset:0;margin:auto}
+.wall-photo,.wall-photo:active:not(:disabled) {
+  position:absolute;translate:-50% -50%;width:15.48%;height:13%;min-width:44px;min-height:44px;
+  padding:0;background:transparent;box-shadow:none;border:0;border-radius:4px;
+}
+.wall-photo:active:not(:disabled) {background:#fff5b840;transform:none}
 #rooms {width:100%;height:100%;cursor:pointer;touch-action:none}
 .home[data-busy] #rooms {cursor:default;outline:none}
 .home nav {display:flex;gap:5px}
@@ -272,7 +277,7 @@ button.money {background:#fff1b0;padding:4px 9px 6px}
 .home nav .ico {width:clamp(28px,5.15dvh,44px)}
 .badge {display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border:2px solid var(--ink);border-radius:8px;background:#e83f62;color:white;font-size:15px}
 nav .badge {position:absolute;top:-7px;right:6px}
-nav .news {background:#ffde72}
+nav .news:has(.badge) {background:#ffde72}
 .wish {
   position:absolute;
   padding:5px 9px;
@@ -366,24 +371,46 @@ progress::-moz-progress-bar {background:var(--fill,#4bd7ae)}
 .chat .primary {font-size:1.06em}
 .tabs {display:flex;gap:9px}
 .tabs button {flex:1}
+.goal {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:50px;color:var(--ink);background:#fff8e4;border:2px solid #884850;border-radius:12px;
+  padding:6px 12px;text-align:left;line-height:1.15;
+}
+.goal .ico {width:32px}
+.goal span {flex:1}
+.goal small {display:block;margin-top:3px;color:#794655}
+.goal b {background:#aaf0cf;border-radius:8px;padding:6px 8px;white-space:nowrap}
+.goal.alert {background:#ffde72;border:3px solid var(--ink);padding-bottom:9px}
+.goal.alert .ico:last-child {width:16px}
+.goal.complete {background:#b4f4e3}
+#stage.shop {gap:clamp(8px,1.7dvh,15px)}
 .goods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:13px;font-size:.92em;align-content:start}
 .goods button {padding:10px 3px 12px;flex-direction:column;gap:5px}
+.goods .owned {background:#d2f3d9;box-shadow:inset 0 3px #fffef1,inset 0 -4px #80cfab,0 3px #60324b}
 .goods .item {width:clamp(34px,6dvh,60px)}
 .goods small {font-size:.85em;color:#774055}
 .goods .money {font-size:.98em}
 .goods .money canvas {width:21px}
 .goods .focus {background:#ffda69}
-.stat {display:grid;grid-template-columns:1fr 1fr 1em;text-align:left;gap:10px;align-items:center}
-.stat .meter {display:flex;gap:4px}
-.meter i {width:14px;height:18px;border:2px solid #794149;background:#ffc650}
+.stat {display:grid;grid-template-columns:auto 1fr 1.65em;text-align:left;gap:7px;align-items:center}
+.stat .meter {display:flex;gap:2px;min-width:0}
+.meter i {width:14px;height:18px;border:1px solid #794149;box-shadow:inset 0 -3px #e58648;background:#ffc650}
 .modalPic {width:105px;margin:auto}
 #activity {flex:1;min-height:0;display:flex;flex-direction:column}
 .center {justify-content:center;align-items:center}
 .center>* {width:100%}
 .note {padding:16px;line-height:1.45}
 #stage.television {background:#8276a1;color:#fff4d6}
+#stage.sunny {background:linear-gradient(#98e4fa 0%,#d1f6fc 53%,#b5e88d);color:var(--ink)}
+.television .note {padding:0 6px}
 #broadcast {width:100%;border:8px solid var(--ink);box-shadow:0 4px #5f4465;border-radius:16px}
 .television button:not(.primary) {color:var(--ink)}
+#stage.photo {
+  padding-inline:0;justify-content:center;align-items:center;gap:clamp(10px,4dvh,30px);
+  color:#fff4d6;background:#30213f;
+}
+.photo canvas {width:100%;height:auto;min-height:0;object-fit:contain}
+.photo button {width:55%;flex:none;color:var(--ink)}
 #stage.ending {background:#fff0c8}
 #stage.ending canvas {
   width:min(100%,(100dvh - 198px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 216 / 222);
@@ -503,12 +530,12 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.7"></main>
+    <main id="stage" data-version="0.1.8"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="7-3048fc7a6ee2ba81">
+  <script data-build="8-a24d54e00c907e2f">
 (() => {
   'use strict';
 
@@ -603,9 +630,11 @@ dialog .feature {width:70px;margin:auto}
     balls: ['Разноцветные шарики', 'balls', 'Скорость', 'speed']
   };
   const upgrades = {
-    health: ['Кроватка', 'Здоровье', 'bed', 2], claws: ['Когтеточка', 'Когти', 'claw', 3],
-    teeth: ['Миска', 'Зубки', 'bowl', 3], speed: ['Тренажёр', 'Скорость', 'wheel', 3]
+    health: ['Кроватка', 'Здоровье', 'bed'], claws: ['Когтеточка', 'Когти', 'claw'],
+    teeth: ['Миска', 'Зубки', 'bowl'], speed: ['Тренажёр', 'Скорость', 'wheel']
   };
+  const furniture = Object.keys(upgrades);
+  const levelCount = 10;
   const items = {
     stick: ['Палочка', 'Зубки +1', 15, 'teeth'],
     wand: ['Волшебная палочка', 'Когти +1', 20, 'claws'],
@@ -740,7 +769,7 @@ dialog .feature {width:70px;margin:auto}
   const contacts = s => [...friends.filter(n => !same(n, s.pet.name)), ...family];
   function create(pet, now) {
     const s = {
-      version: 1, pet, coins: 0, wins: 0, completed: 0, items: {},
+      version: 2, pet, coins: 0, wins: 0, completed: 0, items: {},
       upgrades: { health: 0, claws: 0, teeth: 0, speed: 0 },
       offers: [], messages: {}, turn: 0, next: now, care: careState()
     };
@@ -758,10 +787,27 @@ dialog .feature {width:70px;margin:auto}
     }
     return result;
   }
+  // В сохранении и рисунках храним число покупок, у игрока стартовый уровень 1.
+  const furnitureLevel = (s,id) => 1 + s.upgrades[id];
+  const targetLevel = s => Math.min(s.wins+2,levelCount+1);
+  function progress(s) {
+    const finished = s.wins === levelCount;
+    const target = targetLevel(s);
+    const count = furniture.filter(id=>furnitureLevel(s,id)>=target).length;
+    return {
+      target, count, total:furniture.length, finished,
+      opponent: !finished && count===furniture.length ? s.wins+1 : null,
+      photo: finished || !!s.legacyFinal
+    };
+  }
+  function win(s,level) {
+    if (!level || progress(s).opponent !== level) return false;
+    s.wins++;
+    return true;
+  }
   function price(s, id) {
     if (own(upgrades, id)) {
-      const n = s.upgrades[id];
-      return n < upgrades[id][3] ? 10 * (n + 1) : null;
+      return s.wins<levelCount && furnitureLevel(s,id)<targetLevel(s) ? reward : null;
     }
     return own(items, id) && !s.items[id] ? items[id][2] : null;
   }
@@ -814,11 +860,11 @@ dialog .feature {width:70px;margin:auto}
     const integer = n => Number.isSafeInteger(n) && n >= 0;
     try {
       const s = JSON.parse(json);
-      if (s.version !== 1 || typeof s.pet.name !== 'string' || !s.pet.name.trim()) return null;
+      if (![1,2].includes(s.version) || typeof s.pet.name !== 'string' || !s.pet.name.trim()) return null;
       s.pet = makePet(s.pet.kind, s.pet.name, s.pet.aura);
       const names = contacts(s);
       if (![s.coins, s.turn, s.completed, s.wins, s.next].every(integer)
-        || !Object.keys(upgrades).every(id => integer(s.upgrades[id]) && s.upgrades[id] <= upgrades[id][3])
+        || !furniture.every(id => integer(s.upgrades[id]) && s.upgrades[id] <= levelCount)
         || !Object.keys(s.items).every(id => own(items, id) && typeof s.items[id] === 'boolean')
         || !Object.entries(s.messages).every(([n, m]) => names.includes(n) && own(jobs, m.job)
           && ['skip','done','charm'].includes(m.action))
@@ -827,12 +873,24 @@ dialog .feature {width:70px;margin:auto}
           && own(jobs, o.job) && typeof o.active === 'boolean')
         || new Set(s.offers.map(o => o.id)).size !== s.offers.length
         || new Set(s.offers.map(o => o.who)).size !== s.offers.length) return null;
+      if (s.version === 1) {
+        // Раньше четыре соперника шли по кругу. Оставляем награду за старый
+        // финал и все покупки, а повторные победы не пропускают новых врагов.
+        if (s.wins>=4) {
+          s.legacyFinal = true;
+          s.extraWins = s.wins-4;
+          s.wins = 4;
+        }
+        for (const id of furniture) s.upgrades[id]=Math.max(s.upgrades[id],s.wins);
+        s.version = 2;
+      }
+      if (s.wins>levelCount || (s.extraWins!==undefined && !integer(s.extraWins))) return null;
       s.care = careState(s.care);
       return s;
     } catch { return null; }
   }
   root.Game = { pets, auras, upgrades, items, jobs, reward, key, friends, family, makePet, same, care,
-    contacts, maySkip, create, stats, buy, price, tick, accept, settle, restore };
+    contacts, maySkip, create, stats, levelCount, furnitureLevel, progress, win, buy, price, tick, accept, settle, restore };
 })(typeof window === 'undefined' ? module.exports : window);
 
 ;
@@ -1471,15 +1529,31 @@ dialog .feature {width:70px;margin:auto}
   }
 
   const spots = {
-    tv:[56,76], start:[58,134], health:[21,30], claws:[97,86],
+    tv:[56,76], photo:[20,66], start:[58,134], health:[21,30], claws:[97,86],
     teeth:[142,126], speed:[24,173], berry:[142,88],
     bath:[89,25], toilet:[145,26], balcony:[141,176]
   };
   // Квартира в разрезе. Светлые участки между стенами — дверные проёмы.
   const wood = '#c27555', dark = '#813f49', knot = '#eb9c63', birch = '#ffd294';
   const blue = '#4d79a5', teal = '#248d94', plum = '#a35778';
-  const stages = ['#d58a57','#68dbc2','#f8789f','#ffca45'];
-  const shades = ['#a75144','#26878b','#c34572','#ef7639'];
+  // Индекс — число улучшений. На старших уровнях у каждого набора свой узор.
+  const stages = ['#d58a57','#68dbc2','#f8789f','#ffca45','#b090ea','#69d9ff',
+    '#ff756b','#a8e876','#596bc8','#ff8bd6','#4be1ce'];
+  const shades = ['#a75144','#26878b','#c34572','#ef7639','#7859ae','#3475ba',
+    '#c03959','#438c65','#42397a','#aa3c9b','#14879b'];
+  const patterns = [
+    ['...o...','..oyo..','oyyyyyo','.oyyyo.','.yyoyy.','.o...o.'],
+    ['..ooo..','.owwyo.','owyyyyo','.oyyyo.','..oyo..','...o...'],
+    ['...gg..','..g.g..','.ooooo.','orwryro','.oryro.','..oro..'],
+    ['..owo..','owwwwwo','owyyywo','.owywo.','owwowwo','.o...o.'],
+    ['..oo...','.oyo..w','oyyo...','oyyoo.o','.oyyyo.','..ooo..'],
+    ['oo...oo','orwowro','.ororo.','.oyoyo.','oyo.oyo','.o...o.'],
+    ['o..o..o','oyoyoyo','oyyyyyo','oyyryyo','oyyyyyo','ooooooo']
+  ];
+  function badge(p,x,y,level) {
+    if(level===3)p.stamp(x,y,heart,heartColors);
+    if(level>3)p.stamp(x,y,patterns[level-4],{o:dark,y:gold,w:white,r:rose,g:teal});
+  }
   const cast = '#60264045', contact = '#511f4366';
 
   // Тень сначала лежит вплотную к основанию, дальше от него она светлеет.
@@ -1498,7 +1572,7 @@ dialog .feature {width:70px;margin:auto}
     }
   }
 
-  function floorPlan(p) {
+  function floorPlan(p,hasPhoto) {
     const {rect,box} = p;
     function boards(x,y,w,h,balcony=false) {
       rect(x,y,w,h,balcony ? '#c77356' : '#f1a469');
@@ -1575,6 +1649,7 @@ dialog .feature {width:70px;margin:auto}
     wall(1,193,166,6);
     // Витраж в спальне и ванной, крохотный верхний свет в кухне.
     for(const [x,y,w] of [[33,3,25],[81,3,29],[139,3,14],[8,56,22],[122,56,11]]) {
+      if(hasPhoto&&x===8)continue;
       box(x,y,w,10,'#65bbda',dark);
       rect(x+2,y+2,w-4,2,'#97e4f2');
       rect(x+2,y+6,w-4,2,'#92d485');
@@ -1633,8 +1708,8 @@ dialog .feature {width:70px;margin:auto}
     }
     plant(p,58,22);
     // Спинка, матрас и одеяло отдельно, чтобы смена уровня была видна даже на телефоне.
-    const top = level === 0 ? '#67cdcf' : level === 1 ? '#ef7ea7' : '#b597ec';
-    const shade = level === 0 ? teal : level === 1 ? '#c24872' : '#8864be';
+    const top = ['#67cdcf','#ef7ea7','#b597ec'][level] || stages[level];
+    const shade = [teal,'#c24872','#8864be'][level] || shades[level];
     shadeFloor(p,8,9,26,39);
     box(8,9,26,39,wood,dark,3);
     box(9,10,24,7,birch,dark,2);
@@ -1660,7 +1735,11 @@ dialog .feature {width:70px;margin:auto}
       rect(23,30,1,1,cream);rect(14,33,1,1,cream);rect(25,34,1,1,cream);
     }
     if(level>0) {
-      stamp(17,29,heart,{h:white,x:cream,o:shade});
+      if(level<=3)stamp(17,29,heart,{h:white,x:cream,o:shade});
+      else {
+        badge(p,17,29,level);
+        for(let x=13;x<29;x+=3)rect(x,37,2,1,cream);
+      }
       for (const x of [13,26]) spark(x,35,cream);
     }
     box(8,42,26,6,level>=2 ? gold : knot,dark);
@@ -1746,7 +1825,7 @@ dialog .feature {width:70px;margin:auto}
     for(let i=134;i<139;i+=2) rect(i,44,1,3,teal);
   }
 
-  function lounge(p,level,computer) {
+  function lounge(p,level,computer,hasPhoto) {
     const {rect,soft,box,stamp} = p;
     // На ковре с окантовкой оставляем место для питомца.
     soft(30,93,58,45,cast,6);soft(29,92,58,45,dark,6); soft(29,91,58,45,'#256d80',6);
@@ -1788,15 +1867,17 @@ dialog .feature {width:70px;margin:auto}
       rect(x+2,y+1,4,1,white);rect(x+1,y+2,1,3,cream);
       stamp(x+3,y+3,['.h.','hah','.h.'],{h:white,a:shade});
     }
-    cabinet(p,9,66,23,16);
+    if(hasPhoto)cabinet(p,8,74,25,11);
+    else cabinet(p,9,66,23,16);
     if (computer) {
-      box(7,61,27,15,'#5f4378',ink);
-      stamp(9,65,[
+      const top=hasPhoto?78:61;
+      box(7,top,27,hasPhoto?9:15,'#5f4378',ink);
+      stamp(9,top+(hasPhoto?2:4),[
         'x..x...ooo.x.x.xxx..x.x', 'x..x...o.o.x.x.x....x.x', 'x..x...o.o.x.x.xx...x.x',
         'x..x...o.o.x.x.x....x.x', 'x..xxx.ooo..x..xxx..xxx'
       ],{x:white,o:rose});
-      rect(10,76,21,2,cream);
-    } else {
+      if(!hasPhoto)rect(10,76,21,2,cream);
+    } else if(!hasPhoto) {
       box(11,66,9,9,sky,wood);
       stamp(12,68,heart,heartColors);
       for(let i=0;i<3;i++) {
@@ -1841,8 +1922,12 @@ dialog .feature {width:70px;margin:auto}
       rect(103,84,2,2,white);
     }
     if (level>1) box(85,84,11,5,stages[level],dark);
-    if (level===3) {
-      stamp(94,66,heart,heartColors); rect(95,75,4,1,white);
+    if (level>=3) {
+      badge(p,94,66,level); rect(95,75,4,1,white);
+      if(level>=4) {
+        for(const y of [81,87])rect(94,y,6,2,stages[level]);
+        rect(88,97,19,1,gold);
+      }
     }
   }
 
@@ -1900,7 +1985,7 @@ dialog .feature {width:70px;margin:auto}
     }
     // Корм и миска. Вместе с уровнем растёт и лакомство в миске.
     soft(125,115,34,21,'#eba284',4); soft(125,114,34,20,'#fff7dd',4);
-    soft(127,116,30,16,'#f9938c',3);
+    soft(127,116,30,16,level>3?stages[level]:'#f9938c',3);
     for (const x of [128,154])for(const y of [118,127])rect(x,y,2,2,cream);
     soft(132,125,23,8,cast,3);
     box(131,123,22,9,shades[level],dark,3);
@@ -1912,11 +1997,11 @@ dialog .feature {width:70px;margin:auto}
     for(const x of [138,144])rect(x,127,2,3,cream);
     if(level>0) box(136,118,6,5,'#ff815e',dark);
     if(level>1) box(143,117,6,6,'#d7e97d',teal);
-    if(level===3) stamp(139,112,heart,heartColors);
+    if(level>=3)badge(p,139,112,level);
   }
 
   function wheel(p,level) {
-    const {rect,soft,box,stamp} = p;
+    const {rect,soft,box} = p;
     soft(12,178,28,13,cast,4);
     box(12,182,24,7,wood,dark,2);
     rect(13,183,22,3,birch);
@@ -1936,7 +2021,11 @@ dialog .feature {width:70px;margin:auto}
     box(21,169,7,7,stages[level],dark,2);
     rect(23,170,2,2,white);
     if(level>1) for (const [x,y] of [[15,165],[30,165],[15,177],[30,177]]) soft(x,y,3,3,cream);
-    if(level===3) stamp(21,169,heart,heartColors);
+    if(level>=3)badge(p,21,169,level);
+    if(level>=4) {
+      for(const x of [13,33])box(x,180,4,7,gold,dark);
+      rect(18,186,13,1,stages[level]);
+    }
     rect(20,159,9,1,dark); rect(20,185,9,1,dark); rect(21,160,6,1,cream);
     rect(15,164,2,1,cream);rect(16,163,2,1,cream);rect(13,167,1,4,cream);
     for(let i=0;i<5;i++) {
@@ -2014,14 +2103,54 @@ dialog .feature {width:70px;margin:auto}
     flower(p,133,173,rose); flower(p,144,175,white);
   }
 
-  function furnished(ctx,levels,special) {
+  function familyFrame(ctx,p,animal) {
+    const {rect,soft,box}=p;
+    // Позолоченные уголки, петелька и светлое паспарту.
+    soft(9,55,26,25,cast,2);
+    for(let i=0;i<5;i++) {
+      rect(19-2*i,50+i,3,1,dark);
+      rect(18+2*i,50+i,3,1,dark);
+    }
+    box(18,49,4,4,gold,dark);
+    box(7,53,26,26,gold,dark,2);
+    rect(9,54,22,1,white);rect(8,55,1,21,cream);
+    rect(31,55,1,21,'#e47833');rect(9,77,22,1,'#e47833');
+    box(9,55,22,22,white,dark);
+    for(const x of [7,30])for(const y of [53,76]) {
+      soft(x,y,3,3,knot);rect(x,y,2,2,cream);rect(x+1,y+1,2,2,gold);
+    }
+    // Миниатюра из того же семейного кадра, что и в титрах.
+    const photo=document.createElement('canvas');
+    photo.width=216;photo.height=222;
+    const c=photo.getContext('2d');
+    c.imageSmoothingEnabled=false;
+    Scenes.reunion(c,animal,0);
+    // Уменьшаем копию поэтапно, чтобы при выборе каждого пятого пикселя не терялись лица.
+    c.imageSmoothingEnabled=true;
+    c.drawImage(photo,0,0,160,160);
+    for (const n of [80,40]) c.drawImage(photo,0,0,n*2,n*2,0,0,n,n);
+    ctx.drawImage(photo,0,0,40,40,10,56,20,20);
+  }
+
+  function furnished(ctx,levels,special,photo) {
     const p = pixels(ctx);
-    floorPlan(p);
+    floorPlan(p,!!photo);
     bedroom(p,levels.health || 0);
     bathroom(p);
-    lounge(p,levels.claws || 0,special==='chick');
+    lounge(p,levels.claws || 0,special==='chick',!!photo);
     kitchen(p,levels.teeth || 0,special);
     entry(p,levels.speed || 0);
+    if(photo)familyFrame(ctx,p,photo);
+  }
+
+  function weather({rect,soft,stamp},t) {
+    soft(44,67,25,11,'#67c6f7');
+    rect(44,73,25,4,'#a2edfc');
+    const x=58+Math.round(Math.sin(t*.6)*2);
+    soft(x,70,7,3,white);soft(x+2,68,4,4,white);
+    soft(44,75,12,2,'#60c67e');soft(55,74,14,3,'#9bde62');
+    stamp(47,68,['w..y..w','..yyy..','.ywyyo.','yyyyyyo','.yyyyo.','..yyo..','w..o..w'],
+      {w:cream,y:gold,o:'#f88734'});
   }
 
   function broadcast(p,t) {
@@ -2060,25 +2189,36 @@ dialog .feature {width:70px;margin:auto}
 
   // Квартиру перерисовываем только после смены интерьера. Эффекты телевизора идут отдельным слоем.
   let apartment, previous;
-  function home(ctx,t,upgrades = {},tv = false,pet = {}) {
+  function home(ctx,t,upgrades = {},tv = false,pet = {},hasPhoto = false) {
     const special = pet.special ? pet.kind : '';
-    const key = [special,upgrades.health,upgrades.claws,upgrades.teeth,upgrades.speed].join('/');
+    const photo=hasPhoto ? pet : null;
+    const key = [special,hasPhoto,photo?.kind,upgrades.health,upgrades.claws,upgrades.teeth,upgrades.speed].join('/');
     ctx.save();
     if (ctx.canvas?.ownerDocument) {
       if (!apartment || previous!==key) {
         apartment = ctx.canvas.ownerDocument.createElement('canvas');
-        apartment.width = 168; apartment.height = 200;
-        furnished(apartment.getContext('2d'),upgrades,special);
+        const k=hasPhoto?2:1;
+        apartment.width = 168*k; apartment.height = 200*k;
+        const c=apartment.getContext('2d');
+        c.scale(k,k);
+        c.imageSmoothingEnabled=false;
+        furnished(c,upgrades,special,photo);
         previous = key;
       }
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(apartment,0,0);
+      ctx.drawImage(apartment,0,0,168,200);
     } else {
-      furnished(ctx,upgrades,special);
+      furnished(ctx,upgrades,special,photo);
     }
     const p=pixels(ctx);
     roomEffects(p,t);
     if (tv) broadcast(p,t);
+    else weather(p,t);
+    if(hasPhoto) {
+      const gleam=t%4;
+      if(gleam<.7)p.spark(31,54,gold);
+      else if(gleam>1.8&&gleam<2.5)p.spark(8,77,cream);
+    }
     ctx.restore();
   }
 
@@ -2415,11 +2555,28 @@ dialog .feature {width:70px;margin:auto}
 
   // Rules run in seconds and grid cells. A tap can plan both a route and an attack.
   const SIDE = 7;
+  // В каждой палитре — основной цвет шапки, тень, блик и шарф.
   const FOES = [
-    { title: '...злодея!', hp: 6 },
-    { title: '...злодея в защитных очках!', hp: 8, glasses: 1 },
-    { title: '...МЕГА ЗЛОДЕЯ УБИЙЦУ ДРАКОНОВ!', hp: 10, glasses: 1, suit: 1, gas: true },
-    { title: '...САМОГО ГЛАВНОГО ЗЛОДЕЯ!', hp: 12, glasses: 2, suit: 1, plate: 1, gas: true }
+    { title: '...злодея!', hp: 7,
+      colors: ['#9662d6','#5c398e','#cf95ed','#ed355e'] },
+    { title: '...злодея в защитных очках!', hp: 11, glasses: 1,
+      colors: ['#3796a7','#315071','#78e1d3','#44e8cd'] },
+    { title: '...злодея в бронекостюме!', hp: 16, glasses: 1, suit: 1,
+      colors: ['#ef8c30','#a14749','#ffe597','#e33363'] },
+    { title: '...злодея с бронёй на попе!', hp: 21, glasses: 1, suit: 1, plate: 1,
+      colors: ['#4379dd','#374292','#8cedfa','#ffcd46'] },
+    { title: '...злодея с усыпляющим газом!', hp: 27, glasses: 1, suit: 1, plate: 1, gas: true,
+      colors: ['#4ba759','#266157','#ddf385','#ff8356'] },
+    { title: '...злодея с запасными очками!', hp: 34, glasses: 2, suit: 1, plate: 1, gas: true,
+      colors: ['#e54c92','#922771','#ff9cd7','#ffe686'] },
+    { title: '...злодея в двойной броне!', hp: 41, glasses: 2, suit: 2, plate: 1, gas: true,
+      colors: ['#7351b8','#44266c','#ed97ff','#52e5e9'] },
+    { title: '...злодея с двумя бронепластинами!', hp: 49, glasses: 2, suit: 2, plate: 2, gas: true,
+      colors: ['#395281','#26304f','#a5d9fc','#ee7854'] },
+    { title: '...МЕГА ЗЛОДЕЯ УБИЙЦУ ДРАКОНОВ!', hp: 58, glasses: 3, suit: 2, plate: 2, gas: true,
+      colors: ['#f34f4d','#a92f57','#ffae65','#ffcc3e'] },
+    { title: '...САМОГО ГЛАВНОГО ЗЛОДЕЯ!', hp: 68, glasses: 3, suit: 3, plate: 2, gas: true,
+      colors: ['#c72f59','#862656','#ff6b5b','#ffcc3e'] }
   ];
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const inside = p => p.x >= 0 && p.x < SIDE && p.y >= 0 && p.y < SIDE;
@@ -2451,6 +2608,7 @@ dialog .feature {width:70px;margin:auto}
   class Fight {
     constructor(level, stats) {
       this.level = clamp(level, 1, FOES.length);
+      this.difficulty = (this.level - 1) / (FOES.length - 1);
       this.stats = stats;
       this.pet = {x: 3, y: 5};
       this.hp = stats.health;
@@ -2478,7 +2636,11 @@ dialog .feature {width:70px;margin:auto}
       this.sounds.push(sound);
     }
 
-    get speed() { return 6 + this.stats.speed; }
+    get speed() { return 7 + .35 * (this.stats.speed - 1); }
+
+    seconds(first, last) {
+      return first * (1 - this.difficulty) + last * this.difficulty;
+    }
 
     // Клетка под центром спрайта на текущем шаге, в том числе в момент фиксации.
     get cell() { return this.path.length && this.step >= .5 ? this.path[0] : this.pet; }
@@ -2494,7 +2656,7 @@ dialog .feature {width:70px;margin:auto}
       this.track();
       // У газа заранее виден весь сектор. Только дротик следует за питомцем.
       if (this.gas) this.danger = cells.filter(p => direction(this.foe,p) > 0);
-      this.stage('aim',this.gas ? 2 : [1.15,1,.9,.8][this.level-1]);
+      this.stage('aim',this.gas ? 2 : this.seconds(1.15,.8));
       if (!this.foe.blind) this.sounds.push('aim');
     }
 
@@ -2516,7 +2678,7 @@ dialog .feature {width:70px;margin:auto}
       }
 
       // Новый маршрут доступен и в кадре удара. Повторный тап не сбрасывает шаг.
-      const path = attack && this.loaded ? [] : route(this.pet,p,this.foe,attack);
+      const path = route(this.pet,p,this.foe,attack);
       if (!equal(this.path[0],path[0])) this.step = 0;
       this.path = path;
       this.attacking = attack;
@@ -2526,11 +2688,6 @@ dialog .feature {width:70px;margin:auto}
     }
 
     arrive() {
-      if (equal(this.pet,this.dart)) {
-        this.dart = null;
-        this.loaded = true;
-        this.say('Дротик в лапках!', 'pickup');
-      }
       if (this.path.length || !this.attacking || this.phase !== 'weak') return;
       this.attacking = false;
       const f = this.foe;
@@ -2539,13 +2696,6 @@ dialog .feature {width:70px;margin:auto}
       // Один ответ на выстрел. Восстанавливается только злодей, лапки уже свободны.
       this.stage('strike',.9);
       this.blocked = 0;
-      this.hit = null;
-      if (this.loaded) {
-        this.loaded = false;
-        this.throwFrom = this.cell;
-        this.sounds.push('counter');
-        return;
-      }
       if (angle > 0) {
         const protectedEyes = f.glasses > 0;
         if (protectedEyes) f.glasses--;
@@ -2571,7 +2721,7 @@ dialog .feature {width:70px;margin:auto}
       this.hit = {kind,armor,exclamation,age:0};
       this.note = message + (dealt ? '  −' + dealt : '');
       this.noteTime = this.time;
-      if (kind !== 'counter') this.sounds.push(kind);
+      this.sounds.push(kind);
       if (armor) this.sounds.push('armor');
     }
 
@@ -2581,12 +2731,9 @@ dialog .feature {width:70px;margin:auto}
       if (hit) {
         this.hp--;
         this.say('Ой, клонит в сон…', 'hurt');
-      } else {
-        if (!this.gas && !this.loaded) this.dart = this.foe.aim;
-        this.sounds.push('miss');
-      }
+      } else this.sounds.push('miss');
       this.foe.blind = false;
-      this.stage(this.hp ? 'weak' : 'sleep',this.hp ? 5.2 - this.level * .35 : 1.2);
+      this.stage(this.hp ? 'weak' : 'sleep',this.hp ? this.seconds(4.85,3.8) : 1.2);
       if (!this.hp) this.path = [];
       else if (!this.gas) this.sounds.push('reload');
     }
@@ -2602,7 +2749,7 @@ dialog .feature {width:70px;margin:auto}
       const f = this.foe;
       f.from = null;
       const possible = cells.filter(p => dist(p, f) === 1 && dist(p, this.pet) > 1 &&
-        !this.path.includes(p) && !equal(this.dart, p) && p.x && p.y && p.x < 6 && p.y < 6);
+        !this.path.includes(p) && p.x && p.y && p.x < 6 && p.y < 6);
       if (possible.length) {
         f.from = {x: f.x, y: f.y};
         Object.assign(f, possible[this.round % possible.length]);
@@ -2629,16 +2776,12 @@ dialog .feature {width:70px;margin:auto}
       }
       if (this.phase === 'aim' && !this.gas && !equal(this.foe.aim,this.cell)) this.track();
       this.time -= dt;
-      if (this.throwFrom && this.duration-this.time >= .15) {
-        this.throwFrom = null;
-        this.impact('counter',2,'Дротик попал!');
-      }
       if (this.time > 0) return;
       switch (this.phase) {
         case 'aim':
           if (this.gas) this.fire();
           else {
-            this.stage('lock',[.9,.8,.7,.6][this.level-1]);
+            this.stage('lock',this.seconds(.9,.6));
             if (!this.foe.blind) this.sounds.push('lock');
           }
           break;
@@ -2660,7 +2803,6 @@ dialog .feature {width:70px;margin:auto}
       if (this.phase === 'weak') return this.gas ? 'Ох, устал!' : 'Перезаряжаю!';
       if (this.phase === 'patrol') return 'Догоню!';
       if (this.phase === 'sleep') return 'Попался!';
-      if (this.phase === 'strike') return '';
       if (this.foe.blind) return 'Не вижу!';
       if (this.gas) return 'Усыпляющий газ!';
       return this.phase === 'aim' ? 'Целюсь!' : 'Выстрел!';
@@ -2668,26 +2810,21 @@ dialog .feature {width:70px;margin:auto}
 
     petLine() {
       if (this.phase !== 'strike') return '';
-      if (this.throwFrom || this.hit.kind === 'counter') return 'Дротик!';
+      if (this.hit.kind === 'rear') return 'КУСЬ ЗА ЖОПКУ!';
       return this.hit.kind === 'scratch' ? 'Царап!' : 'Кусь!';
     }
 
     hint() {
       if (this.noteTime > 0) return this.note;
-      if (this.phase === 'weak') {
-        if (this.loaded) return 'Коснись злодея, чтобы кинуть дротик!';
-        if (this.dart) return 'Коснись злодея или подбери дротик!';
-        return 'Злодей устал! Коснись его!';
-      }
+      if (this.phase === 'weak') return 'Злодей устал! Коснись его!';
       if (this.phase === 'patrol') return 'Он снова на ногах!';
-      if (this.phase === 'strike') return 'Лови дротик!';
       if (this.foe.blind) return 'Злодей ослеп и промахнётся!';
       if (this.gas) return 'Выбеги из полосатой зоны!';
       return this.phase === 'aim' ? 'Как рамка покраснеет — беги!' : 'Беги с мишени!';
     }
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = {Fight};
+  if (typeof module !== 'undefined' && module.exports) module.exports = {Fight,levelCount:FOES.length};
 
   const ink = '#422944', milk = '#fff8db', peach = '#ffb987', gold = '#ffcc3e';
   const pink = '#ed486a', blue = '#68e1fc', teal = '#16847e';
@@ -2730,13 +2867,11 @@ dialog .feature {width:70px;margin:auto}
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(scale, scale);
     const {rect:r, box, soft, oval} = pen(ctx);
-    const king = level === 4;
-    const dragon = foe.gas && !king;
-    const pilot = level === 2;
+    const king = level === FOES.length;
+    const dragon = level === FOES.length - 1;
+    const pilot = !king && level % 2 === 0;
     const face = Math.sign(foe.aim.x - foe.x);
-    const cap = dragon ? '#f34f4d' : pilot ? '#3796a7' : king ? '#c72f59' : '#9662d6';
-    const dark = dragon ? '#a92f57' : pilot ? '#315071' : king ? '#862656' : '#5c398e';
-    const light = dragon ? '#ffae65' : pilot ? '#78e1d3' : king ? '#ff6b5b' : '#cf95ed';
+    const [cap,dark,light,scarf] = FOES[level-1].colors;
     const metal = '#83b3cf', bronze = '#be6533', shadow = '#352039';
     const blink = tired || foe.blind || t%3.8 > 3.65;
     oval(1,-1,13,2,'#43295040');
@@ -2782,7 +2917,6 @@ dialog .feature {width:70px;margin:auto}
       r(hand+1,-9,4,2,'#a86d72');r(hand+1,-9,2,1,peach);
       r(hand+1,-6,2,1,shadow);
     }
-    const scarf=foe.gas?gold:pilot?'#44e8cd':'#ed355e';
     box(-9,-16,18,5,scarf);
     r(-6,-13,10,1,foe.gas?bronze:ink);
     box(6,-15,6,5,scarf);
@@ -3212,7 +3346,7 @@ dialog .feature {width:70px;margin:auto}
       doors(ctx);
       soft(43,117,102,13,'#55426045',6);
       if (story === 'intro') {
-        villain(ctx,92,130,3,{...FOES[clamp(level,1,4)-1], x:1, aim:{x:1}},t,false,true,level);
+        villain(ctx,92,130,3,{...FOES[level-1], x:1, aim:{x:1}},t,false,true,level);
         sparkle(42,72,gold); sparkle(137,71,gold);
       } else {
         const free = story === 'lose';
@@ -3417,12 +3551,6 @@ dialog .feature {width:70px;margin:auto}
       soft(x-17,y-17,34,34,teal,4);
       soft(x-15,y-15,30,30,milk,3);
     }
-    if (fight.dart) {
-      const a = centre(fight.dart.x), b = centre(fight.dart.y);
-      soft(a-11,b-9,22,18,milk,5);
-      dart(ctx,a,b);
-      sparkle(a+9,b-11,gold);
-    }
     if (path.length) path.forEach(q => box(centre(q.x)-2,centre(q.y)-2,5,5,milk));
     const hit = fight.hit;
     // От удара дрожит только спрайт злодея. Клетки и область касания не смещаются.
@@ -3455,11 +3583,6 @@ dialog .feature {width:70px;margin:auto}
       box(warnX-3,ty-10,7,6,gold);
     }
     if (phase === 'fire' && !fight.gas) dart(ctx,x+(tx-x)*progress,y+(ty-y)*progress);
-    if (fight.throwFrom) {
-      const {x:a,y:b} = fight.throwFrom;
-      const part = (fight.duration-fight.time)/.15;
-      dart(ctx,move(a,f.x,part),move(b,f.y,part));
-    }
     if (hit && hit.age < .46) {
       const spread = reduced ? 17 : 10+24*hit.age;
       for (let i=0;i<6;i++) {
@@ -3473,7 +3596,6 @@ dialog .feature {width:70px;margin:auto}
         }
       }
     }
-    if (fight.loaded) dart(ctx,px+6,py+9);
     if (fight.shade) rect(0,0,WIDTH,WIDTH,'rgba(49,31,86,'+fight.shade+')');
     return {x,y,px,py};
   }
@@ -3497,16 +3619,12 @@ dialog .feature {width:70px;margin:auto}
     .arena .ar-title { padding-top:5px; font-size:clamp(20px,6.4vw,27px); line-height:1.25; }
     .arena .ar-hud { display:flex; gap:6px; justify-content:space-between; align-items:center; }
     .arena .ar-vitals { flex:1; min-width:0; display:flex; align-items:center; gap:8px;
-      justify-content:space-around; position:relative; font-size:clamp(13px,3.8vw,16px); }
+      justify-content:space-around; font-size:clamp(13px,3.8vw,16px); }
     .arena .ar-opponent { flex:1; max-width:160px; }
     .arena .ar-foe-health { height:14px; margin-top:5px; background:#e1c9be;
       border:2px solid #422944; border-radius:5px; overflow:hidden; }
     .arena .ar-foe-health i { display:block; height:100%; background:#9765d6;
       box-shadow:inset 0 3px #bd94f2,inset 0 -2px #7547aa; }
-    .arena .ar-critical { position:absolute; inset:-1px 0; display:grid; place-items:center;
-      color:#612739; background:#ffdf57; font-size:clamp(14px,4.2vw,20px); line-height:1;
-      border:3px solid #422944; border-radius:9px; text-shadow:0 2px #fff6cf; pointer-events:none;
-      box-shadow:inset 0 3px #fff5b4,inset 0 -4px #f7a43a,0 2px #833948; }
     .arena .ar-says { position:absolute; pointer-events:none; left:0; top:0; width:max-content;
       font-size:clamp(12px,3.8vw,16px); line-height:1.1; color:#422944;
       border:2px solid #422944; border-radius:9px; padding:5px 8px; background:var(--bubble,#ffecae);
@@ -3514,6 +3632,7 @@ dialog .feature {width:70px;margin:auto}
     .arena .ar-says::after { content:''; position:absolute; left:var(--tip); bottom:-6px;
       width:8px; height:8px; background:inherit; border:solid #422944; border-width:0 2px 2px 0;
       transform:translateX(-50%) rotate(45deg); }
+    .arena .ar-says[data-side=bottom]::after { top:-6px; bottom:auto; transform:translateX(-50%) rotate(225deg); }
     .arena .ar-says[data-side=left]::after,.arena .ar-says[data-side=right]::after {
       bottom:auto; top:50%; left:-6px; transform:translateY(-50%) rotate(135deg); }
     .arena .ar-says[data-side=right]::after { left:auto; right:-6px; transform:translateY(-50%) rotate(-45deg); }
@@ -3528,8 +3647,8 @@ dialog .feature {width:70px;margin:auto}
     .arena .ar-hud button[hidden] {display:none;}
     .arena .ar-pause { width:20px; height:18px; box-sizing:border-box; display:inline-block;
       border-left:7px solid currentColor; border-right:7px solid currentColor; }
-    .arena .ar-hearts { display:flex; gap:2px; justify-content:center; padding-top:4px; }
-    .arena .ar-hearts i { display:block; width:clamp(11px,calc(7vw - 11px),18px); aspect-ratio:1;
+    .arena .ar-hearts { display:flex; gap:4px; align-items:center; justify-content:center; padding-top:4px; }
+    .arena .ar-hearts i { display:block; width:clamp(13px,4vw,18px); aspect-ratio:1; background:#ed486a;
       clip-path:polygon(0 15%,15% 15%,15% 0,40% 0,40% 15%,60% 15%,60% 0,85% 0,85% 15%,100% 15%,100% 55%,80% 55%,80% 70%,65% 70%,65% 85%,55% 85%,55% 100%,45% 100%,45% 85%,35% 85%,35% 70%,20% 70%,20% 55%,0 55%); }
     .arena .ar-track { background:#422944; height:10px; flex:none; padding:2px; box-sizing:border-box; }
     .arena .ar-time { height:100%; transform-origin:left; }
@@ -3544,7 +3663,8 @@ dialog .feature {width:70px;margin:auto}
     const fight = new Fight(level, stats);
     const stories = {
       intro: ['Вот классный питомец! Выпустить…', fight.foe.title],
-      win: ['Ура! Злодей сбежал. Все питомцы на свободе!'],
+      win: [level===FOES.length ? 'Ура! Главный злодей сбежал. Все питомцы на свободе!' :
+        'Ура! Злодей сбежал. Питомцы на свободе!'],
       lose: [
         'Питомец уснул. Злодеи посадили его в клетку.',
         'Фургон уже в пути. «Что там звенит? Ключ!»',
@@ -3573,7 +3693,7 @@ dialog .feature {width:70px;margin:auto}
     grass.width = grass.height = WIDTH;
     lawn(grass.getContext('2d'));
     const scenery = parkImage();
-    let story, page, ctx, hint, timer, petBar, foeBar, potion, park, foeText, petText, critical;
+    let story, page, ctx, hint, timer, petBar, foeBar, potion, park, foeText, petText;
     let last = 0, t = 0, frame, dead = false, paused = false, lastNext = -Infinity;
 
     function panel(name, index) {
@@ -3598,9 +3718,8 @@ dialog .feature {width:70px;margin:auto}
       const byKeyboard = document.activeElement?.matches(':focus-visible');
       board.innerHTML = `<div class="ar-hud">
         <div class="ar-vitals">
-          <div>Лапки<div class="ar-hearts"></div></div>
+          <div>Лапки<div class="ar-hearts"><i></i><span></span></div></div>
           <div class="ar-opponent">Злодей <span></span><div class="ar-foe-health"><i></i></div></div>
-          <div class="ar-critical" hidden>КУСЬ ЗА ЖОПКУ!</div>
         </div>
         <button data-command="heal" ${options.potion ? '' : 'hidden'}>Зелье</button>
         <button data-command="pause" aria-label="Пауза"><span class="ar-pause"></span></button>
@@ -3622,18 +3741,16 @@ dialog .feature {width:70px;margin:auto}
       foeBar = board.querySelector('.ar-foe-health');
       park = board.querySelector('.ar-park');
       [foeText,petText] = park.querySelectorAll('.ar-says');
-      critical = board.querySelector('.ar-critical');
       potion = board.querySelector('[data-command=heal]');
       last = 0;
       paintFight();
     }
 
-    function hearts(bar, value, max, color) {
+    function hearts(bar, value, max) {
       if (bar.dataset.hp == value) return;
       bar.dataset.hp = value;
       bar.setAttribute('aria-label', value + ' из ' + max);
-      bar.innerHTML = ('<i style="background:'+color+'"></i>').repeat(value)
-        + '<i style="background:#cbbbbe"></i>'.repeat(max-value);
+      bar.lastElementChild.textContent = value + '/' + max;
     }
 
     // Учитываем свободные поля вокруг квадратного canvas и размеры реплик в CSS-пикселях.
@@ -3647,8 +3764,6 @@ dialog .feature {width:70px;margin:auto}
       const tone = fight.blocked > 0 ? 'block' : hit ? 'hit' : phase === 'weak' ? 'weak'
         : gas && phase === 'aim' ? 'gas' : phase === 'lock' || phase === 'fire' ? 'danger' : '';
       if (foeText.dataset.tone !== tone) foeText.dataset.tone = tone;
-      const rear = hit?.kind === 'rear';
-      if (critical.hidden === rear) critical.hidden = !rear;
       for (const [el,text] of [[foeText,fight.foeLine()],[petText,fight.petLine()]]) {
         if (el.textContent !== text) el.textContent = text;
         if (el.hidden === !!text) el.hidden = !text;
@@ -3657,20 +3772,21 @@ dialog .feature {width:70px;margin:auto}
       const scale=Math.min(width,height)/WIDTH;
       const place=(a,b)=>({x:width/2+(a-WIDTH/2)*scale,y:height/2+(b-WIDTH/2)*scale});
       const enemy=place(x,y), buddy=place(px,py);
-      const occupied=[enemy,buddy].map(p=>({x:p.x-16*scale,y:p.y-18*scale,w:32*scale,h:34*scale}));
+      const occupied=[enemy,buddy].map(p=>({x:p.x-16*scale,y:p.y-20*scale,w:32*scale,h:36*scale}));
       function bubble(el,at,gap) {
         if (el.hidden) return;
         const w=el.offsetWidth,h=el.offsetHeight;
-        const above=at.y-gap*scale-h-6;
+        const above=at.y-gap*scale-h-6,below=at.y+17*scale+6;
         const left=at.x-18*scale-w-5,right=at.x+18*scale+5;
         const side=clamp(at.y-h/2-5,3,height-h-4);
         const choices=[
           [at.x-w/2,above,'top'],[at.x-w+11,above,'top'],[at.x-11,above,'top'],
-          [right,side,'left'],[left,side,'right']
+          [right,side,'left'],[left,side,'right'],
+          [at.x-w/2,below,'bottom'],[at.x-w+11,below,'bottom'],[at.x-11,below,'bottom']
         ];
         let best, least=Infinity;
         for (const [start,top,tail] of choices) {
-          const x=clamp(start,3,width-w-3),y=Math.max(3,top);
+          const x=clamp(start,3,width-w-3),y=clamp(top,3,height-h-4);
           let cost=0;
           for (const p of occupied) {
             const dx=Math.min(x+w,p.x+p.w+3)-Math.max(x,p.x-3);
@@ -3685,8 +3801,9 @@ dialog .feature {width:70px;margin:auto}
         el.style.setProperty('--tip',clamp(at.x-best.x-2,9,w-13)+'px');
         if (el.dataset.side!==best.tail) el.dataset.side=best.tail;
       }
-      bubble(foeText,enemy,phase==='weak'?28:20);
+      // Длинной реплике питомца оставляем первое место, особенно у края поля.
       bubble(petText,buddy,20);
+      bubble(foeText,enemy,phase==='weak'?28:20);
     }
 
     function paintFight() {
@@ -3695,7 +3812,7 @@ dialog .feature {width:70px;margin:auto}
       timer.style.transform = 'scaleX(' + Math.min(1,fight.time/fight.duration) + ')';
       timer.style.background = fight.phase === 'weak' ? '#3ddeb7' : '#ff7663';
       potion.disabled = fight.hp <= 0 || fight.hp === stats.health;
-      hearts(petBar, fight.hp, stats.health, pink);
+      hearts(petBar, fight.hp, stats.health);
       if (foeBar.dataset.hp != fight.foe.hp) {
         foeBar.dataset.hp = fight.foe.hp;
         foeBar.previousElementSibling.textContent = fight.foe.hp+'/'+fight.maxHP;
@@ -3845,7 +3962,7 @@ dialog .feature {width:70px;margin:auto}
     ctx.fillText('В ЭФИРЕ',131,15);
   }
 
-  if (typeof window !== 'undefined') window.Arena = {start,broadcast};
+  if (typeof window !== 'undefined') window.Arena = {start,broadcast,levelCount:FOES.length};
 })();
 
 ;
@@ -4583,7 +4700,132 @@ dialog .feature {width:70px;margin:auto}
       spark(108+d*72,197+Math.round(Math.sin(t*2+d)*2));
     }
   }
-  window.Scenes={ paint, preview, portrait, icon, meadow, reunion };
+  // Спокойный эфир с городского пруда. Город и берег рисуем один раз.
+  let park;
+  function pond() {
+    const view=document.createElement('canvas');
+    view.width=184;view.height=110;
+    const {r,box,oval}=paint(view.getContext('2d'));
+    const sky=['#58bbf5','#69cafa','#78d4fd','#8be0ff','#a2e8ff','#b4effd','#cdf7fa','#e7fae6'];
+    sky.forEach((color,i)=>r(0,i*7,184,7,color));
+    for (const [x,y] of [[85,10],[153,28],[33,36],[-11,14]]) {
+      for (const [dy,color] of [[2,'#9bdef0'],[1,'#c7f1f8'],[-1,white]]) {
+        r(x-23,y+dy,46,3,color);
+        for(const [a,b,size] of [[-14,0,5],[-5,-2,7],[3,0,5],[11,1,3]])
+          oval(x+a,y+dy+b,size,size-1,color);
+      }
+      r(x-26,y+6,10,1,white);r(x+9,y+7,15,1,white);
+    }
+    // Солнышко над крышами, с мягким отсветом на облаках.
+    for (const [n,col] of [[26,'#fff79744'],[22,'#fff79755'],[15,'#ed9848'],[14,'#ffc035'],[13,'#fff289'],[11,'#ffe45b']])
+      oval(31,23,n,n,col);
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      for(let d=17;d<=20;d++) r(30+Math.cos(a)*d,22+Math.sin(a)*d,3,3,'#fff295');
+    }
+    oval(25,15,3,1,white);r(28,13,3,2,white);
+    for (const x of [22,40]) oval(x,26,2,1,'#ff9761');
+    r(28,26,7,2,ink);r(29,28,5,2,ink);r(30,28,3,2,pink);
+
+    // Дальний квартал и ратуша с часами.
+    for(let i=0;i<14;i++){
+      const x=i*14-6,y=31+i*11%18;
+      r(x,y,14,30,'#80b7ce');r(x+1,y+1,10,29,'#c1dfe5');
+      r(x+1,y+1,12,2,'#edf4dd');r(x+6,y-3,4,3,'#8dc1d7');
+      for(let j=0;j<3;j++)for(let k=0;k<4;k++)
+        r(x+2+j*3,y+4+k*5,2,3,(i+j+k)%5?'#8ebcd1':'#fff4c2');
+    }
+    for(const [x,y,roof] of [[68,48,'#ec7568'],[89,47,'#ffa555'],[126,46,'#e97378'],[108,34,'#ee6760']]){
+      box(x-8,y,17,26,'#ffedb9','#96576a');r(x+5,y,3,25,'#ffc58c');
+      for(let j=0;j<10;j++){
+        r(x-j-1,y-10+j,3+j*2,2,'#914f60');
+        r(x-j,y-10+j,1+j*2,1,roof);r(x-j,y-10+j,2,1,'#ffd56d');
+      }
+      for(const d of [-5,0,5])r(x+d-1,y+5,3,6,'#6396a9');
+    }
+    r(108,20,1,5,ink);r(109,20,6,3,pink);r(114,21,3,2,'#ea4d59');
+    oval(108,41,6,6,'#89536a');oval(108,41,5,5,white);
+    r(108,37,1,5,ink);r(109,41,3,1,ink);
+
+    function crown(x,y,n,rose) {
+      const [dark,mid,green,lit,shine]=rose
+        ? ['#a54e7d','#dc6995','#f692ae','#ffbec0','#ffe6c9']
+        : ['#257966','#399f64','#66c456','#9ce25c','#def676'];
+      oval(x,y+3,n,n-1,dark);oval(x,y+1,n,n-1,mid);oval(x-1,y-1,n-1,n-2,green);
+      for(let i=0;i<5;i++){
+        const a=x+(i-2)*n*.37,b=y-n+Math.abs(i-2)*2;
+        oval(a,b+2,3,3,green);oval(a-1,b,3,2,lit);r(a-2,b-2,2,1,shine);
+      }
+      r(x+2,y,3,1,lit);r(x-4,y+2,3,1,lit);
+    }
+    r(0,59,184,11,'#91d64e');
+    for(let i=0;i<18;i++)crown(i*11,55+i*7%5,Math.abs(i-9)<4?5:7+i%3,false);
+    for (const x of [14,166]) {
+      r(x-4,46,9,20,'#834751');r(x-2,51,4,15,'#ad5d4b');
+      crown(x,44,15,x<92);crown(x+14,47,10,x<92);crown(x-14,48,9,x<92);
+    }
+    r(0,67,184,4,'#e19b67');r(0,67,184,1,'#fff7b4');
+    r(0,71,184,39,'#4aaede');r(0,73,184,18,'#8be2f9');r(0,80,184,17,'#64d6f1');
+    let seed=478;
+    for(let i=0;i<80;i++){
+      seed=seed*16807%2147483647;
+      r(seed%184,73+i*19%34,3+i%7,1,i%3?'#9ff3ff':'#55bade');
+    }
+    for(const side of [0,1]){
+      const at=x=>side?183-x:x;
+      for(let i=0;i<6;i++)crown(at(i*8),67+i%2,5,false);
+      for(const [x,y] of [[5,79],[10,84],[15,77]]){
+        r(at(x),y,1,16,'#237362');
+        r(at(x)-1,y-4,3,7,'#8e4a57');r(at(x)-1,y-3,1,4,'#ec9967');
+      }
+      for(let i=0;i<10;i++)crown(at(i*10),96+Math.round(16*Math.sin(i*.18)),9,false);
+      for(let i=0;i<10;i++) {
+        const x=at(i*8+2),y=93+Math.round(15*Math.sin(i*.2))+i%3;
+        const col=[white,'#ffabca','#ffc449'][i%3];
+        r(x-2,y-1,5,3,col);r(x-1,y-2,3,5,col);r(x,y,1,1,'#ef7854');
+      }
+    }
+    return view;
+  }
+
+  function weather(c,t=0) {
+    const {r,oval,box,spark}=paint(c);
+    c.drawImage(park ||= pond(),0,0);
+    for(const x of [25,37]){
+      if(t%4>3.83)r(x-1,22,3,1,ink);
+      else {oval(x,22,1,2,ink);r(x-1,20,1,1,white);}
+    }
+    for(let i=0;i<3;i++){
+      const x=60+i*12+Math.sin(t*.6)*8,y=25-i%2*4+Math.sin(t*2+i);
+      const wing=Math.cos(t*6+i)*.7-.3;
+      for(let d=-3;d<=3;d++) r(x+d,y+Math.min(2,Math.abs(d))*wing,1,1,'#487396');
+    }
+    for(let i=0;i<6;i++) {
+      const x=15+i*29;
+      if(Math.sin(t*3+i*5)>.5)spark(x,81+i*7%18);
+    }
+    // Утка и два утёнка. Круги на воде расходятся в такт гребкам лап.
+    for (const [i,a,b] of [[0,62,87],[1,99,92],[2,124,85]]) {
+      const x=Math.round(a-7*Math.sin(t*.7-i*.5)),y=b+Math.round(Math.sin(t*3-i));
+      const n=i?5:8, fur=i?'#ffdf45':white, shade=i?'#ee9736':'#b8d7f0';
+      const wave=Math.round(3*Math.sin(t*3-i));
+      oval(x,b+3,n+5,2,'#3b9ecf');r(x-n-5,b+3,n+6,1,'#abf7ff');
+      r(x+n+6+wave,b+1,6,1,white);r(x+n+4-wave,b+5,4,1,'#affaff');
+      oval(x,y-1,n+2,n-2,ink);oval(x,y-2,n+1,n-3,fur);
+      oval(x+2,y-1,n-2,n-4,shade);r(x+2,y-2,n-2,1,fur);
+      oval(x-n,y-n,n,n,ink);oval(x-n,y-n,n-1,n-1,fur);
+      r(x-n-2,y-n-2,2,3,ink);r(x-n,y-n+1,3,1,'#ff9078');
+      if(i===0)r(x-n-2,y-n-2,1,1,white);
+      box(x-n*2-3,y-n,6,4,'#ff9138');
+    }
+    for(let y=1;y<110;y+=3)r(0,y,184,1,'#342b5615');
+    box(124,5,54,18,'#236695');
+    oval(134,13,5,5,sun);oval(134,13,4,4,'#fff281');
+    for(const d of [-1,1]){r(133,13+d*7,3,1,white);r(134+d*7,12,1,3,white);}
+    c.fillStyle=white;c.font='13px Lapki';c.fillText('+24',145,18);
+    oval(170,10,2,2,white);r(170,10,1,1,'#236695');
+  }
+  window.Scenes={ paint, preview, portrait, icon, meadow, reunion, weather };
 })();
 
 ;
@@ -5652,12 +5894,17 @@ dialog .feature {width:70px;margin:auto}
   }
 
   // Ходьба с запасом пути на следующий узел, чтобы бег оставался быстрым и при 30 кадрах/с.
-  function start(stage,{save,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast}) {
+  function start(stage,{save,progress:campaign,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast}) {
     const $=selector=>stage.querySelector(selector);
     const canvas=$('#rooms'), c=canvas.getContext('2d'), pet=save.pet;
     const floor=$('.floor'), map=$('.map'), bubble=$('[data-do=wish]');
     const warning=$('.wash-warning'), status=$('#care-status'), nav=$('nav');
-    const buttons=stage.querySelectorAll('.bar button,nav button');
+    const buttons=stage.querySelectorAll('.bar button,nav button,.wall-photo');
+    if(campaign.photo) {
+      const photo=$('.wall-photo'),[x,y]=Art.spots.photo;
+      photo.style.left=x/168*100+'%';
+      photo.style.top=y/200*100+'%';
+    }
     c.imageSmoothingEnabled=false;
     c.scale(2,2);
     let at=Art.spots.start, route=[], flip=false, nextTV=6, ice=0, joy=0;
@@ -5762,6 +6009,7 @@ dialog .feature {width:70px;margin:auto}
       if(!k)return;
       const w=bubble.offsetWidth/k, h=bubble.offsetHeight/k;
       const targets=['health','tv','claws','teeth','bath','toilet','speed','balcony'];
+      if(campaign.photo)targets.push('photo');
       if(pet.special&&pet.kind==='kitten')targets.push('berry');
       let best;
       for(const below of leisure==='watch'?[true,false]:[false,true]) {
@@ -5890,9 +6138,9 @@ dialog .feature {width:70px;margin:auto}
       const dirty=care.dirty(save);
       warning.hidden=!!action||!dirty;
       showWish();
-      Art.home(c,t,save.upgrades,true,pet);
+      Art.home(c,t,save.upgrades,!!campaign.opponent,pet,campaign.photo);
       const pastime=route.length?'':leisure;
-      if(!action&&pastime!=='watch'&&(nextTV-=dt)<=0){sound('tv');nextTV=31;}
+      if(campaign.opponent&&!action&&pastime!=='watch'&&(nextTV-=dt)<=0){sound('tv');nextTV=31;}
       const [x,y]=at.map(Math.round);
       const fraction=activities[action]?Math.max(0,elapsed-approach)/activities[action].seconds:value;
       playingBall=Art.carePet(c,pet,x,y,pastime&&!reduced?playing:t,{
@@ -6323,7 +6571,6 @@ dialog .feature {width:70px;margin:auto}
     rear:    [[0,82,755,311,.09],[0,86,2620,730,.16,'air'],[56,155,352,128,.128],
               [64,101,1750,427,.19,'air'],[118,106,392,784,.082],
               [213,131,784,1047,.072],[315,186,1568,1568,.053,'bell']],
-    counter: [[0,142,451,1290,.074],[150,126,382,141,.12],[150,142,2440,740,.153,'air']],
     armor:   [[0,173,731,694,.083,'bell'],[19,159,1081,1024,.059,'bell'],
               [52,133,250,138,.067]],
     pickup:  [[0,95,587,784,.065],[65,153,1175,1175,.060,'bell']],
@@ -6769,7 +7016,7 @@ dialog .feature {width:70px;margin:auto}
       'Первый домик уже ждёт тебя. В нём восемь комнат!'
     ][step] : screen==='fetch'
       ? 'Проведи пальцем от мяча по траве и отпусти. Чем длиннее свайп, тем дальше бросок. Можно просто коснуться травы. Когда питомец принесёт мяч, вырастут радость и активность!'
-      : 'Коснись мебели, чтобы помочь питомцу. Нажми на его просьбу или загляни в «Уход». В телефоне ждут друзья, а по ТВ идут новости.';
+      : 'Помогай друзьям из телефона и получай монетки. Улучши все четыре вещи в доме, чтобы открыть бой по ТВ. После победы можно улучшать их дальше!';
     modal(creating?'Как играть':'Пауза',
       '<p>'+hint+'</p>'+primary('resume',creating?'Понятно':'Продолжить')+
       (!creating ? btn('sound',icon(muted?'mute':'sound')+(muted?'Включить звук':'Выключить звук')) : '')+
@@ -6862,19 +7109,22 @@ dialog .feature {width:70px;margin:auto}
   const badge=()=>save.offers.length?'<span class="badge">'+save.offers.length+'</span>':'';
   function home() {
     if(Game.tick(save,Date.now()))persist();
+    const progress=Game.progress(save);
+    const alert=progress.opponent?'<b class="badge" aria-label="Срочные новости">!</b>':'';
     show('home','<div class="bar">'+pause+
       btn('profile',petImage('me')+'<div class="pet-name"><span>'+esc(save.pet.name)+'</span>'+
         '<small class="pastime" hidden></small></div>','avatar')+
       btn('shop',amount(save.coins),'money','Монеты · '+save.coins)+'</div>'+
       '<div class="floor"><div class="map">'+
       '<canvas id="rooms" width="336" height="400" tabindex="0" aria-label="Домик. Коснись мебели или пола. Стрелки — пройти, пробел — погладить"></canvas>'+
+      (progress.photo?btn('photo','','wall-photo','Открыть семейное фото'):'')+
       '<button class="wish" data-do="wish" aria-live="polite" hidden></button></div></div>'+
       '<button data-do="bathroom" class="wash-warning" hidden>'+icon('bath')+'Питомец давно не мылся!'+icon('right')+'</button>'+
       '<div id="care-status" role="status" hidden></div>'+
       '<nav>'+btn('needs',icon('heart')+'Уход')+btn('phone',icon('phone')+'Телефон'+badge())+
       btn('fetch',icon('ball')+'Мячик')+
-      btn('shop',icon('shop')+'Лавка')+btn('tv',icon('tv')+'Новости','news')+'</nav>');
-    component=Home.start(stage,{save,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast});
+      btn('shop',icon('shop')+'Лавка')+btn('tv',icon('tv')+'Новости'+alert,'news')+'</nav>');
+    component=Home.start(stage,{save,progress,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast});
     draw=component.draw;
     draw(reduced?0:time,0);
     Updates.applyIfReady();
@@ -6908,8 +7158,9 @@ dialog .feature {width:70px;margin:auto}
     let upgrade='';
     if(furniture) {
       const cost=Game.price(save,activity.spot);
-      upgrade=cost===null?'<small>Уже улучшено до конца</small>':
-        btn('product/'+activity.spot,'Улучшить'+amount(cost));
+      const level=Game.furnitureLevel(save,activity.spot);
+      upgrade=cost===null?'<small>'+lockText(level)+'</small>':
+        btn('product/'+activity.spot,'Улучшить до ур. '+(level+1)+amount(cost));
     }
     modal(activity.title||furniture[0],
       '<div class="care-item">'+icon(sprite,'feature')+needMeter(activity.need)+'</div>'+
@@ -6934,7 +7185,7 @@ dialog .feature {width:70px;margin:auto}
       '<p>'+pets[save.pet.kind][0]+' · '+auras[save.pet.aura][0]+'</p>'+
       Object.entries(upgrades).map(([id,[,title]])=>'<div class="stat">'+title+
       '<span class="meter">'+'<i></i>'.repeat(stats[id])+'</span>'+stats[id]+'</div>').join('')+
-      '<small>Помощь друзьям · '+save.completed+'<br>Победы · '+save.wins+'</small>'+primary('resume','Домой'));
+      '<small>Помощь друзьям · '+save.completed+'<br>Победы · '+(save.wins+(save.extraWins||0))+'</small>'+primary('resume','Домой'));
   }
 
   const offerFor = who => save.offers.find(o=>o.who===who);
@@ -6999,16 +7250,29 @@ dialog .feature {width:70px;margin:auto}
       onWin(){ reward(completed); }
     });
   }
+  function lockText(level) {
+    if(level===Game.levelCount+1)return 'Уровень '+level+' · Максимум';
+    return 'Уровень '+level+'. Дальше — после победы над злодеем №'+(level-1)+'.';
+  }
+  function goal() {
+    const {finished,opponent,target,count,total}=Game.progress(save);
+    if(finished)return '<div class="goal complete">'+icon('heart')+'Все '+Game.levelCount+' злодеев побеждены!</div>';
+    if(opponent)return btn('tv',icon('tv')+'Злодей №'+opponent+' в городе!'+icon('right'),'goal alert');
+    return '<div class="goal">'+icon('tv')+'<span>До боя №'+(save.wins+1)+'<small>Мебель уровня '+target+'</small></span>'+
+      '<b>'+count+' из '+total+'</b></div>';
+  }
   function shop(tab='furniture') {
     const furniture=tab==='furniture', list=furniture?upgrades:items;
     show('shop','<div class="bar">'+back('home')+'<h1>Лавка</h1>'+amount(save.coins)+'</div>'+
       '<div class="tabs"><button data-do="shop" aria-pressed="'+furniture+'">Для дома</button>'+
       '<button data-do="shop/items" aria-pressed="'+!furniture+'">Предметы</button></div>'+
+      (furniture?goal():'')+
       '<div class="scroll goods">'+Object.entries(list).map(([id,[label,hint,sprite]])=>{
         const cost=Game.price(save,id);
+        const level=furniture?Game.furnitureLevel(save,id):0;
         return btn('product/'+id,icon(furniture?sprite:id,'item')+label+
-          '<small>'+hint+(furniture?' · '+save.upgrades[id]+'/'+upgrades[id][3]:'')+'</small>'+
-          (cost==null?(furniture?'Улучшено':'Куплено'):amount(cost)));
+          '<small>'+hint+(furniture?' · Ур. '+level:'')+'</small>'+
+          (cost==null?(furniture?'Готово':'Куплено'):amount(cost)),cost==null?'owned':'');
       }).join('')+'</div>');
   }
   function product(id) {
@@ -7016,29 +7280,39 @@ dialog .feature {width:70px;margin:auto}
     const [label,hint,sprite]=(upgrades[id]||items[id]);
     const cost=Game.price(save,id);
     const effect = {charm:'Помоги другу прямо в чате. Талисман сработает один раз.',potion:'В бою вернёт все сердечки. Хватит на один раз.'};
-    const text=effect[id]||(furniture?hint+' +1 · '+save.upgrades[id]+'/'+upgrades[id][3]:hint);
+    const level=furniture?Game.furnitureLevel(save,id):0;
+    const text=effect[id]||(furniture&&cost!=null?hint+' +1 · Уровень '+(level+1):hint);
     modal(label,icon(furniture?sprite:id,'feature')+'<p>'+text+'</p>'+
-      (cost==null?'<p>'+(furniture?'Уже улучшено до конца':'Уже у тебя')+'</p>':
+      (cost==null?'<p>'+(furniture?lockText(level):'Уже у тебя')+'</p>':
         cost>save.coins?'<p>Не хватает '+(cost-save.coins)+' монет. Загляни в телефон!</p>'+primary('phone','К сообщениям'):
         primary('buy/'+id,(furniture?'Улучшить':'Купить')+amount(cost)))+btn('resume','Закрыть'));
   }
   function tv() {
-    show('television center','<h1>Срочные новости</h1><canvas id="broadcast" width="184" height="110"></canvas>'+
-      '<p class="note">В городе обнаружены злодеи, которые воруют питомцев!</p>'+
-      primary('fight','Бороться')+btn('home','Закрыть'));
+    const {opponent,finished}=Game.progress(save);
+    const title=opponent?'Срочные новости':'Хорошие новости';
+    const report=opponent
+      ? '<p class="note">'+(opponent===Game.levelCount?'В городе главный злодей!':'В городе злодей №'+opponent+'!')+
+        ' Он похищает питомцев!</p>'+primary('fight','Бороться')
+      : '<p class="note">В городе всё спокойно. Погода отличная, пора гулять!</p>'+goal()+
+        (finished?'':primary('shop','Улучшить дом'));
+    show('television center'+(opponent?'':' sunny'),'<h1>'+title+'</h1>'+
+      '<canvas id="broadcast" width="184" height="110"></canvas>'+report+btn('home','Закрыть'));
     const c=ctx($('#broadcast'));
-    draw=t=>Arena.broadcast(c,t);
-    draw(0);sound('tv');
+    draw=t=>opponent?Arena.broadcast(c,t):Scenes.weather(c,t);
+    draw(0);sound(opponent?'tv':'message');
   }
   function fight() {
+    const level=Game.progress(save).opponent;
+    if(!level)return tv();
     show('battle','');
-    component=Arena.start(stage,{pet:save.pet,stats:Game.stats(save),level:save.wins%4+1,
+    component=Arena.start(stage,{pet:save.pet,stats:Game.stats(save),level,
       potion:!!save.items.potion,reduced,sound,
       onPotion(){delete save.items.potion;persist();},
-      onVictory(){save.wins++;persist();},
+      onVictory(){if(Game.win(save,level))persist();},
       onEnd(result) {
-        if(result==='win'&&save.wins%4===0) dad();
-        else home();
+        if(result==='win'&&level===Game.levelCount)return dad();
+        home();
+        if(result==='win')toast('Теперь можно улучшить мебель до уровня '+Game.progress(save).target+'!');
       }
     });
   }
@@ -7067,15 +7341,17 @@ dialog .feature {width:70px;margin:auto}
     };
     resize();
   }
-  function reunion() {
-    show('ending center','<h1>Снова дома!</h1>'+
-      '<canvas width="432" height="444" aria-label="Полина с семьёй, друзьями и всеми питомцами"></canvas>'+
+  function reunion(fromWall=false) {
+    if(!Game.progress(save).photo)return;
+    const picture='<canvas width="432" height="444" aria-label="Полина с семьёй, друзьями и всеми питомцами"></canvas>';
+    if(fromWall)show('photo','<h1>Семейное фото</h1>'+picture+btn('home','Закрыть'));
+    else show('ending center','<h1>Снова дома!</h1>'+picture+
       '<p>Спасибо за игру, следующая игра обязательно будет!</p>'+primary('home','Домой'));
-    const c=ctx($('.ending canvas'));
+    const c=ctx(stage.querySelector('canvas'));
     c.scale(2,2);
     draw=t=>Scenes.reunion(c,save.pet,t);
     draw(0);
-    sound('ending');
+    if(!fromWall)sound('ending');
   }
   const commands={
     sound() {
@@ -7102,7 +7378,7 @@ dialog .feature {width:70px;margin:auto}
     house() {sound('good');},
     prev() {opening(step-1);},
     pause:menu, resume:dismiss, home, phone, profile, shop, product, chat, tv, fight, reunion,
-    needs, furnish, care, fetch:playFetch, bathroom:()=>furnish('bath'),
+    needs, furnish, care, photo:()=>reunion(true), fetch:playFetch, bathroom:()=>furnish('bath'),
     wish() {
       const id=Game.care.wish(save);
       if(id)furnish(Game.care.needs[id].action);
@@ -7123,7 +7399,9 @@ dialog .feature {width:70px;margin:auto}
       persist();sound('coin');
       if(screen==='home')home();
       else shop(upgrades[id]?'furniture':'items');
-      toast(upgrades[id]?'Стало уютнее! '+upgrades[id][1]+' +1':'Теперь у тебя есть '+items[id][0].toLowerCase()+'!');
+      if(upgrades[id]&&screen==='shop')return;
+      if(upgrades[id]&&Game.progress(save).opponent)toast('Срочные новости! Включи телевизор!');
+      else toast(upgrades[id]?'Стало уютнее! '+upgrades[id][1]+' +1':'Теперь у тебя есть '+items[id][0].toLowerCase()+'!');
     }
   };
   document.addEventListener('click',e=>{
@@ -7132,7 +7410,9 @@ dialog .feature {width:70px;margin:auto}
     if(screen==='home')component.interrupt();
     const [cmd,arg]=action.dataset.do.split('/');
     if(cmd!=='sound'&&cmd!=='petting')sound(cmd==='chat'?'chat':cmd==='aura'?'magic':'tap');
+    const ending=screen==='ending';
     commands[cmd](arg);
+    if(ending&&screen==='home')toast('Фото в гостиной! Коснись рамки рядом с телевизором.');
   });
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||popup.open||screen==='battle'||component?.busy)return;
