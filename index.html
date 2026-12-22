@@ -530,12 +530,12 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.9"></main>
+    <main id="stage" data-version="0.1.10"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="9-793bbab0a70c7920">
+  <script data-build="10-4fa4014d7d99e3b7">
 (() => {
   'use strict';
 
@@ -2557,32 +2557,82 @@ dialog .feature {width:70px;margin:auto}
   const SIDE = 7;
   // В каждой палитре — основной цвет шапки, тень, блик и шарф.
   const FOES = [
-    { title: '...злодея!', hp: 7,
+    { name:'Чихун', title:'…Чихуна!', move:'sneeze', hp:7,
       colors: ['#9662d6','#5c398e','#cf95ed','#ed355e'] },
-    { title: '...злодея в защитных очках!', hp: 11, glasses: 1,
+    { name:'Очкарик', title:'…Очкарика!', move:'specs', hp:11, glasses:1,
       colors: ['#3796a7','#315071','#78e1d3','#44e8cd'] },
-    { title: '...злодея в бронекостюме!', hp: 16, glasses: 1, suit: 1,
+    { name:'Пуховик', title:'…Пуховика!', move:'roll', hp:16, suit:1,
       colors: ['#ef8c30','#a14749','#ffe597','#e33363'] },
-    { title: '...злодея с бронёй на попе!', hp: 21, glasses: 1, suit: 1, plate: 1,
+    { name:'Сковородкин', title:'…Сковородкина!', move:'pan', hp:21, plate:1,
       colors: ['#4379dd','#374292','#8cedfa','#ffcd46'] },
-    { title: '...злодея с усыпляющим газом!', hp: 27, glasses: 1, suit: 1, plate: 1, gas: true,
+    { name:'Садовник', title:'…Сонного садовника!', move:'pollen', hp:27, glasses:1,
       colors: ['#4ba759','#266157','#ddf385','#ff8356'] },
-    { title: '...злодея с запасными очками!', hp: 34, glasses: 2, suit: 1, plate: 1, gas: true,
+    { name:'Топотун', title:'…Топотуна!', move:'stomp', hp:34, glasses:1, suit:1,
       colors: ['#e54c92','#922771','#ff9cd7','#ffe686'] },
-    { title: '...злодея в двойной броне!', hp: 41, glasses: 2, suit: 2, plate: 1, gas: true,
+    { name:'Мячелов', title:'…Мячелова!', move:'ball', hp:41, glasses:2, suit:1,
       colors: ['#7351b8','#44266c','#ed97ff','#52e5e9'] },
-    { title: '...злодея с двумя бронепластинами!', hp: 49, glasses: 2, suit: 2, plate: 2, gas: true,
+    { name:'Каток', title:'…Катка!', move:'slide', hp:49, glasses:2, suit:2, plate:1,
       colors: ['#395281','#26304f','#a5d9fc','#ee7854'] },
-    { title: '...МЕГА ЗЛОДЕЯ УБИЙЦУ ДРАКОНОВ!', hp: 58, glasses: 3, suit: 2, plate: 2, gas: true,
+    { name:'Убийца драконов', title:'…МЕГА ЗЛОДЕЯ УБИЙЦУ ДРАКОНОВ!', move:'dragon', hp:58, glasses:3, suit:2, plate:2,
       colors: ['#f34f4d','#a92f57','#ffae65','#ffcc3e'] },
-    { title: '...САМОГО ГЛАВНОГО ЗЛОДЕЯ!', hp: 68, glasses: 3, suit: 3, plate: 2, gas: true,
+    { name:'Главарь', title:'…САМОГО ГЛАВНОГО ЗЛОДЕЯ!', move:'pan', hp:68, glasses:3, suit:3, plate:2,
       colors: ['#c72f59','#862656','#ff6b5b','#ffcc3e'] }
   ];
+  const tricks = ['pan','pollen','ball'];
+  const moves = {
+    sneeze:{aim:'А-а-а…', fire:'Апчхи!', weak:'Где платок?',
+      tip:'Прицел замрёт на «Апчхи!». Убеги с мишени и коснись Чихуна.'},
+    specs:{aim:'Целюсь!', fire:'Выстрел!', weak:'Всё запотело!',
+      tip:'Уйди с красной мишени. Пока он протирает очки, царапни спереди!'},
+    roll:{aim:'Надуваюсь!', fire:'Качусь!', weak:'Сдуваюсь…', cue:'inflate', sound:'rush', rest:'deflate',
+      tip:'Сойди со стрелок. Когда костюм сдуется, кусай за бок!'},
+    pan:{aim:'Задний ход!', fire:'Бип-бип!', weak:'А где сковородка?!', sound:'rush', rest:'clang',
+      tip:'Уйди со следов. Сковородка застрянет в заборе. Кусай сзади!'},
+    pollen:{aim:'Сонная пыльца!', fire:'Аромат!', weak:'Хр-р-р…', sound:'pollen', rest:'sleep',
+      tip:'Убеги за полоски. Когда он сам уснёт, коснись его!'},
+    stomp:{aim:'Затопаю!', weak:'Сапог застрял!',
+      tip:'Уйди с отпечатков сапог. После третьего топота атакуй!'},
+    ball:{aim:'Лови мяч!', fire:'Липучка!', weak:'Склеились!', sound:'throw', rest:'sticky',
+      tip:'Сойди с пунктира. Мяч отскочит обратно и склеит ему перчатки.'},
+    slide:{aim:'Намылю!', fire:'Скольжу!', weak:'Ой, упал!', sound:'skid', rest:'plop',
+      tip:'Перейди на сухую траву. Когда он сядет в пену, коснись его!'},
+    dragon:{aim:'Три сопла!', fire:'Залп!', weak:'Шлем сполз!', sound:'dragon', rest:'armor',
+      tip:'Беги к бабочкам. После залпа шлем закроет ему глаза. Атакуй!'}
+  };
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const inside = p => p.x >= 0 && p.x < SIDE && p.y >= 0 && p.y < SIDE;
   const dist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   const equal = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
   const cells = Array.from({length: SIDE * SIDE}, (_, i) => ({x: i % SIDE, y: Math.floor(i / SIDE)}));
+  const interior = p => p.x>0 && p.y>0 && p.x<SIDE-1 && p.y<SIDE-1;
+
+  // Продлеваем луч через клетку питомца до ограды, без пропусков на диагоналях.
+  function lane(from,to,turn) {
+    const length=dist(from,to), line=[];
+    if (!length) return line;
+    const dx=(to.x-from.x)/length, dy=(to.y-from.y)/length;
+    for(let i=1;i<SIDE;i++) {
+      const p={x:Math.round(from.x+dx*i),y:Math.round(from.y+dy*i)};
+      if(!inside(p))break;
+      line.push(p);
+      if(i>=length && !interior(p))break;
+      if(turn && i===length) {
+        // Каток закладывает поворот на месте, где оставил мыльную лужу.
+        const axis=Math.abs(dx)>Math.abs(dy)?'y':'x';
+        const step=p[axis]<SIDE/2?1:-1;
+        for(let n=p[axis]+step;n>=0&&n<SIDE;n+=step)line.push({...p,[axis]:n});
+        break;
+      }
+    }
+    return line;
+  }
+
+  // Положение на ломаной общее для видимого движения и столкновений.
+  function along(from,line,progress) {
+    const t=clamp(progress,0,1)*line.length, i=Math.floor(t);
+    const a=line[i-1]||from, b=line[i]||a;
+    return {x:a.x+(b.x-a.x)*(t-i),y:a.y+(b.y-a.y)*(t-i)};
+  }
 
   function direction(foe, p) {
     const x = p.x - foe.x, y = p.y - foe.y;
@@ -2650,24 +2700,108 @@ dialog .feature {width:70px;margin:auto}
       this.danger = [this.foe.aim];
     }
 
+    get dartAttack() {return this.move==='sneeze'||this.move==='specs';}
+    get wiping() {return this.move==='specs' && !!this.foe.glasses && !this.struck;}
+    get charge() {return this.move==='roll'||this.move==='pan'||this.move==='slide';}
+    get progress() {return clamp(1-this.time/this.duration,0,1);}
+    get nextMove() {
+      return this.level===FOES.length?tricks[this.round%tricks.length]:this.foe.move;
+    }
+
     aim() {
+      this.move=this.nextMove;
       this.round++;
-      this.gas = this.foe.gas && this.round % 2 === 0;
+      this.struck=false;
+      this.beat=-1;
+      this.safe=[];
+      this.noteTime=0;
       this.track();
-      // У газа заранее виден весь сектор. Только дротик следует за питомцем.
-      if (this.gas) this.danger = cells.filter(p => direction(this.foe,p) > 0);
-      this.stage('aim',this.gas ? 2 : this.seconds(1.15,.8));
-      if (!this.foe.blind) this.sounds.push('aim');
+      const f=this.foe, p=f.aim;
+      if (this.charge || this.move==='ball') {
+        this.danger=lane(f,p,this.move==='slide');
+      } else if (this.move==='pollen') {
+        this.danger=cells.filter(q=>direction(f,q)>0);
+      } else if (this.move==='stomp') {
+        const nearby=cells.filter(q=>dist(q,p)===1&&!equal(q,f));
+        const i=this.round%nearby.length;
+        this.danger=[p,nearby[i],nearby[(i+1)%nearby.length]];
+      } else if (this.move==='dragon') {
+        this.vertical=this.round%2===1;
+        const band=q=>{
+          const n=this.vertical?q.x:q.y;
+          return n<2?0:n<5?1:2;
+        };
+        const safeBand=(band(p)+1+Math.floor(this.round/2)%2)%3;
+        this.safe=cells.filter(q=>band(q)===safeBand);
+        this.danger=cells.filter(q=>band(q)!==safeBand);
+      }
+      const windup=this.move==='dragon'?2.35:this.seconds(2.15,1.65);
+      this.stage('aim',this.dartAttack ? (this.move==='sneeze'?1.15:1) : windup);
+      if (!f.blind) this.sounds.push(moves[this.move].cue||'aim');
     }
 
     fire() {
-      this.stage('fire',this.gas ? .35 : .2);
-      this.sounds.push(this.gas ? 'gas' : 'dart');
+      const duration=this.charge ? Math.max(.52,this.danger.length*.135)
+        : this.move==='stomp'?1.26:this.move==='ball'?Math.max(.82,this.danger.length*.26)
+        : this.dartAttack ? .2 : .48;
+      this.stage('fire',duration);
+      if (this.move!=='stomp')this.sounds.push(moves[this.move].sound||'dart');
+      this.collide();
+    }
+
+    // У каждой атаки максимум одно попадание, даже на обратном пути мяча.
+    collide() {
+      const t=this.progress;
+      let hazard;
+      if (this.move==='stomp') {
+        const beat=Math.min(2,Math.floor(t*3));
+        if (beat!==this.beat)this.sounds.push('stomp');
+        this.beat=beat;
+        if (3*t-beat<.55)hazard=this.danger[beat];
+      } else if (this.charge || this.move==='ball') {
+        const ball=this.move==='ball';
+        if(ball && t>=.5 && this.beat<0) {
+          this.beat=0;
+          this.sounds.push('bounce');
+        }
+        const part=ball?1-Math.abs(1-2*t):t;
+        const q=along(this.foe,this.danger,part);
+        hazard={x:Math.round(q.x),y:Math.round(q.y)};
+      }
+      if (this.foe.blind || this.struck)return;
+      const hit=this.dartAttack ? t===1 && equal(this.cell,this.foe.aim)
+        : this.move==='pollen'||this.move==='dragon' ? this.danger.some(q=>equal(q,this.cell))
+        : equal(hazard,this.cell);
+      if (hit) {
+        this.struck=true;
+        this.hp--;
+        this.say('Ой, клонит в сон…','hurt');
+        if (!this.hp)this.path=[];
+      }
+    }
+
+    land() {
+      const f=this.foe, end=this.danger.at(-1);
+      // После удара о забор Сковородкин отскакивает внутрь поля.
+      const stop=this.move==='pan'?this.danger.at(-2)||f:end;
+      const free=q=>!equal(q,this.pet)&&!equal(q,this.cell);
+      const spot=free(stop)?stop:cells.filter(q=>dist(q,stop)===1&&free(q))
+        .sort((a,b)=>dist(a,f)-dist(b,f))[0];
+      const dx=end.x-f.x,dy=end.y-f.y;
+      f.x=spot.x;
+      f.y=spot.y;
+      f.aim={x:f.x+dx,y:f.y+dy};
+      const target=this.path.at(-1);
+      if(this.path.some(q=>equal(q,f))) {
+        this.path=equal(target,f)?[]:route(this.pet,target,f,false);
+        this.step=0;
+      }
     }
 
     tap(p) {
       if (!inside(p) || !this.hp || this.end) return;
-      const attack = equal(p, this.foe);
+      const enemy=this.charge && this.phase==='fire'?along(this.foe,this.danger,this.progress):this.foe;
+      const attack = equal(p,this.foe) || (p.x===Math.round(enemy.x) && p.y===Math.round(enemy.y));
       if (attack && this.attacking) return;
       if (attack && this.phase !== 'weak') {
         if (this.foe.hp && this.blocked <= 0) {
@@ -2678,7 +2812,16 @@ dialog .feature {width:70px;margin:auto}
       }
 
       // Новый маршрут доступен и в кадре удара. Повторный тап не сбрасывает шаг.
-      const path = route(this.pet,p,this.foe,attack);
+      let path = route(this.pet,p,this.foe,attack);
+      // После промаха сковородкой можно одним тапом забежать за спину.
+      // Если уже стоим рядом, сохраняем выбранную игроком сторону удара.
+      if (attack && this.move==='pan' && path.length) {
+        const backs=cells.filter(q=>dist(q,this.foe)===1&&direction(this.foe,q)<0);
+        if(backs.length) {
+          const behind=backs.sort((a,b)=>dist(this.pet,a)-dist(this.pet,b))[0];
+          path=route(this.pet,behind,this.foe,false);
+        }
+      }
       if (!equal(this.path[0],path[0])) this.step = 0;
       this.path = path;
       this.attacking = attack;
@@ -2697,14 +2840,14 @@ dialog .feature {width:70px;margin:auto}
       this.stage('strike',.9);
       this.blocked = 0;
       if (angle > 0) {
-        const protectedEyes = f.glasses > 0;
+        const protectedEyes = f.glasses > 0 && this.move!=='dragon' && !this.wiping;
         if (protectedEyes) f.glasses--;
         else f.blind = true;
         this.impact('scratch',this.stats.claws,protectedEyes ? 'Очки спасли глаза!' : 'Злодей ослеп!',protectedEyes);
-      } else if (angle < 0 && f.plate) {
+      } else if (angle < 0 && f.plate && this.move!=='pan') {
         f.plate--;
         this.impact('bite',0,'Пластинка на попе слетела!',true);
-      } else if (f.suit) {
+      } else if (f.suit && !(this.move==='roll'&&angle===0) && !(this.move==='pan'&&angle<0)) {
         f.suit--;
         this.impact('bite',0,'Защита слетела!',true);
       } else {
@@ -2726,16 +2869,19 @@ dialog .feature {width:70px;margin:auto}
     }
 
     resolveShot() {
-      const hit = !this.foe.blind && this.danger.some(q => equal(q,this.cell));
+      if(this.charge)this.land();
       this.blocked = 0;
-      if (hit) {
-        this.hp--;
-        this.say('Ой, клонит в сон…', 'hurt');
-      } else this.sounds.push('miss');
+      if (!this.struck)this.sounds.push('miss');
       this.foe.blind = false;
-      this.stage(this.hp ? 'weak' : 'sleep',this.hp ? this.seconds(4.85,3.8) : 1.2);
-      if (!this.hp) this.path = [];
-      else if (!this.gas) this.sounds.push('reload');
+      if (!this.hp)return this.stage('sleep',1.2);
+      if (this.struck && !this.dartAttack) {
+        this.note='Увернись, чтобы атаковать!';
+        this.noteTime=1.1;
+        this.stage('recover',1.1);
+        return;
+      }
+      this.stage('weak',this.seconds(4.85,3.8));
+      this.sounds.push(this.wiping?'wipe':moves[this.move].rest||'reload');
     }
 
     heal() {
@@ -2748,15 +2894,18 @@ dialog .feature {width:70px;margin:auto}
     patrol() {
       const f = this.foe;
       f.from = null;
-      const possible = cells.filter(p => dist(p, f) === 1 && dist(p, this.pet) > 1 &&
-        !this.path.includes(p) && p.x && p.y && p.x < 6 && p.y < 6);
-      if (possible.length) {
+      const free = cells.filter(p => dist(p,f)===1 && !equal(p,this.pet) &&
+        !this.path.includes(p) && interior(p));
+      const possible=free.filter(p=>dist(p,this.pet)>1);
+      if (free.length) {
         f.from = {x: f.x, y: f.y};
-        Object.assign(f, possible[this.round % possible.length]);
+        Object.assign(f, possible[this.round % possible.length]||free[0]);
       }
       this.hit = null;
       this.attacking = false;
-      this.stage('patrol',.7);
+      const chief=this.level===FOES.length;
+      if(chief)this.sounds.push('crown');
+      this.stage('patrol',chief?1.15:.7);
     }
 
     tick(dt) {
@@ -2774,20 +2923,24 @@ dialog .feature {width:70px;margin:auto}
           this.arrive();
         }
       }
-      if (this.phase === 'aim' && !this.gas && !equal(this.foe.aim,this.cell)) this.track();
+      if (this.phase === 'aim' && this.dartAttack && !equal(this.foe.aim,this.cell)) this.track();
       this.time -= dt;
+      if (this.phase==='fire')this.collide();
       if (this.time > 0) return;
       switch (this.phase) {
         case 'aim':
-          if (this.gas) this.fire();
+          if (!this.dartAttack) this.fire();
           else {
-            this.stage('lock',this.seconds(.9,.6));
-            if (!this.foe.blind) this.sounds.push('lock');
+            this.stage('lock',this.move==='sneeze' ? .9 : .75);
+            if (!this.foe.blind) {
+              this.sounds.push('lock');
+              if(this.move==='sneeze')this.sounds.push('sneeze');
+            }
           }
           break;
         case 'lock': this.fire(); break;
         case 'fire': this.resolveShot(); break;
-        case 'weak': this.patrol(); break;
+        case 'weak': case 'recover': this.patrol(); break;
         case 'strike':
           if (this.foe.hp <= 0) this.end = 'win';
           else this.patrol();
@@ -2800,12 +2953,16 @@ dialog .feature {width:70px;margin:auto}
     foeLine() {
       if (this.blocked > 0) return 'Я непобедим!';
       if (this.hit) return this.hit.exclamation;
-      if (this.phase === 'weak') return this.gas ? 'Ох, устал!' : 'Перезаряжаю!';
-      if (this.phase === 'patrol') return 'Догоню!';
+      if (this.phase === 'weak') return this.move==='specs'&&!this.wiping?'Перезаряжаю!':moves[this.move].weak;
+      if (this.phase === 'recover') return 'Попал!';
+      if (this.phase === 'patrol') return this.level===FOES.length ?
+        {pan:'Сковородку!',pollen:'Дайте цветок!',ball:'Теперь мяч!'}[this.nextMove] : 'Догоню!';
       if (this.phase === 'sleep') return 'Попался!';
       if (this.foe.blind) return 'Не вижу!';
-      if (this.gas) return 'Усыпляющий газ!';
-      return this.phase === 'aim' ? 'Целюсь!' : 'Выстрел!';
+      if (this.phase==='aim')return moves[this.move].aim;
+      if(this.move==='stomp')return ['Раз!','Два!','Три!'][this.beat];
+      if(this.move==='ball' && this.beat===0)return 'Ой, обратно!';
+      return moves[this.move].fire;
     }
 
     petLine() {
@@ -2816,10 +2973,20 @@ dialog .feature {width:70px;margin:auto}
 
     hint() {
       if (this.noteTime > 0) return this.note;
-      if (this.phase === 'weak') return 'Злодей устал! Коснись его!';
-      if (this.phase === 'patrol') return 'Он снова на ногах!';
+      if (this.phase === 'weak') {
+        if(this.move==='pan')return 'Коснись злодея! Кусай сзади!';
+        if(this.move==='roll')return 'Коснись его сбоку для укуса!';
+        if(this.wiping)return 'Очки сняты! Царапни спереди!';
+        return 'Злодей устал! Коснись его!';
+      }
+      if (this.phase === 'patrol') return this.level===FOES.length?'Главарь меняет трюк!':'Он снова на ногах!';
+      if (this.phase === 'sleep') return 'Глазки закрываются…';
       if (this.foe.blind) return 'Злодей ослеп и промахнётся!';
-      if (this.gas) return 'Выбеги из полосатой зоны!';
+      if (!this.dartAttack) return {
+        roll:'Уйди со стрелок в сторону!',pan:'Сойди со следов!',pollen:'Выбеги за полоски!',
+        stomp:'Уйди с трёх следов!',ball:'Сойди с пути мяча!',slide:'Беги на сухую траву!',
+        dragon:'Беги к бабочкам!'
+      }[this.move];
       return this.phase === 'aim' ? 'Как рамка покраснеет — беги!' : 'Беги с мишени!';
     }
   }
@@ -2861,162 +3028,389 @@ dialog .feature {width:70px;margin:auto}
     return {rect, soft, box, sparkle, oval};
   }
 
-  // Distinct silhouettes stay recognisable after glasses and armour have been lost.
-  function villain(ctx, x, y, scale, foe, t, tired, walking, level=1) {
+  // Одинаковая маска у всей банды, разные силуэты, головные уборы и реквизит.
+  // В комиксе и на поле действует один спрайт. Главарь меняет предмет, сохраняя корону.
+  function villain(ctx, x, y, scale, foe, t, tired, walking, level=1, fight) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(scale, scale);
-    const {rect:r, box, soft, oval} = pen(ctx);
+    const {rect:r, box, soft, oval, sparkle} = pen(ctx);
     const king = level === FOES.length;
-    const dragon = level === FOES.length - 1;
-    const pilot = !king && level % 2 === 0;
-    const face = Math.sign(foe.aim.x - foe.x);
+    const phase = fight?.phase;
+    // В передышку главарь готовит объявленный трюк. У водителя нет реквизита.
+    const move = phase==='patrol' ? fight.nextMove : fight?.move || foe.move;
+    const fire = phase === 'fire';
+    const progress = fight?.progress || 0;
+    const reverse = fire && move==='pan';
+    const back = reverse && foe.aim.y>=foe.y;
+    const face = Math.sign(foe.aim.x - foe.x)*(reverse?-1:1);
     const [cap,dark,light,scarf] = FOES[level-1].colors;
     const metal = '#83b3cf', bronze = '#be6533', shadow = '#352039';
-    const blink = tired || foe.blind || t%3.8 > 3.65;
+    const tickle = move==='sneeze' && (phase==='lock'||fire);
+    const cleaning = tired && fight?.wiping;
+    const blink = tired || foe.blind || tickle || t%3.8 > 3.65;
+    const bob = Math.round(Math.sin(t*5));
+    const spread = move==='roll' ? (tired ? 0 : phase==='aim' && t ? Math.round(progress*5) : fire ? 5 : 2) : 0;
+
+    function disc(a,b,size,color) {
+      oval(a,b,size,size,ink);
+      oval(a,b,size-1,size-1,color);
+    }
+
+    // Вязаные рукавицы. У Мячелова при возвращении мяча они слипаются.
+    function glove(a,b) {
+      const mitt=move==='ball';
+      box(a-3,b-3,7,7,mitt ? bronze : '#5e3b63',2);
+      r(a-2,b-2,5,2,mitt ? gold : '#a86d72');
+      r(a-2,b-2,2,1,mitt ? milk : peach);
+      r(a-1,b+1,3,1,mitt ? '#8e3f3a' : shadow);
+    }
+
     oval(1,-1,13,2,'#43295040');
     oval(0,-1,9,1,'#37254966');
-    if (king) {
-      for (let k=0;k<11;k++) {
-        const w = 9+Math.floor(k/2);
-        r(-w,-13+k,2*w,1,ink);
-        r(1-w,-13+k,2*w-2,1,k<9?dark:gold);
-        r(3-w,-13+k,2*w-6,1,cap);
+    // Перекат в четыре кадра сохраняет сетку. При уменьшенном движении время равно нулю.
+    if(t && move==='roll' && fire){
+      ctx.translate(0,-17);
+      ctx.rotate((face||1)*Math.round(progress*4)*Math.PI/2);
+      ctx.translate(0,17);
+    }
+    if(reverse&&!back)pan(face*10 || 10,-14);
+    drawCoat();
+    // На рывке Сковородкин поворачивается спиной, ручка торчит за плечом.
+    if(back){
+      box(-12,-27,24,14,'#613449',4);
+      r(-11,-22,22,4,'#81424a');r(-9,-17,18,3,shadow);
+      for(const i of [-8,-3,2,7])r(i,-22,2,7,'#562b43');
+      box(-9,-15,18,8,king?dark:cap);
+      r(-8,-14,16,2,scarf);
+      for(const i of [-1,1])box(i*11-2,-21,4,6,peach);
+    }else{
+      drawFace();
+    }
+    drawHat();
+    drawProp();
+    ctx.restore();
+
+    function drawCoat(){
+      if (king) {
+        for (let k=0;k<11;k++) {
+          const w = 9+Math.floor(k/2);
+          r(-w,-13+k,2*w,1,ink);
+          r(1-w,-13+k,2*w-2,1,k<9?dark:gold);
+          r(3-w,-13+k,2*w-6,1,cap);
+        }
       }
-    }
-    for (const i of [-1,1]) {
-      const foot = i<0 ? -9 : 1;
-      const at = walking && Math.sin(t*13)*i > 0 ? -1 : 0;
-      box(foot,at-6,8,6,shadow,2);
-      r(foot+1,at-4,6,2,'#735575');
-      r(foot+1,at-4,3,1,'#ac8292');
-      r(foot+2,at-1,4,1,'#291e40');
-      if (foe.gas) {
-        const tank=i<0?-14:8;
-        box(tank,-18,6,14,'#287e80',2);
-        r(tank+1,-16,2,10,blue);
-        r(tank+2,-16,1,8,milk);
-        for(const sy of [-15,-8])r(tank+1,sy,4,1,ink);
+
+      if(move!=='stomp')for (const i of [-1,1]) {
+        const at = (walking || reverse) && Math.sin(t*15)*i>0 ? -2 : 0;
+        const foot = i<0 ? -9 : 1;
+        box(foot,at-6,8,6,shadow,2);
+        r(foot+1,at-4,6,2,'#735575');
+        r(foot+1,at-4,3,1,'#ac8292');
+        if(move==='slide') {
+          box(foot-1,at-6,10,5,scarf);
+          r(foot,at-5,6,1,milk);
+          for(const j of [1,6])disc(foot+j,at-1,2,blue);
+        }
       }
-    }
-    ctx.translate(0,tired ? 2 : Math.floor(Math.sin(t * 3)));
-    // Brass buckle, striped jersey and two separate shoulder guards.
-    box(-9,-16,18,12,foe.suit ? '#44668b' : milk,2);
-    r(-7,-11,14,2,foe.suit ? metal : '#6a486b');
-    r(4,-12,4,5,foe.suit ? '#395175' : '#dbad93');
-    r(-8,-8,16,3,ink);
-    box(-3,-9,6,5,gold);
-    r(-2,-8,3,1,milk);r(-1,-7,2,1,bronze);
-    for(const i of [-1,1]){
-      const arm=i<0?-12:6;
-      box(arm,-14,6,7,foe.suit ? '#507a9e' : dark,2);
-      r(arm+1,-13,4,2,foe.suit ? metal : cap);
-      r(arm+1,-12,2,1,foe.suit ? milk : light);
-      const hand=i<0?-13:7;
-      box(hand,-10,6,6,'#5e3b63',2);
-      r(hand+1,-9,4,2,'#a86d72');r(hand+1,-9,2,1,peach);
-      r(hand+1,-6,2,1,shadow);
-    }
-    box(-9,-16,18,5,scarf);
-    r(-6,-13,10,1,foe.gas?bronze:ink);
-    box(6,-15,6,5,scarf);
-    r(8,-14,2,1,milk);
-    if(!foe.gas){
+      const stomp = move==='stomp' && fire && t ? Math.abs(Math.sin(progress*3*Math.PI)) : 0;
+      ctx.translate(0,tired ? (move==='slide'?5:2) : stomp>.3 ? -1 : bob);
+      // Пуховик раздувается по секциям. В передышку у ворота выходит воздух.
+      if(move==='roll') {
+        const width=10+spread;
+        disc(0,-16,width+2,cap);
+        oval(-1,-18,width,width-1,light);
+        oval(0,-17,width-1,width-1,cap);
+        for(let j=0;j<3;j++){
+          const w=width-(j===0?1:j===1?0:3);
+          box(-w,-16+j*4,w*2+1,5,cap,2);
+          r(2-w,-15+j*4,w*2-4,1,light);
+          r(3-w,-13+j*4,w*2-6,1,'#d94f38');
+        }
+        r(-1,-14,3,10,dark);r(0,-14,1,10,gold);box(-2,-11,5,5,milk);
+        if(tired)for(let i=0;i<3;i++)r(13+i,-10-3*i+bob,4-i,1,milk);
+      } else {
+        box(-9,-16,18,12,foe.suit ? '#44668b' : milk,2);
+        r(-7,-11,14,2,foe.suit ? metal : '#6a486b');
+        r(4,-12,4,5,foe.suit ? '#395175' : '#dbad93');
+        r(-8,-8,16,3,ink);
+        box(-3,-9,6,5,gold);
+        r(-2,-8,3,1,milk);r(-1,-7,2,1,bronze);
+      }
+      for(const i of [-1,1]){
+        const arm=i<0?-12:6;
+        if(move!=='roll'){
+          box(arm,-14,6,7,foe.suit ? '#507a9e' : dark,2);
+          r(arm+1,-13,4,2,foe.suit ? metal : cap);
+          r(arm+1,-12,2,1,foe.suit ? milk : light);
+        }
+        if(!(move==='ball' && tired))glove(i*(10+spread),-7-spread);
+      }
+      box(-9,-16,18,5,scarf);
+      box(6,-15,6,5,scarf);
+      r(8,-14,2,1,milk);
       r(10,-13,5,4,ink);r(10,-12,4,2,scarf);r(14,-12,2,1,scarf);
+
+      if(move==='stomp') {
+        // Три шага, левый сапог застревает в земле.
+        for(const i of [-1,1]){
+          const a=i<0 ? -13 : 1;
+          const lifted=fire && fight.beat%2===(i<0?1:0);
+          const step=(walking||phase==='aim') && i*Math.sin(t*8)>.2 ? -2 : 0;
+          const b=tired ? -2 : lifted ? -Math.round(stomp*6) : step;
+          box(a+2,b-11,8,9,bronze);box(a,b-7,12,7,'#ff9831',2);
+          r(a+3,b-10,6,1,milk);r(a+2,b-6,7,2,gold);r(a+2,b-6,3,1,milk);
+          r(a+1,b-2,10,2,ink);
+          for(let j=0;j<3;j++)r(a+2+j*3,b-2,2,1,'#99515a');
+          if(tired&&i<0){
+            soft(a-1,b-3,14,4,'#814451');soft(a,b-4,9,3,'#b9644c');
+            r(a+2,b-4,3,1,peach);r(a+9,b-6,3,2,'#99515a');
+          }
+        }
+      }
     }
 
-    // Warm skin under a plum domino mask. Keep the brows and glints visible in one tile.
-    for(const ear of [-13,8]){
-      box(ear,-22,5,6,peach,2);
-      r(ear+1,-20,3,2,'#bc5958');
-    }
-    box(-11,-28,22,16,'#de755e',4);
-    soft(-10,-27,19,14,peach,4);
-    soft(-9,-25,16,11,'#ffd397',3);
-    soft(-11,-24,22,7,shadow,2);
-    r(-3,-18,6,2,shadow);
-    r(-7,-17,3,1,'#ec7665');r(4,-17,3,1,'#ec7665');
-    for (const side of [-1,1]) {
-      const ex=side<0?-9:1;
-      if(foe.glasses){
-        box(ex-1,-24,10,8,king?gold:metal,2);
-        soft(ex,-23,8,6,'#275e85',1);
-        r(ex+1,-18,6,1,blue);
-        r(ex+1,-23,3,1,milk);
-        r(ex,-22,2,1,blue);
+    function drawFace(){
+      // Лицо, взгляд в сторону цели и очки. Очкарик сдвигает запотевшие стёкла на лоб.
+      for(const ear of [-13,8]){
+        box(ear,-22,5,6,peach,2);
+        r(ear+1,-20,3,2,'#bc5958');
       }
-      if(blink){
-        r(ex+2,-20,4,1,milk);
-        r(ex+(side<0?4:1),-21,3,1,milk);
-      }else{
-        const eye=ex+3+face;
-        soft(ex+1,-22,6,4,milk,1);
-        r(eye,-22,3,4,shadow);
-        r(eye,-19,2,1,'#905076');
-        r(eye,-22,1,1,milk);
-        r(ex+(side<0?4:0),-22,4,1,shadow);
+      box(-11,-28,22,16,'#de755e',4);
+      soft(-10,-27,19,14,peach,4);
+      soft(-9,-25,16,11,'#ffd397',3);
+      soft(-11,-24,22,7,shadow,2);
+      r(-3,-18,6,2,shadow);
+      r(-7,-17,3,1,'#ec7665');r(4,-17,3,1,'#ec7665');
+      for (const side of [-1,1]) {
+        const ex=side<0?-9:1;
+        if(move==='specs'&&foe.glasses&&!cleaning) {
+          disc(side*6,-20,6,gold);disc(side*6,-20,5,fire?'#e1ffff':'#58b1dc');
+          r(side*6-3,-22,3,1,milk);r(side*6-3,-21,1,2,milk);
+          r(side*6-2,-17,5,1,blue);
+        }else if(foe.glasses && move!=='specs'){
+          box(ex-1,-24,10,8,king?gold:metal,2);
+          soft(ex,-23,8,6,'#275e85',1);
+          r(ex+1,-18,6,1,blue);
+          r(ex+1,-23,3,1,milk);
+          r(ex,-22,2,1,blue);
+        }
+        if(move==='specs'&&foe.glasses&&fire)continue;
+        if(blink){
+          r(ex+2,-20,4,1,milk);
+          r(ex+(side<0?4:1),-21,3,1,milk);
+        }else{
+          const eye=ex+3+face;
+          soft(ex+1,-22,6,4,milk,1);
+          r(eye,-22,3,4,shadow);
+          r(eye,-19,2,1,'#905076');
+          r(eye,-22,1,1,milk);
+          r(ex+(side<0?4:0),-22,4,1,shadow);
+        }
       }
-    }
-    r(-1+face,-17,3,1,'#c36050');
-    if (tired) box(-2,-16,4,3,pink);
-    else {
-      r(-3+face,-15,6,1,ink);r(3+face,-16,1,1,ink);
-      r(-2+face,-16,5,1,milk);
-    }
-    if(king){
-      for(const i of [-1,1]){
-        oval(i*4,-16,3,1,'#642f40');
-        r(i*7,-17,2,2,ink);r(i*8,-18,1,2,ink);
-        r(i*4-1,-16,3,1,'#96422e');
+      r(-1+face,-17,3,1,'#c36050');
+      if (tired||tickle||move==='roll') box(-2,-16,4,4,pink);
+      else {
+        r(-3+face,-15,6,1,ink);r(3+face,-16,1,1,ink);
+        r(-2+face,-16,5,1,milk);
       }
+      if(king || move==='pan'){
+        for(const i of [-1,1]){
+          oval(i*4,-16,3,1,'#642f40');
+          r(i*7,-17,2,2,ink);r(i*8,-18,1,2,ink);
+          r(i*4-1,-16,3,1,'#96422e');
+        }
+      }
+      r(-7,-13,13,1,scarf);
+      r(-4,-12,9,1,dark);
     }
-    r(-7,-13,13,1,scarf);
-    r(-4,-12,9,1,foe.gas?bronze:dark);
 
-    // Wool cap, aviator helmet, dragon horns and a jewelled crown.
-    box(-11,-32,22,9,dark,4);
-    soft(-10,-31,17,7,cap,3);
-    r(-7,-31,10,1,light);r(-9,-29,3,1,light);r(-7,-30,3,1,light);
-    if (pilot || dragon) {
-      r(-2,-31,4,7,dark);r(-1,-31,2,7,gold);
-      for(const i of [-1,1]){
-        const hx=i<0?-12:8;
-        box(hx,-28,4,6,bronze);r(hx+1,-27,2,3,gold);
-        if(dragon) {
-          for(let k=0;k<6;k++){
-            const width=7-k;
-            const left=i<0?-14:14-width;
+    function drawHat(){
+      // Каждый силуэт узнаётся со стороны дверцы фургона даже без подписи.
+      ctx.save();
+      if(move==='dragon'&&tired)ctx.translate(0,7);
+      box(-11,-32,22,9,dark,4);
+      soft(-10,-31,17,7,cap,3);
+      r(-7,-31,10,1,light);r(-9,-29,3,1,light);r(-7,-30,3,1,light);
+      box(-12,-27,24,4,dark);
+      r(-10,-26,20,1,cap);r(-9,-26,7,1,light);
+      if(king) {
+        for(const i of [-8,0,8]){
+          const top=i===0?-37:-35;
+          box(i-2,top,5,5,gold);
+          r(i-1,top+1,2,1,milk);
+          r(i-2,top+4,5,4,ink);
+          r(i-1,top+3,3,5,gold);
+          r(i-1,top+3,1,4,milk);
+          r(i-3,-32,7,3,ink);
+          r(i-2,-33,5,3,gold);
+        }
+        box(-10,-30,20,6,'#eb902e',1);
+        r(-9,-30,18,3,gold);r(-8,-30,11,1,milk);r(-8,-26,15,1,gold);
+        box(-3,-31,6,6,'#fa467e',2);r(-1,-30,2,2,milk);
+        for(const j of [-7,6]) r(j,-29,2,2,'#2998c1');
+      }else if(move==='specs'){
+        for(const i of [-1,1]){
+          box(i*11-2,-29,5,7,gold);
+          r(i*11,-28,1,4,milk);
+          if(cleaning){
+            disc(i*6,-27,6,gold);disc(i*6,-27,5,'#c8edfb');
+            r(i*6-3,-29,3,2,milk);r(i*6-2,-27,5,1,milk);
+            r(i*6-2,-24,5,1,blue);
+          }
+        }
+        if(!cleaning){
+          box(-4,-35,8,9,bronze,2);disc(0,-31,3,gold);r(-2,-33,3,2,milk);
+        }
+      }else if(move==='roll'){
+        for(let j=-1;j<=1;j++){
+          disc(j*6,-29,6,cap);r(j*6-3,-33,4,2,light);
+        }
+        for(let j=-2;j<=2;j++){
+          oval(j*5,-26,4,2,ink);oval(j*5,-26,3,1,milk);
+        }
+      }else if(move==='pan'){
+        // Колпак повара с объёмными складками.
+        box(-9,-33,19,10,'#c2d7ee');
+        for(const i of [-1,0,1])disc(i*7,i?-30:-32,5,milk);
+        r(-8,-32,17,6,milk);r(-8,-25,17,1,blue);
+        for(const i of [-6,-2,3,7])r(i,-29,1,4,'#adb8dc');
+      }else if(move==='pollen'){
+        box(-10,-34,21,10,'#d78436',3);
+        soft(-8,-33,16,5,gold,2);r(-6,-32,8,1,milk);
+        r(-9,-30,19,3,cap);r(-9,-30,10,1,light);
+        box(-16,-28,33,5,'#dc883a',2);
+        r(-13,-27,26,2,gold);r(-11,-27,12,1,milk);
+        for(const i of [-12,-8,2,6,10])r(i,-26,1,1,bronze);
+        for(const i of [-2,2])disc(-9+i,-30,2,pink);
+        disc(-9,-30,2,gold);
+      }else if(move==='stomp'){
+        for(let j=-2;j<=2;j++){
+          const a=j*4,b=-35+Math.abs(j);
+          box(a-3,b,6,9,dark,2);
+          r(a-2,b+1,4,5,cap);r(a-2,b+1,3,2,light);
+        }
+        r(-9,-27,19,3,gold);
+        for(const a of [-7,-2,3])r(a,-27,2,3,ink);
+        for(const i of [-1,1])box(i*12-2,-24,5,6,gold,2);
+      }else if(move==='ball'){
+        box(-14,-27,16,5,scarf,2);
+        r(-12,-26,11,1,milk);
+        disc(1,-33,2,scarf);
+        disc(5,-29,4,milk);r(3,-30,1,3,pink);r(7,-30,1,3,pink);
+      }else if(move==='slide'){
+        // Мыльная шапка с резиновой уточкой.
+        for(let j=-2;j<=2;j++) {
+          const a=j*5,b=-30+Math.abs(j);
+          disc(a,b,4,blue);oval(a-1,b-1,2,2,milk);
+        }
+        disc(0,-32,5,gold);disc(-2,-33,4,gold);
+        r(-5,-33,3,4,gold);r(-4,-35,1,2,ink);
+        box(-9,-34,6,4,'#ff7139');r(-1,-32,4,2,milk);
+        r(4,-34,2,3,gold);
+      }else if(move==='dragon'){
+        for(const i of [-1,1]){
+          const hx=i<0?-12:8;
+          box(hx,-28,4,6,bronze);r(hx+1,-27,2,3,gold);
+          for(let k=0;k<8;k++){
+            const width=8-k;
+            const left=i<0?-15:15-width;
             r(left,-28-k,width,1,ink);
             if(width>2)r(left+1,-28-k,width-2,1,k<2?gold:milk);
           }
-          r(i<0?-14:12,-34,2,2,ink);
+        }
+        for(const i of [-1,0,1]){
+          const a=i*6,b=i?-30:-33;
+          box(a-3,b-3,7,9,gold,2);
+          disc(a,b,3,gold);oval(a,b,1,1,fire?pink:shadow);
+          r(a-1,b-2,2,1,milk);r(a-1,b+3,3,1,bronze);
+        }
+        if(tired){
+          r(-9,-23,18,4,cap);r(-8,-21,16,2,gold);
+          for(const a of [-6,-3,0,3,6])r(a,-22,1,3,ink);
+        }
+      }else{
+        for(let j=-7;j<10;j+=3)r(j,-29,1,3,dark);
+        box(-7,-28,6,5,'#ffb74c');
+        r(-5,-27,2,2,milk);
+        if(move==='sneeze'){
+          disc(0,-33,4,milk);r(-1,-35,3,2,light);
+          disc(face,-17,3,pink);r(face-1,-18,2,1,milk);
         }
       }
-    } else {
-      for(let j=-7;j<10;j+=3)r(j,-28,1,3,dark);
+      ctx.restore();
     }
-    box(-12,-27,24,4,dark,1);
-    r(-10,-26,20,1,cap);r(-9,-26,7,1,light);
-    if(king) {
-      for(const i of [-8,0,8]){
-        const top=i===0?-37:-35;
-        box(i-2,top,5,5,gold,1);
-        r(i-1,top+1,2,1,milk);
-        r(i-2,top+4,5,4,ink);
-        r(i-1,top+3,3,5,gold);
-        r(i-1,top+3,1,4,milk);
-        r(i-3,-32,7,3,ink);
-        r(i-2,-33,5,3,gold);
+
+    function pan(a,b){
+      for(let i=0;i<(back?13:11);i++){
+        const u=back?a+i:a-Math.sign(a)*i,v=back?b-i:b+i;
+        r(u-3,v,6,2,ink);r(u-2,v,4,1,bronze);
+        r(u-2,v,1,1,gold);
       }
-      box(-10,-30,20,6,'#eb902e',1);
-      r(-9,-30,18,3,gold);r(-8,-30,11,1,milk);r(-8,-26,15,1,gold);
-      box(-3,-31,6,6,'#fa467e',2);r(-1,-30,2,2,milk);
-      for(const j of [-7,6]) r(j,-29,2,2,'#2998c1');
-    } else if(!pilot && !dragon){
-      box(-7,-28,6,5,'#ffb74c');
-      r(-5,-27,2,2,milk);
+      disc(a,b,7,'#b8d5ee');disc(a,b,5,'#3b425e');
+      r(a-3,b-5,4,1,milk);r(a-5,b-3,1,4,milk);
+      r(a-2,b+2,4,1,'#66749b');r(a+2,b+1,1,1,metal);
     }
-    ctx.restore();
+
+    function drawProp(){
+      if(move==='sneeze'&&!tired) {
+        // Перо движется от руки к носу, за щекоткой следует чих.
+        const offset=phase==='lock'?0:2+bob;
+        for(let i=0;i<14;i++){
+          const a=12-Math.floor(i*.75)+offset,b=-6-i;
+          const w=i<4?1:i<6||i>11?2:3;
+          r(a-w,b,2*w+1,1,ink);r(a-w+1,b,2*w-1,1,blue);
+          if(i===7||i===10)r(a+2,b,2,1,ink);
+          r(a,b,1,1,milk);
+        }
+        glove(12,-7);
+      } else if((tired && move==='sneeze')||cleaning){
+        const a=cleaning?8+bob*2:-3+bob;
+        const b=cleaning?-26:-16;
+        box(a-4,b,10,10,milk,2);r(a-3,b+6,8,2,blue);
+        r(a-2,b+1,2,8,blue);r(a-2,b+6,2,2,metal);
+        glove(a+4,b+9);
+      }else if(back){
+        pan(-face*4,-10);
+      }else if(move==='pan'&&!fire&&!tired){
+        pan(12,-13+bob);
+        glove(4,-5+bob);
+      }else if(move==='pollen'){
+        const a=12,b=tired ? -11 : -19+bob;
+        const rad=fire?4:tired?2:3;
+        box(a-2,b,4,tired?7:13,'#6fb239');
+        oval(a-3,b+7,3,2,'#277c52');r(a-5,b+6,3,1,'#bafa53');
+        for(const [u,v] of [[-4,-1],[0,-4],[4,-1],[3,3],[-3,3]]) {
+          disc(a+u,b+v,rad,pink);r(a+u-1,b+v-1,2,1,'#ff9b88');
+        }
+        disc(a,b,3,gold);r(a-1,b-1,2,1,milk);
+        glove(10,-6);
+        if(tired){
+          r(-15,-29,4,1,milk);r(-13,-28,1,1,milk);r(-14,-27,1,1,milk);r(-15,-26,4,1,milk);
+        }else sparkle(a-4,b-8,gold);
+      }else if(move==='ball'){
+        if(tired){
+          box(-9,-11,19,6,blue,2);glove(-3,-8);glove(4,-8);
+          for(const a of [-6,-1,2,7])r(a,-10,2,4+(a+6)%3,'#f964a2');
+          r(-6,-11,13,2,'#ffabd1');r(-5,-11,4,1,milk);
+        }else if(!fire){
+          const a=10,b=-12+bob;
+          disc(a,b,7,'#c34583');oval(a-1,b-1,5,5,'#f964a2');
+          for(let i=-5;i<=5;i++)r(a+i-1,b-Math.floor(i/2)-1,2,3,'#52e5e9');
+          r(a-3,b-4,4,2,milk);r(a-4,b-2,2,1,milk);
+          glove(9,-6);
+        }
+      }else if(move==='slide'){
+        for(const i of [-1,1]){
+          const a=13*i,b=tired?-9:-14+i*4+bob;
+          disc(a,b,4,blue);r(a-2,b-2,2,2,milk);r(a,b+2,2,1,'#f2abf7');
+        }
+        if(tired)for(let i=-3;i<=3;i++){
+          const a=i*4,b=-7+(i%2);
+          disc(a,b,3,blue);oval(a-1,b-1,2,2,milk);
+        }
+      }
+    }
   }
 
   // Comic panels are 184 × 144 pixels.
@@ -3502,33 +3896,211 @@ dialog .feature {width:70px;margin:auto}
   }
 
   // Keep the nozzle facing the locked target, even while the pet runs behind the foe.
-  function launcher(ctx, x, y, tx, ty, gas) {
+  function launcher(ctx, x, y, tx, ty) {
     const {box, soft} = pen(ctx);
     const length = Math.hypot(tx-x,ty-y);
     const dx = (tx-x)/length, dy = (ty-y)/length;
-    for (const [size, color] of [[6, ink], [4, gas ? '#c591e6' : blue]]) {
+    for (const [size, color] of [[6, ink], [4, blue]]) {
       for (let i=0;i<11;i++) soft(x+i*dx-size/2,y+i*dy-size/2,size,size,color);
     }
     box(x+10*dx-4,y+10*dy-4,8,8,gold,2);
     soft(x+11*dx-2,y+11*dy-2,4,4,ink);
   }
 
+  // Метки по углам читаются и тогда, когда питомец закрывает отпечаток.
+  function stompNumbers(ctx,fight) {
+    const {rect,box}=pen(ctx);
+    const digits=[[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7]];
+    const step=fight.phase==='fire'?fight.beat:-1;
+    fight.danger.forEach((q,i)=>{
+      if(i<step)return;
+      const x=centre(q.x)-18,y=centre(q.y)-18;
+      box(x,y,12,16,i===step?gold:milk,2);
+      digits[i].forEach((bits,j)=>{
+        for(let k=0;k<3;k++)if(bits & (4>>k))rect(x+3+2*k,y+3+2*j,2,2,ink);
+      });
+    });
+  }
+
+  // Вся разметка берётся из тех же клеток, на которых проверяется попадание.
+  function specialField(ctx,fight,t,reduced) {
+    const {rect:r,soft,box,oval,sparkle}=pen(ctx);
+    const {move,phase,danger,foe,progress}=fight;
+    const fire=phase==='fire';
+    if(reduced)t=0;
+    const end=danger.at(-1);
+    if(!end)return;
+
+    if(move==='pan'&&(phase==='weak'||phase==='strike')){
+      // Ручка застряла в заборе. Возле угла выбираем сторону последнего шага.
+      const prev=danger.at(-2)||foe;
+      const side=(end.x===0||end.x===SIDE-1)&&prev.x!==end.x;
+      const dx=side?Math.sign(end.x-SIDE/2):0,dy=side?0:Math.sign(end.y-SIDE/2);
+      const x=centre(end.x)+dx*2,y=centre(end.y)+dy*2;
+      for(let j=7;j<18;j++)soft(x+dx*j-3,y+dy*j-3,7,7,ink);
+      for(let j=8;j<17;j++)r(x+dx*j-2,y+dy*j-2,5,5,'#be6533');
+      r(x+dx*15-1,y+dy*15-1,2,2,gold);
+      oval(x,y+1,11,11,ink);oval(x,y,10,10,'#b8d5ee');oval(x,y,8,8,ink);oval(x,y,7,7,'#3b425e');
+      r(x-5,y-4,2,4,'#7489b1');r(x-4,y-5,5,2,'#7489b1');r(x-5,y-5,2,2,milk);
+      sparkle(x+7,y-7,milk);sparkle(x-11,y+9,gold);
+      return;
+    }
+
+    // Целочисленная стрелка и для прямых, и для диагональных шагов.
+    function arrow(x,y,dx,dy,color) {
+      for(const size of [8,4]){
+        const paint=size===8?ink:color;
+        const stamp=(a,b)=>r(x+dx*a-dy*b-size/2,y+dy*a+dx*b-size/2,size,size,paint);
+        for(let i=-6;i<=6;i++)stamp(i,0);
+        for(let i=1;i<=6;i++){
+          stamp(6-i,i);stamp(6-i,-i);
+        }
+      }
+    }
+    if(move==='dragon'){
+      const {safe,vertical}=fight;
+      const cross=q=>vertical?q.x:q.y;
+      const positions=safe.map(cross);
+      const middle=centre((Math.min(...positions)+Math.max(...positions))/2);
+      for(const q of safe){
+        const x=centre(q.x),y=centre(q.y);
+        soft(x-16,y-16,TILE,TILE,'#016d66',2);
+        soft(x-15,y-15,30,30,'#85f6cc',2);
+        r(x-12,y-13,24,2,'#e1ffbf');
+      }
+      for(let i=0;i<SIDE;i+=2){
+        const a=middle+((i%4)?9:-9),b=centre(i);
+        const x=vertical?a:b,y=(vertical?b:a)+Math.round(Math.sin(3*t+i)*2);
+        const wing=Math.round(2*Math.cos(t*7+i));
+        oval(x,y+9,9,2,'#1767616e');
+        for(const d of [-1,1]){
+          const u=x+d*(7+wing);
+          oval(u,y-3,6,7,ink);oval(u,y-3,5,6,'#a069da');oval(u-d,y-3,3,5,pink);
+          oval(x+5*d,y+4,5,5,ink);oval(x+5*d,y+4,4,4,gold);
+          r(u-2,y-7,3,3,milk);r(x+d*5-1,y+3,2,2,milk);
+          r(x+2*d,y-6,1,3,ink);r(x+3*d-1,y-7,2,2,ink);
+        }
+        soft(x-2,y-5,5,12,ink,2);r(x-1,y-3,2,5,milk);
+        sparkle(x+13,y+8);
+      }
+    }
+    // У всех атак одинаковая тёмная кайма и полосы. Знак внутри подсказывает приём.
+    danger.forEach((q,i)=>{
+      const x=centre(q.x),y=centre(q.y);
+      const step=fire?progress*3-i:-1;
+      const stomp=move==='stomp'&&step>=0;
+      if(stomp&&step>=.55){
+        oval(x,y,11,13,'#5d344544');oval(x,y+8,7,5,'#5d344544');
+        return;
+      }
+      const ice=move==='slide';
+      soft(x-16,y-16,TILE,TILE,'#a33654',3);
+      soft(x-15,y-15,30,30,stomp?gold:pink,2);
+      soft(x-13,y-13,26,26,ice?'#4cbbda':'#ff936b',2);
+      for(let j=-11;j<=10;j+=5)r(x+j,y-12,2,24,ice?'#83e3f9':'#ffb77f');
+      if(move==='dragon'){
+        const bright=(q.x+q.y)%2===0;
+        if(!fire&&!bright)return;
+        const rise=Math.round(2*Math.sin(t*5+x+y));
+        if(fire){
+          oval(x,y,12,13,'#df4751');oval(x,y+3,10,10,'#ff8135');
+          for(let j=0;j<12;j++)r(x-Math.floor(j/2),y-13+j+rise,j+1,2,gold);
+          oval(x,y+4,8,8,gold);oval(x,y+6,5,5,milk);
+        }else{
+          soft(x-8,y+5,16,6,'#863655',2);r(x-6,y+6,12,2,gold);
+          for(let j=0;j<3;j++){
+            const u=x+(j%2?3:-2),v=y+2-j*5+rise;
+            oval(u,v,4+j,3+j,'#613c55');oval(u,v-1,3+j,2+j,'#ae8292');
+            r(u-2,v-j-1,3,1,'#ffdac7');
+          }
+        }
+      }else if(move==='pollen'){
+        const lift=Math.round(2*Math.sin(t*4+i));
+        if(fire){
+          for(const d of [-1,1])oval(x+d*6,y+3,8,8,'#ce83e2');
+          oval(x,y-2+lift,10,10,'#e9a1f2');oval(x-3,y-5+lift,5,4,'#ffe7ff');
+          sparkle(x+6,y-5,gold);sparkle(x-6,y+8,milk);
+        }else if((q.x+q.y)%2===0){
+          for(const d of [-1,1]){
+            oval(x+5*d,y+lift,4,4,'#b83c64');oval(x,y+lift+5*d,4,4,'#b83c64');
+            oval(x+5*d,y+lift,3,3,'#ff779e');oval(x,y+lift+5*d,3,3,'#ff779e');
+          }
+          oval(x,y+lift,4,4,'#a83c46');oval(x,y+lift,3,3,gold);r(x-2,y+lift-2,2,2,milk);
+        }
+      }else if(move==='stomp'){
+        const u=x+(i%2?2:-2);
+        if(stomp)for(const d of [-1,1]){
+          sparkle(x+13*d,y-10);sparkle(x+12*d,y+10);
+        }
+        oval(u,y-4,9,10,ink);soft(u-8,y-6,17,11,ink,3);soft(u-6,y+6,13,7,ink,2);
+        for(const d of [-1,1]){
+          for(let j=0;j<3;j++)r(u+d*4-2,y-10+j*5,5,3,'#e2904b');
+          r(u+d*3-2,y+8,5,3,'#e2904b');
+        }
+      }else{
+        const prev=danger[i-1]||foe;
+        const dx=q.x-prev.x,dy=q.y-prev.y;
+        if(move==='ball'){
+          // Отдельные пунктиры для броска и отскока.
+          const diagonal=dx&&dy;
+          for(const d of [-1,1]){
+            const offset=d*(diagonal?4:7),a=x-dy*offset,b=y+dx*offset;
+            for(const j of [-1,1]){
+              const s=j*(diagonal?8:11);
+              box(a+dx*s-2,b+dy*s-2,5,5,d>0?gold:milk);
+            }
+            for(let j=-4;j<=4;j++){
+              const s=d*(2-Math.abs(j));
+              r(a+dx*s-dy*j-1,b+dy*s+dx*j-1,3,3,ink);
+            }
+          }
+        }else if(move==='pan'){
+          // Две подошвы, носки направлены к началу разбега.
+          for(const d of [-1,1]){
+            const a=x-dy*d*6+dx*d*3,b=y+dx*d*6+dy*d*3;
+            oval(a-2*dx,b-2*dy,4,4,ink);oval(a+5*dx,b+5*dy,3,2,ink);
+            r(a-1-2*dx,b-1-2*dy,3,3,gold);
+          }
+        }else{
+          arrow(x,y,dx,dy,ice?milk:gold);
+          if(ice)for(const d of [-1,1]){
+            const u=x+10*d,v=y-9*d+Math.round(Math.sin(4*t+i)*2);
+            oval(u,v,4,4,milk);oval(u,v,3,3,blue);
+            r(u-2,v-2,3,2,milk);r(u,v+1,2,1,'#c978db');oval(u+3*d,v+5*d,2,2,milk);
+          }
+        }
+      }
+    });
+
+    if(move==='ball'&&fire){
+      const ball=along(foe,danger,1-Math.abs(2*progress-1));
+      const x=centre(ball.x),y=centre(ball.y);
+      oval(x,y+8,10,3,'#4e224d60');oval(x,y,11,11,ink);oval(x,y,10,10,'#a03f99');
+      oval(x-1,y-1,9,9,'#f964a2');
+      for(let j=-8;j<=8;j++)r(x+j,y-2+Math.floor(j/2),1,5,'#52e5e9');
+      r(x-6,y-7,5,2,milk);r(x-7,y-6,3,3,milk);
+      if(Math.abs(progress-.5)<.08)for(const d of [-1,1])sparkle(x+d*12,y-11,gold);
+    }
+  }
+
   function field(ctx, grass, fight, pet, t, reduced) {
     const {rect, soft, box, sparkle} = pen(ctx);
     const {phase,foe:f,pet:p,path,step} = fight;
-    const progress = 1 - fight.time/fight.duration;
+    const progress = fight.progress;
     const move = (a,b,part) => Math.round(centre(a+(b-a)*part));
     const walking = phase === 'patrol' && f.from && progress < .5;
-    const x = walking ? move(f.from.x, f.x, progress*2) : centre(f.x);
-    const y = walking ? move(f.from.y, f.y, progress*2) : centre(f.y);
+    const rush = phase==='fire' && fight.charge;
+    const at = rush ? along(f,fight.danger,progress) : f;
+    const x = walking ? move(f.from.x, f.x, progress*2) : Math.round(centre(at.x));
+    const y = walking ? move(f.from.y, f.y, progress*2) : Math.round(centre(at.y));
     const running = path.length;
     const px = running ? move(p.x,path[0].x,step) : centre(p.x);
     const py = running ? move(p.y,path[0].y,step) : centre(p.y);
-    const tracking = phase === 'aim' && !fight.gas;
+    const tracking = phase === 'aim' && fight.dartAttack;
     const aiming = phase === 'aim' || phase === 'lock' || phase === 'fire';
     const tx = tracking ? px : centre(f.aim.x), ty = tracking ? py : centre(f.aim.y);
     ctx.drawImage(grass,0,0);
-    if (aiming && !f.blind) {
+    if (aiming && !f.blind && fight.dartAttack) {
       if (!tracking) for (const q of fight.danger) {
         const a = centre(q.x), b = centre(q.y);
         soft(a-16,b-16,32,32,pink,2);
@@ -3536,16 +4108,12 @@ dialog .feature {width:70px;margin:auto}
         for (let i = 0; i < 7; i++) {
           rect(a-14+i*4,b-14,2,28,'#ff876c');
         }
-        if (phase === 'fire' && fight.gas) {
-          soft(a-12,b-13,25,26,'#dbaaef',7);
-          soft(a-7,b-9,13,16,'#fdd7ff',5);
-        }
       }
-      if (!fight.gas) {
-        for (let i = .1; i < 1; i += .08) {
-          box(x+(tx-x)*i-2,y+(ty-y)*i-2,5,5,tracking ? gold : milk);
-        }
+      for (let i = .1; i < 1; i += .08) {
+        box(x+(tx-x)*i-2,y+(ty-y)*i-2,5,5,tracking ? gold : milk);
       }
+    } else if ((aiming && !f.blind) || (fight.move==='pan' && (phase==='weak'||phase==='strike'))) {
+      specialField(ctx,fight,t,reduced);
     }
     if (phase === 'weak') {
       soft(x-17,y-17,34,34,teal,4);
@@ -3555,9 +4123,9 @@ dialog .feature {width:70px;margin:auto}
     const hit = fight.hit;
     // От удара дрожит только спрайт злодея. Клетки и область касания не смещаются.
     const shake = hit && !reduced && hit.age < .22 ? Math.round(3*Math.sin(hit.age*88)*(1-hit.age/.22)) : 0;
-    villain(ctx,x+shake,y+14,1,f,t,phase === 'weak' || !!hit,walking,fight.level);
-    if (aiming || phase === 'weak') {
-      launcher(ctx, x+(tx>=x ? 8 : -8), y+6, tx, ty, fight.gas);
+    villain(ctx,x+shake,y+14,1,f,t,phase === 'weak' || !!hit,walking||rush,fight.level,fight);
+    if (fight.dartAttack && aiming) {
+      launcher(ctx, x+(tx>=x ? 8 : -8), y+6, tx, ty);
     }
     if (phase === 'weak') {
       const top = y-26+Math.round(Math.sin(t*5));
@@ -3568,6 +4136,7 @@ dialog .feature {width:70px;margin:auto}
     }
     const pose = !fight.hp ? 'sleep' : running ? 'walk' : phase === 'strike' ? 'joy' : 'idle';
     window.Art.pet(ctx,pet,px,py+15,1,t,pose,fight.flip);
+    if (aiming && !f.blind && fight.move==='stomp')stompNumbers(ctx,fight);
     if ((tracking || phase === 'lock') && !f.blind) {
       const color = tracking ? gold : pink;
       for (const sx of [-1,1]) for (const sy of [-1,1]) {
@@ -3582,7 +4151,7 @@ dialog .feature {width:70px;margin:auto}
       box(warnX-3,ty-21,7,10,gold);
       box(warnX-3,ty-10,7,6,gold);
     }
-    if (phase === 'fire' && !fight.gas) dart(ctx,x+(tx-x)*progress,y+(ty-y)*progress);
+    if (phase === 'fire' && fight.dartAttack) dart(ctx,x+(tx-x)*progress,y+(ty-y)*progress);
     if (hit && hit.age < .46) {
       const spread = reduced ? 17 : 10+24*hit.age;
       for (let i=0;i<6;i++) {
@@ -3616,6 +4185,7 @@ dialog .feature {width:70px;margin:auto}
       font-size:clamp(16px,4.7vw,21px); line-height:1.26; border:3px solid #422944;
       box-shadow:inset 0 -4px 0 #fbd397; border-radius:12px; }
     .arena .ar-story { font-size:clamp(19px,5.5vw,25px); min-height:90px; }
+    .arena .ar-tip { font-size:clamp(15px,4.35vw,19px); margin-top:6px; color:#67405d; }
     .arena .ar-title { padding-top:5px; font-size:clamp(20px,6.4vw,27px); line-height:1.25; }
     .arena .ar-hud { display:flex; gap:6px; justify-content:space-between; align-items:center; }
     .arena .ar-vitals { flex:1; min-width:0; display:flex; align-items:center; gap:8px;
@@ -3638,7 +4208,7 @@ dialog .feature {width:70px;margin:auto}
     .arena .ar-says[data-side=right]::after { left:auto; right:-6px; transform:translateY(-50%) rotate(-45deg); }
     .arena .ar-pet-says { --bubble:#b4edff; }
     .arena .ar-foe-says[data-tone=weak] { --bubble:#92f6c6; }
-    .arena .ar-foe-says[data-tone=gas] { --bubble:#edd1ff; }
+    .arena .ar-foe-says[data-tone=pollen] { --bubble:#edd1ff; }
     .arena .ar-foe-says[data-tone=danger] { --bubble:#ffb19a; }
     .arena .ar-foe-says[data-tone=hit] { --bubble:#fffbed; }
     .arena .ar-foe-says[data-tone=block] { --bubble:#d4e4ff; }
@@ -3655,7 +4225,7 @@ dialog .feature {width:70px;margin:auto}
     .arena [data-screen=paused] { position:absolute; inset:0; background:#422944c9; display:flex;
       padding:24px; flex-direction:column; gap:12px; justify-content:center; }
     .arena [data-screen=paused][hidden] {display:none;}
-    .arena .ar-help { font-size:16px; line-height:1.4; padding:16px; }
+    .arena .ar-help { font-size:16px; line-height:1.35; padding:14px; gap:9px; }
   `;
 
   function start(container, options) {
@@ -3676,12 +4246,15 @@ dialog .feature {width:70px;margin:auto}
       ]
     };
     const headings = {intro: 'Злодей №' + level, win: 'Победа!', lose: 'Побег из фургона'};
+    const tip=level===FOES.length?'Увернись от сковородки, пыльцы и мяча. Он подскажет, что дальше!':moves[fight.move].tip;
     const scene = document.createElement('section');
     scene.className = 'arena';
     scene.innerHTML = `<style>${css}</style><div class="ar-board"></div>
       <div data-screen="paused" hidden>
         <div class="ar-panel ar-help"><h2>Пауза</h2>
-          Прицел следит за тобой. Увидишь «Выстрел!» — коснись травы и убеги! От газа беги за полоски. Когда над злодеем появится стрелка, коснись его. Спереди — царап, сбоку — кусь. Сзади укус сильнее! За одну передышку можно ударить один раз.
+          <strong class="ar-advice"></strong>
+          <p>Коснись травы, чтобы убежать. Когда над злодеем появится стрелка, коснись его.</p>
+          <p>Спереди — царап, сбоку — кусь. Сзади укус сильнее! За одну передышку можно ударить один раз.</p>
         </div>
         <button data-command="resume" class="primary ar-action">Продолжить</button>
         <button data-command="exit" class="ar-action">Домой</button>
@@ -3705,7 +4278,8 @@ dialog .feature {width:70px;margin:auto}
       const label = more || (story==='win' && level===FOES.length) ? 'Дальше' : story === 'intro' ? 'В бой!' : 'Домой';
       board.innerHTML = `<h2 class="ar-title">${headings[story]}</h2>
         <div class="ar-image"><canvas width="184" height="144" aria-hidden="true"></canvas></div>
-        <div class="ar-panel ar-story" aria-live="polite">${stories[story][page]}</div>
+        <div class="ar-panel ar-story" aria-live="polite">${stories[story][page]}
+          ${story==='intro' && page===1 ? '<div class="ar-tip">'+tip+'</div>' : ''}</div>
         <button data-command="next" class="primary ar-action">${label}</button>`;
       ctx = board.querySelector('canvas').getContext('2d');
       ctx.imageSmoothingEnabled = false;
@@ -3719,7 +4293,7 @@ dialog .feature {width:70px;margin:auto}
       board.innerHTML = `<div class="ar-hud">
         <div class="ar-vitals">
           <div>Лапки<div class="ar-hearts"><i></i><span></span></div></div>
-          <div class="ar-opponent">Злодей <span></span><div class="ar-foe-health"><i></i></div></div>
+          <div class="ar-opponent">${fight.foe.name} <span></span><div class="ar-foe-health"><i></i></div></div>
         </div>
         <button data-command="heal" ${options.potion ? '' : 'hidden'}>Зелье</button>
         <button data-command="pause" aria-label="Пауза"><span class="ar-pause"></span></button>
@@ -3756,13 +4330,14 @@ dialog .feature {width:70px;margin:auto}
     // Учитываем свободные поля вокруг квадратного canvas и размеры реплик в CSS-пикселях.
     // Когда герои стоят друг над другом, нижняя реплика переезжает вбок.
     function dialogue({x,y,px,py}) {
-      const {phase,foe,gas,hit} = fight;
+      const {phase,foe,move,hit} = fight;
       if (park.dataset.phase !== phase) {
         park.dataset.phase = phase;
         park.dataset.foe = foe.x+','+foe.y;
+        park.dataset.move = move;
       }
       const tone = fight.blocked > 0 ? 'block' : hit ? 'hit' : phase === 'weak' ? 'weak'
-        : gas && phase === 'aim' ? 'gas' : phase === 'lock' || phase === 'fire' ? 'danger' : '';
+        : move==='pollen' && phase === 'aim' ? 'pollen' : phase === 'lock' || phase === 'fire' ? 'danger' : '';
       if (foeText.dataset.tone !== tone) foeText.dataset.tone = tone;
       for (const [el,text] of [[foeText,fight.foeLine()],[petText,fight.petLine()]]) {
         if (el.textContent !== text) el.textContent = text;
@@ -3846,6 +4421,7 @@ dialog .feature {width:70px;margin:auto}
       paused = true;
       cancelAnimationFrame(frame);
       board.inert = true;
+      overlay.querySelector('.ar-advice').textContent=moves[fight.phase==='patrol'?fight.nextMove:fight.move].tip;
       overlay.hidden = false;
       overlay.querySelector('button').focus({preventScroll:true});
     }
@@ -3962,7 +4538,8 @@ dialog .feature {width:70px;margin:auto}
     ctx.fillText('В ЭФИРЕ',131,15);
   }
 
-  if (typeof window !== 'undefined') window.Arena = {start,broadcast,levelCount:FOES.length};
+  if (typeof window !== 'undefined') window.Arena = {start,broadcast,levelCount:FOES.length,
+    name:level=>FOES[level-1].name};
 })();
 
 ;
@@ -6538,6 +7115,30 @@ dialog .feature {width:70px;margin:auto}
               [213,131,784,1047,.072],[315,186,1568,1568,.053,'bell']],
     armor:   [[0,173,731,694,.083,'bell'],[19,159,1081,1024,.059,'bell'],
               [52,133,250,138,.067]],
+    // У каждого трюка есть свой ритм. Чих отмечает фиксацию прицела,
+    // а два коротких скрипа очков подсказывают, что пора царапать.
+    sneeze:  [[0,116,355,652,.058],[9,104,930,2000,.108,'air'],[103,68,3530,2010,.178,'air'],
+              [125,212,2900,860,.145,'air'],[137,221,727,185,.066]],
+    wipe:    [[0,107,842,1340,.048],[0,131,1950,3190,.102,'air'],
+              [138,123,1280,691,.052],[141,126,3360,1400,.102,'air']],
+    inflate: [[0,380,475,2450,.162,'air'],[23,239,183,536,.067],[184,204,455,874,.053]],
+    deflate: [[0,413,2920,540,.132,'air'],[3,198,1200,453,.041],
+              [147,163,671,280,.051],[259,176,403,125,.059]],
+    rush:    [[0,189,720,3260,.15,'air'],[48,237,2540,480,.143,'air'],[58,205,485,140,.053]],
+    clang:   [[0,64,2860,870,.144,'air'],[0,470,603,598,.082,'bell'],
+              [5,347,1451,1432,.038,'bell'],[16,195,299,264,.059]],
+    pollen:  [[0,422,2430,810,.117,'air'],[21,183,1175,1175,.037,'bell'],
+              [105,207,880,880,.041,'bell'],[208,230,740,740,.046,'bell']],
+    // Один удар сапога. Момент каждого из трёх шагов задаёт арена.
+    stomp:   [[0,85,1550,392,.131,'air'],[0,167,229,81,.101],[6,95,454,194,.051]],
+    sticky:  [[0,97,320,117,.089],[4,89,1810,456,.134,'air'],[72,152,314,762,.054],
+              [169,89,698,230,.052]],
+    skid:    [[0,392,3400,840,.137,'air'],[0,173,577,968,.043],[119,215,865,270,.049],
+              [248,91,407,891,.046],[323,88,733,1364,.042]],
+    dragon:  [[0,309,146,69,.084],[0,360,2810,476,.131,'air'],[14,195,386,162,.058],
+              [122,289,1970,315,.109,'air'],[134,258,292,120,.055]],
+    crown:   [[0,117,392,392,.056,'bell'],[101,109,392,392,.051,'bell'],
+              [191,204,587,587,.062,'bell'],[191,161,294,294,.038]],
     pickup:  [[0,95,587,784,.065],[65,153,1175,1175,.060,'bell']],
     potion:  [[0,91,352,644,.068],[65,97,411,900,.065],[129,121,516,1077,.063],
               [235,190,1175,1175,.046,'bell']],
@@ -7256,7 +7857,7 @@ dialog .feature {width:70px;margin:auto}
     const {opponent,finished}=Game.progress(save);
     const title=opponent?'Срочные новости':'Хорошие новости';
     const report=opponent
-      ? '<p class="note">'+(opponent===Game.levelCount?'В городе главный злодей!':'В городе злодей №'+opponent+'!')+
+      ? '<p class="note">'+(opponent===Game.levelCount?'В городе главный злодей!':'В городе '+Arena.name(opponent)+'!')+
         ' Он похищает питомцев!</p>'+primary('fight','Бороться')
       : '<p class="note">В городе всё спокойно. Погода отличная, пора гулять!</p>'+goal()+
         (finished?'':primary('shop','Улучшить дом'));

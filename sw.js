@@ -2,9 +2,9 @@
 
 const scope = self.registration.scope;
 const prefix = 'polinapetgame:' + scope + ':';
-const build = '9-793bbab0a70c7920';
+const build = '10-4fa4014d7d99e3b7';
 const cacheName = prefix + build;
-const files = {"manifest.webmanifest":"sha256-dtAJHoUY2v4A9Yq+tQ6WA3tYkeS9AxxDgC4+nVKK9yI=","icon-192.png":"sha256-LW1U8srTyh+LIRyZTw0rNZn4G7wVLWNg53SBXPmkZJQ=","icon-512.png":"sha256-sgz+6g93o8hYCnfiumVIM/TrKS3HWL9BPtTwXyqeUo4=","index.html":"sha256-K5dd+4V0OvFgeda3u/JbDcgZbPwHT5BUQB6exR9MNQ8="};
+const files = {"manifest.webmanifest":"sha256-dtAJHoUY2v4A9Yq+tQ6WA3tYkeS9AxxDgC4+nVKK9yI=","icon-192.png":"sha256-LW1U8srTyh+LIRyZTw0rNZn4G7wVLWNg53SBXPmkZJQ=","icon-512.png":"sha256-sgz+6g93o8hYCnfiumVIM/TrKS3HWL9BPtTwXyqeUo4=","index.html":"sha256-MOEWxSqo0xWKS8yuJy+FdpN8Q2G2QiLSzsV5Qmhb5Ms="};
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
