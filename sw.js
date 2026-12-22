@@ -2,9 +2,9 @@
 
 const scope = self.registration.scope;
 const prefix = 'polinapetgame:' + scope + ':';
-const build = '2-eef2297c29fc5181';
+const build = '3-493248756dad2414';
 const cacheName = prefix + build;
-const files = {"manifest.webmanifest":"sha256-dtAJHoUY2v4A9Yq+tQ6WA3tYkeS9AxxDgC4+nVKK9yI=","icon-192.png":"sha256-5stkv29T5DF8ocveU5KrnkANdX4WRPv7pgiTXxalj5A=","icon-512.png":"sha256-aR/1ReRurRgwhdCGYqdcaI7tjEUykWUUHotm21BPjso=","index.html":"sha256-4aNsFsBZu5PSFnhoJTgcbMzCShX7qbFREG/F2z98Y2Y="};
+const files = {"manifest.webmanifest":"sha256-dtAJHoUY2v4A9Yq+tQ6WA3tYkeS9AxxDgC4+nVKK9yI=","icon-192.png":"sha256-LW1U8srTyh+LIRyZTw0rNZn4G7wVLWNg53SBXPmkZJQ=","icon-512.png":"sha256-sgz+6g93o8hYCnfiumVIM/TrKS3HWL9BPtTwXyqeUo4=","index.html":"sha256-GOqwNmoZJ5Ktxe7j7X2Lx2qg70Ntq4IT7R/XDP1wyns="};
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
