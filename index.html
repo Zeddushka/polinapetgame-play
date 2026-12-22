@@ -264,9 +264,11 @@ button.money {background:#fff1b0;padding:4px 9px 6px}
 .floor .map {position:absolute;inset:0;margin:auto}
 #rooms {width:100%;height:100%;cursor:pointer;touch-action:none}
 .home[data-busy] #rooms {cursor:default;outline:none}
-.home nav {display:flex;gap:7px}
-.home nav button {flex:1;min-width:0;flex-direction:column;position:relative;gap:2px;font-size:clamp(12px,3.54vw,16px);padding:6px 0 9px}
+.home nav {display:flex;gap:5px}
+.home nav button {flex:1;min-width:0;flex-direction:column;position:relative;gap:2px;font-size:clamp(11px,3.35vw,15px);padding:6px 0 9px}
+.home nav [data-do=phone],.home nav .news {flex:1.18}
 .home nav [data-do=needs] {background:#ffe0e4}
+.home nav [data-do=fetch] {background:#b4f4e3;box-shadow:inset 0 3px #edfff8,inset 0 -4px #68cfbc,0 3px #60324b}
 .home nav .ico {width:clamp(28px,5.15dvh,44px)}
 .badge {display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border:2px solid var(--ink);border-radius:8px;background:#e83f62;color:white;font-size:15px}
 nav .badge {position:absolute;top:-7px;right:6px}
@@ -334,6 +336,22 @@ progress::-moz-progress-bar {background:var(--fill,#4bd7ae)}
 .need-meter progress {height:12px}
 .care-item {display:flex;gap:16px;align-items:center;padding:5px 3px}
 .care-item .need-meter {font-size:1em}
+#stage.fetch {gap:clamp(9px,1.9dvh,17px);background:linear-gradient(#a6e4f6,#fff8d8 58%,#fff0c8)}
+.fetch-field {position:relative;flex:1;min-height:0}
+#yard {
+  position:absolute;inset:0;margin:auto;touch-action:none;cursor:grab;
+  border-radius:12px;box-shadow:0 0 0 3px var(--ink),0 4px 0 3px #713d4d;
+}
+#yard[data-phase=aim] {cursor:grabbing}
+.fetch-hint {font-size:clamp(16px,4.7vw,21px);margin-top:4px;line-height:1.1}
+.fetch-levels {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fetch-levels>div {
+  display:flex;align-items:center;gap:6px;padding:7px;
+  background:#fff9e7;border:2px solid var(--ink);border-radius:11px;box-shadow:0 2px var(--ink);
+}
+.fetch-levels .ico {width:clamp(21px,6.6vw,32px)}
+.fetch-levels .need-meter {font-size:clamp(12px,3.5vw,16px)}
+.fetch-levels [data-need=love] {--fill:#ff739c}
 #stage.phone,#stage.chat {background:#cdf2ed}
 .scroll {overflow:auto;min-height:0;display:flex;flex-direction:column;gap:9px;padding:5px 4px 9px}
 .scroll>* {flex-shrink:0}
@@ -432,12 +450,12 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.1.5"></main>
+    <main id="stage" data-version="0.1.6"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="5-ab92e26b5a722d05">
+  <script data-build="6-1e10ef4a3460527a">
 (() => {
   'use strict';
 
@@ -643,6 +661,11 @@ dialog .feature {width:70px;margin:auto}
   function use(s, action) {
     const c = s.care;
     if (c.event) return false;
+    if (action === 'fetch') {
+      c.levels.love = Math.min(100,c.levels.love + 15);
+      c.levels.exercise = Math.min(100,c.levels.exercise + 10);
+      return true;
+    }
     const id = action === 'scratch' || action === 'balcony' ? 'love'
       : needIds.find(k => needs[k].action === action);
     if (!id) return false;
@@ -1171,8 +1194,8 @@ dialog .feature {width:70px;margin:auto}
     }
   }
 
-  // Питомец со спины. Холодный свет экрана подсвечивает затылок и уши.
-  function viewer(c,p,kind,special,fur,bob,wave,twitch) {
+  // Питомец со спины. Перед телевизором сидит, на прогулке бежит от игрока.
+  function viewer(c,p,kind,special,fur,bob,wave,twitch,stride=null) {
     const [f,s,h,b,l,d]=fur, {oval,r,poly,box}=p;
     const cat=kind==='kitten'||kind==='owlcat';
     const fox=kind==='corgi'&&special;
@@ -1193,14 +1216,28 @@ dialog .feature {width:70px;margin:auto}
     oval(5,y,54,46-y,ink);oval(7,y+1,50,43-y,d);
     oval(7,y+1,49,40-y,s);oval(8,y+1,46,35-y,f);
     oval(13,y+1,36,14,h);oval(14,y+6,32,14,f);
-    oval(20,y+2,17,3,'#c7ffff');
-    oval(14,y+5,4,2,'#e1ffff');oval(39,y+4,6,2,'#e1ffff');
+    const glint=stride===null?'#e1ffff':white;
+    oval(20,y+2,17,3,stride===null?'#c7ffff':cream);
+    oval(14,y+5,4,2,glint);oval(39,y+4,6,2,glint);
     if(cat) {
       for(const x of [19,28,37])poly(d,x,15,x+6,15,x+4,25,x+1,21);
       if(kind==='kitten')poly('#ffac50',7,17,10,9,22,16,18,24,7,28);
     }
     if(kind==='corgi')poly(b,16,38,23,40,29,37,34,39,42,36,46,40,35,44,28,44,16,41);
     c.restore();
+    if(stride!==null) {
+      // Когда задняя лапка отрывается от земли, становятся видны подушечки.
+      for(const side of [-1,1]) {
+        const lift=Math.max(0,side*stride), x=25+side*(14+Math.round(lift/2)), y=55-2*lift;
+        const bird=kind==='chick';
+        oval(x,y,14,10+lift,ink);oval(x+2,y+2,10,6+lift,bird?'#f68a39':l);
+        oval(x+2,y+2,10,4+lift,bird?gold:b);
+        if(lift>=2&&!bird) {
+          oval(x+4,y+6,6,4,rose);
+          for(const dx of [3,6,9])r(x+dx,y+4,2,2,rose);
+        } else for(const dx of [4,8])r(x+dx,y+4,2,3,d);
+      }
+    }
     if(!cat&&!fox) {
       const x=32+wave*3;
       oval(x-10,48,20,17,ink);oval(x-8,50,16,13,l);
@@ -1221,6 +1258,7 @@ dialog .feature {width:70px;margin:auto}
     const fur=coat[kind];
     if(pose==='curl'||pose==='rug') curled(c,p,kind,special,fur,bob,closed,wave,twitch);
     else if(pose==='watch') viewer(c,p,kind,special,fur,bob,wave,twitch);
+    else if(pose==='chase') viewer(c,p,kind,special,fur,bob,wave,twitch,frame);
     else upright(c,p,kind,special,fur,pose,frame,wave,bob,closed,twitch);
     if(frames.size>=128)frames.delete(frames.keys().next().value);
     frames.set(key,canvas);
@@ -1234,8 +1272,8 @@ dialog .feature {width:70px;margin:auto}
     ears(p,kind,fur,sleep,twitch);
     face(p,kind,fur,closed,happy);
     c.restore();
-    paws(p,kind,special,fur,frame);
-    if (special&&kind==='corgi') {
+    paws(p,kind,special,fur,pose==='carry'?0:frame);
+    if (special&&kind==='corgi'&&pose!=='carry') {
       p.box(56,32,5,28,'#ffd86a','#733350',1);p.r(59,34,1,23,'#ed794e');
       p.oval(53,45,10,7,ink);p.oval(54,46,8,5,cream);
       p.poly('#9d3550',58,18,62,24,69,25,64,31,65,38,58,35,51,38,52,31,47,25,54,24);
@@ -1256,13 +1294,16 @@ dialog .feature {width:70px;margin:auto}
     const p=pixels(ctx,x-16*scale,y-(32+hop)*scale,scale);
     p.soft(5,28+hop,23,5,'#42294438',2);
     aura(p,pet.aura,t);
+    drawSprite(ctx,image,x,y,scale,hop,flip);
+    if(happy){p.spark(0,5,gold);p.spark(32,1,gold);}
+  }
+  function drawSprite(ctx,image,x,y,scale,hop,flip) {
     ctx.save();
     ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(x),Math.round(y-scale*hop));
     if(flip)ctx.scale(-1,1);
     ctx.drawImage(image,-Math.round(21*scale),-Math.round(36*scale),2*Math.round(21*scale),Math.round(38*scale));
     ctx.restore();
-    if(happy){p.spark(0,5,gold);p.spark(32,1,gold);}
   }
 
   // Цветы и зелень используются и у крыльца, и на балконе.
@@ -2042,6 +2083,38 @@ dialog .feature {width:70px;margin:auto}
   }
   const panels={i:ink,w:white,W:'#c9bcdf',r:'#ff547c',R:'#c22860',y:gold,Y:'#ec8927',
     b:'#46d6f1',B:'#1592d0',p:'#a483ff',P:'#724dc5'};
+  function paintBall(p,x,y,index) {
+    p.stamp(x-7,y-7,ballFrame(index),panels);
+    p.soft(x-5,y-5,4,3,white);p.rect(x-5,y-2,1,1,white);
+  }
+  function ball(ctx,x,y,radius,turn=0) {
+    const index=(Math.round(turn*24)%24+24)%24;
+    paintBall(pixels(ctx,Math.round(x)-radius,Math.round(y)-radius,2*radius/15),7,7,index);
+  }
+
+  const grip=['..iii..','.ihhhi.','ihbbbbi','ibbbssi','isbbbbi','.isssi.','..iii..'];
+  function fetchPet(ctx,animal,x,y,scale,t,pose,flip=false) {
+    const {kind,special}=animal;
+    if(pose==='joy')return pet(ctx,{kind,special},x,y,scale,t,'joy',flip);
+    const ready=pose==='ready', carry=pose==='carry';
+    const stride=Math.round(Math.sin(t*(ready?4:17))*(ready?1:4));
+    const wave=ready?Math.round(Math.sin(t*7)):Math.sign(stride);
+    const hop=pose==='chase'?Math.floor(Math.abs(stride)/2):0;
+    const bob=ready?stride-1:carry?-5-Math.floor(Math.abs(stride)/2):-hop;
+    const image=sprite(kind,special,pose,stride,wave,bob,ready&&(t+.8)%4.4<.13,ready&&t%3>2.7?2:0);
+    const p=pixels(ctx,Math.round(x),Math.round(y),scale,flip);
+    p.soft(-12+hop,-4,24-2*hop,6,'#42294438',2);
+    drawSprite(ctx,image,x,y,scale,hop,flip);
+    if(!carry)return;
+
+    // Голова и задние лапки двигаются, а мяч остаётся на высоте передачи игроку.
+    const [fur,shade,,chest,warm]=coat[kind];
+    p.soft(-6,-5,12,4,'#42294455',2);
+    ball(ctx,x,y-9*scale,7*scale);
+    const colors={i:ink,h:white,b:kind==='chick'?fur:chest,s:kind==='chick'?shade:warm};
+    p.stamp(-12,-11,grip,colors);p.stamp(5,-11,grip,colors,true);
+  }
+
   function playBall(ctx,p,animal,x,y,t) {
     // Удар лапкой, три затухающих отскока, рикошет от клубочка на краю ковра.
     const phase=t%2.8;
@@ -2063,12 +2136,12 @@ dialog .feature {width:70px;margin:auto}
     }
     const size=7-Math.round(height*.19);
     p.soft(bx-size,y+3,size*2+1,4,cast,2);
-    p.stamp(bx-7,by-7,ballFrame(Math.round(d*12)),panels);
-    p.soft(bx-5,by-5,4,3,white);p.rect(bx-5,by-2,1,1,white);
+    paintBall(p,bx,by,Math.round(d*12));
     if(phase<.19||Math.abs(phase-1.2)<.10) {
       const edge=phase<.19?-1:1;
       p.spark(bx+7*edge,by-7,gold);p.rect(bx+9*edge,by-4,2,1,white);
     }
+    return [bx,by];
   }
 
   function balconyVisitor(ctx,p,animal,x,y,t) {
@@ -2164,6 +2237,7 @@ dialog .feature {width:70px;margin:auto}
     const [fur,shade,light,chest]=coat[who.kind];
     x=Math.round(x);y=Math.round(y);
     const breathe=Math.round(Math.sin(t*2.5));
+    let ballPosition;
     if(action==='toy') {
       cuddle(ctx,p,animal,x,y,t);
     } else if(action==='bubbles') {
@@ -2187,7 +2261,7 @@ dialog .feature {width:70px;margin:auto}
       pet(ctx,animal,x,y,.94,t,'rug');
       stamp(x+9,y-27+breathe,heart,heartColors);
     } else if(action==='ball') {
-      playBall(ctx,p,animal,x,y,t);
+      ballPosition=playBall(ctx,p,animal,x,y,t);
     } else if(action==='butterfly') {
       balconyVisitor(ctx,p,animal,x,y,t);
     } else if(action==='nap'||action==='hungry') {
@@ -2276,9 +2350,10 @@ dialog .feature {width:70px;margin:auto}
       pet(ctx,animal,x,y,.91,action==='zoom'?t*1.5:t,action==='zoom'?'walk':pose,flip);
     }
     if(dirty)flies(p,x,y-13,t);
+    return ballPosition;
   }
 
-  window.Art = {pet,house,home,spots,carePet};
+  window.Art = {pet,house,home,spots,carePet,ball,fetchPet};
 })();
 
 ;
@@ -3811,6 +3886,8 @@ dialog .feature {width:70px;margin:auto}
         if(i>0&&i!==17)r(x+1,i+1,end-x-1,1,sun);
       }
       r(6,10,3,1,ink);r(12,8,5,1,ink);
+    } else if (type==='ball') {
+      Art.ball(c,10,10,9);
     } else if (type==='balls') {
       for(const [x,y,k] of [[6,6,pink],[14,8,blue],[9,14,sun]]) {
         oval(x,y,5,5,ink);oval(x,y,4,4,k);r(x-2,y-2,2,2,white);
@@ -5099,7 +5176,7 @@ dialog .feature {width:70px;margin:auto}
   }
 
   // Ходьба с запасом пути на следующий узел, чтобы бег оставался быстрым и при 30 кадрах/с.
-  function start(stage,{save,sound,persist,reduced,furnish,tv,icon,decorate,toast}) {
+  function start(stage,{save,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast}) {
     const $=selector=>stage.querySelector(selector);
     const canvas=$('#rooms'), c=canvas.getContext('2d'), pet=save.pet;
     const floor=$('.floor'), map=$('.map'), bubble=$('[data-do=wish]');
@@ -5110,7 +5187,7 @@ dialog .feature {width:70px;margin:auto}
     let at=Art.spots.start, route=[], flip=false, nextTV=6, ice=0, joy=0;
     let action='', elapsed=0, approach=0, wish=null, progress, countdown, seconds, lastAnchor;
     const caption=$('.pastime');
-    let quiet=0, delay=8, plan=[], leisure='', playing=0, requesting=false;
+    let quiet=0, delay=8, plan=[], leisure='', playing=0, requesting=false, playingBall;
 
     // Фоновые занятия можно прервать первым же касанием. Они не входят в busy,
     // не меняют шкалы и не сохраняют маршрут при выходе из домика.
@@ -5339,7 +5416,7 @@ dialog .feature {width:70px;margin:auto}
       if(!action&&pastime!=='watch'&&(nextTV-=dt)<=0){sound('tv');nextTV=31;}
       const [x,y]=at.map(Math.round);
       const fraction=activities[action]?Math.max(0,elapsed-approach)/activities[action].seconds:value;
-      Art.carePet(c,pet,x,y,pastime&&!reduced?playing:t,{
+      playingBall=Art.carePet(c,pet,x,y,pastime&&!reduced?playing:t,{
         action:route.length&&action!=='zoom'?'':action||pastime,
         pose:route.length?'walk':joy?'joy':'idle',flip,dirty,
         progress:fraction
@@ -5356,7 +5433,9 @@ dialog .feature {width:70px;margin:auto}
       if(action)return;
       const touchPet=Math.abs(x-at[0])<15 && y>at[1]-30 && y<at[1]+3;
       const atPlay=!!leisure;
+      const touchBall=leisure==='ball'&&playingBall&&Math.hypot(x-playingBall[0],y-playingBall[1])<=11;
       interrupt();
+      if(touchBall){sound();return playFetch();}
       if(atPlay&&touchPet)return begin('pet');
       const near=(id,rx=13,ry=12)=>{
         const [a,b]=Art.spots[id];
@@ -5393,6 +5472,337 @@ dialog .feature {width:70px;margin:auto}
   }
   window.Home={activities,start};
 })();
+
+;
+// Лужайка для игры в мяч. Середину оставляем свободной для броска.
+(() => {
+  'use strict';
+  let backdrop;
+
+  function garden() {
+    const canvas = document.createElement('canvas');
+    canvas.width=336; canvas.height=400;
+    const c=canvas.getContext('2d');
+    c.imageSmoothingEnabled=false;
+    c.scale(2,2);
+    const {r,oval}=Scenes.paint(c);
+    let seed=812;
+    const rnd=n=>(seed=seed*16807%2147483647)%n;
+
+    // Мягкие пятна солнца на траве, к краям ложится тень от деревьев.
+    const grass=['#63bb67','#79ca64','#89d263','#97d861','#a2dd65','#abe169','#b3e46c','#bde973'];
+    for(let y=42;y<200;y++) {
+      for(let x=0;x<168;x+=2) {
+        const d=Math.hypot((x-77)/94,(y-110)/113);
+        const light=7.8-5.3*d+.31*Math.sin(x*.15+y*.4)+.27*Math.cos(x*.22-y*.28)+rnd(10)/15;
+        r(x,y,2,1,grass[Math.max(0,Math.min(7,Math.floor(light)))]);
+      }
+    }
+    for(const side of [0,1]) {
+      const edge=x=>side?167-x:x;
+      oval(edge(2),50,35,10,'#4fad59');
+      oval(edge(3),192,45,11,'#5eb75c');
+      for(let i=0;i<36;i++) {
+        const x=rnd(39);
+        const y=i%2?54+rnd(13)-Math.floor(x/4):177+rnd(13)+Math.floor(x/5);
+        oval(edge(x),y,rnd(5)+1,1+rnd(2),rnd(3)?'#75c35c':'#a5de62');
+      }
+    }
+    for(let i=0;i<350;i++) {
+      const x=rnd(168),y=51+rnd(149);
+      r(x,y,rnd(4)+1,1,i%3?'#fffaa04a':'#38995533');
+    }
+    for(let i=0;i<88;i++) {
+      const x=rnd(168),y=54+rnd(146),h=1+rnd(2);
+      r(x-1,y,4,1,'#58aa523b');
+      r(x,y-h,1,h,'#4ba34e77'); r(x+2,y-h-1,1,h+1,'#54aa5077');
+      r(x+3,y-h-1,1,1,'#eefb8e');
+    }
+
+    // Вдали видны те же горы, яблоня и цветущая вишня, что при выборе питомца.
+    c.drawImage(Scenes.meadow(72),0,5,192,48,0,0,168,48);
+    for(const side of [0,1]) {
+      c.save();
+      if(side) {c.translate(168,0); c.scale(-1,1);}
+      r(24,27,60,15,'#68bf73'); r(24,41,60,7,'#66b964');
+      for(let x=27;x<=82;x+=5) {
+        const y=28+rnd(3);
+        oval(x,y+3,5,4,'#48a768'); oval(x-1,y,4,3,'#87d466');
+        r(x-2,y-2,3,1,'#c1ed78');
+      }
+      for(const y of [34,41]) {
+        r(24,y,46,4,'#8e7770'); r(24,y,46,3,'#edc99e'); r(24,y,46,1,'#fff5cd');
+      }
+      for(let x=24;x<70;x+=8) {
+        r(x+1,47,7,2,'#60a856'); r(x+3,49,6,1,'#7ebd52');
+        r(x,31,6,16,'#a8806b'); r(x+1,30,4,16,'#edcca8');
+        r(x+1,31,3,14,'#fff5d5'); r(x+2,29,2,14,'#fffef1');
+        for(const y of [35,42]) r(x+2,y,1,1,'#b58570');
+        r(x-1,46,4,2,'#69bc56');r(x+1,45,1,2,'#90d658');
+      }
+      c.restore();
+    }
+    oval(85,45,20,3,'#66b355');
+    c.save();
+    c.resetTransform();
+    Art.house(c,168,90,1.5,0);
+    c.restore();
+    for(let i=0;i<3;i++) {
+      const x=76-i+(i%2)*3,y=45+i*3;
+      r(x,y,14,3,'#c2926a');r(x,y,14,2,'#ffdea2');r(x+1,y,9,1,'#fff1c8');
+    }
+
+    function bush(x,y,w) {
+      oval(x,y+2,w,6,'#267961');oval(x,y,w,6,'#349f61');
+      for(let j=-w+3;j<w;j+=4) {
+        const v=y+Math.round(Math.abs(j)*.25)-rnd(4);
+        oval(x+j,v,4,4,'#52b855');oval(x+j-1,v-2,3,2,'#8dd74d');
+        r(x+j-2,v-4,2,1,'#c8f46b'); r(x+j,v+2,2,1,'#7fcc47');
+      }
+    }
+    function flower(x,y) {
+      const color=['#ff8eac','#ffe95a','#fffce1','#fcb1e6'][rnd(4)];
+      r(x,y+1,1,4,'#258860');r(x-2,y+3,2,1,'#5bbd4e');
+      r(x-2,y,5,3,'#ab675c80');r(x-1,y-2,3,5,color);r(x-2,y-1,5,3,color);
+      r(x-1,y-1,2,1,'#fffef5');r(x,y,1,1,'#f77c38');
+    }
+    for(const side of [0,1]) {
+      const edge=x=>side?167-x:x;
+      for(let j=0;j<4;j++) bush(edge(j*10),46-rnd(3),9);
+      for(let j=0;j<7;j++) flower(edge(3+j*5),45+rnd(5));
+      for(const y of side?[53,61,88,97,145,154,162,183]:[54,63,73,112,122,167,176,185]) {
+        bush(edge(rnd(6)-3),y,7+rnd(4));
+        if(rnd(3)) flower(edge(2+rnd(7)),y-4+rnd(9));
+      }
+      for(let j=0;j<6;j++) bush(edge(j*11),192+j*2+rnd(5),11);
+      for(let j=0;j<9;j++) flower(edge(3+j*5+rnd(3)),189+Math.floor(j*.65)+rnd(6));
+    }
+    return canvas;
+  }
+
+  function draw(c,t=0) {
+    c.drawImage(backdrop ||= garden(),0,0,168,200);
+    const {r}=Scenes.paint(c);
+    for(let i=0;i<5;i++) {
+      const fall=(t*.12+i/5)%1;
+      const x=160+6*Math.cos(t+i*4),y=16+51*fall;
+      r(x,y,2,1,'#ff97ba');r(x+Math.sin(4*t+i),y-1,2,1,'#ffebd4');
+    }
+    const x=9+Math.round(Math.sin(t)*3),y=82+Math.round(Math.sin(1.7*t)*5);
+    const w=1+Math.round(2*Math.abs(Math.sin(t*7)));
+    for(const d of [-1,1]) {
+      const start=d>0?x+1:x;
+      r(start,y-2,d*w,3,'#8652a8');
+      r(start,y-2,d*(w-1),2,'#f6baff');r(start,y+1,d*2,1,'#b277e8');
+    }
+    r(x,y,1,3,'#563359');
+  }
+
+  window.Yard={draw};
+})();
+
+;
+// Координаты на лужайке привязаны к земле под мячом и лапами питомца.
+((root) => {
+  'use strict';
+  const player={x:84,y:183}, friend={x:53,y:170};
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+  const mix=(a,b,u)=>a+(b-a)*u;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const scale=y=>.9+.45*(y-56)/127;
+
+  function destination(from,to) {
+    const tap=distance(from,to)<6;
+    if(tap&&distance(to,{x:84,y:174})<17)return {x:84,y:79};
+    const x=tap?to.x:player.x+1.25*(to.x-from.x);
+    const y=tap?to.y+9:player.y+1.25*(to.y-from.y);
+    // Даже при касании под лапами оставляем место для разбега и подбора.
+    return {x:clamp(x,20,148),y:clamp(y,56,Math.min(151,133+Math.abs(x-friend.x)*.5))};
+  }
+
+  // Полёт и два отскока. Прицел и летящий мяч используют одну траекторию.
+  function flight(target,u,reduced) {
+    const p=u*(1.38-.38*u);
+    const x=mix(player.x,target.x,p), ground=mix(player.y,target.y,p);
+    const [v,h]=u<.63?[u/.63,1]:u<.88?[(u-.63)/.25,.21]:[(u-.88)/.12,.04];
+    const z=reduced?0:4*v*(1-v)*h*(12+.13*distance(player,target));
+    return {x,ground,y:ground-mix(9,9*scale(target.y),p)-z,radius:mix(10,7*scale(target.y),p),z};
+  }
+
+  function start(stage,{save,sound,reduced,onReturn}) {
+    const canvas=stage.querySelector('#yard'), c=canvas.getContext('2d');
+    const hint=stage.querySelector('.fetch-hint');
+    const {r,oval,spark,heart}=Scenes.paint(c);
+    c.imageSmoothingEnabled=false;
+    c.scale(2,2);
+    function fit() {
+      const field=canvas.parentElement;
+      const w=Math.floor(Math.min(field.clientWidth,field.clientHeight*168/200));
+      canvas.style.width=w+'px';
+      canvas.style.height=Math.round(w*200/168)+'px';
+    }
+    const observer=new ResizeObserver(fit);
+    observer.observe(canvas.parentElement);
+    fit();
+
+    const meters=Array.from(stage.querySelectorAll('[data-need]'),el=>({
+      id:el.dataset.need,bar:el.querySelector('progress'),label:el.querySelector('b')
+    }));
+    function updateMeters() {
+      for(const {id,bar,label} of meters) {
+        const value=Math.ceil(save.care.levels[id]);
+        if(bar.value===value)continue;
+        bar.value=value;
+        label.textContent=value+'%';
+        bar.parentElement.classList.toggle('low',value<=30);
+      }
+    }
+
+    let phase,elapsed,pointer,from,target,airTime,runTime,returnTime;
+    function enter(next,message) {
+      phase=canvas.dataset.phase=next;
+      elapsed=0;
+      hint.textContent=message;
+    }
+    function ready() {enter('ready','Проведи пальцем от мяча!');}
+    ready();
+    function launch(point) {
+      target=point;
+      airTime=.48+.003*distance(player,target);
+      runTime=Math.max(airTime+.14,.15+distance(friend,target)/105);
+      returnTime=.38+distance(player,target)/135;
+      enter('chase','Лови!');
+      sound('throw');
+    }
+    function advance(dt) {
+      elapsed+=dt;
+      if(phase==='chase') {
+        if(elapsed>=.63*airTime&&elapsed-dt<.63*airTime)sound('bounce');
+        if(elapsed>=runTime)enter('carry','Неси сюда!');
+      } else if(phase==='carry'&&elapsed>=returnTime) {
+        // Только передача мяча завершает бросок. Уход со двора раньше не даёт бонус.
+        const before={...save.care.levels};
+        onReturn();
+        const gains=meters.map(({id})=>[Game.care.needs[id].label,
+          Math.ceil(save.care.levels[id])-Math.ceil(before[id])]);
+        const praise=gains.filter(([,n])=>n>0).map(([name,n])=>name+' +'+n).join(' · ');
+        enter('joy',praise||'Здорово! Ещё раз?');
+        sound('good');
+      } else if(phase==='joy'&&elapsed>=1.15)ready();
+      updateMeters();
+    }
+
+    function point(e) {
+      const rect=canvas.getBoundingClientRect();
+      return {x:(e.clientX-rect.left)*168/rect.width,y:(e.clientY-rect.top)*200/rect.height};
+    }
+    // Как только питомец отступил от мяча, можно бросать снова, даже пока видны очки.
+    const canThrow=()=>phase==='ready'||(phase==='joy'&&elapsed>=.38);
+    canvas.onpointerdown=e=>{
+      if(!canThrow()||!e.isPrimary||e.button!==0)return;
+      pointer=e.pointerId;
+      canvas.setPointerCapture(pointer);
+      from=point(e);
+      target=destination(from,from);
+      enter('aim','Отпусти, чтобы бросить!');
+    };
+    canvas.onpointermove=e=>{
+      if(pointer===e.pointerId)target=destination(from,point(e));
+    };
+    canvas.onpointerup=e=>{
+      if(pointer!==e.pointerId)return;
+      pointer=null;
+      launch(destination(from,point(e)));
+    };
+    function cancelAim() {
+      if(phase!=='aim')return;
+      const id=pointer;
+      pointer=null;
+      if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+      ready();
+    }
+    canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+      if(e.pointerId===pointer)cancelAim();
+    };
+    canvas.onkeydown=e=>{
+      if(e.key===' '||e.key==='Enter') {
+        e.preventDefault();
+        if(canThrow()&&!e.repeat)launch({x:84,y:79});
+      }
+    };
+
+    function arrow(t) {
+      const y=131+Math.round(3*Math.sin(t*4));
+      for(const [dy,color] of [[2,'#744351'],[0,'#fffdea']]) {
+        for(let i=0;i<7;i++)r(83-i,y+i+dy,3+2*i,1,color);
+        r(82,y+6+dy,5,7,color);
+        r(82,y+16+dy,5,4,color);
+        r(83,y+23+dy,3,3,color);
+      }
+    }
+    function aim() {
+      const {x,y}=target;
+      oval(x,y,10,5,'#916648');
+      oval(x,y-1,10,5,'#fffde7');
+      oval(x,y-1,8,4,'#ff815e');
+      oval(x,y-1,5,2,'#fff8c4');
+      let prev=flight(target,0,reduced);
+      for(let i=1;i<=64;i++) {
+        const p=flight(target,i/64,reduced);
+        if(distance(prev,p)<7||distance(p,target)<8)continue;
+        prev=p;
+        r(p.x-1,p.y,3,3,'#785150');
+        r(p.x-1,p.y-1,3,3,'#fffde7');
+      }
+    }
+    function draw(t,dt) {
+      advance(dt);
+      Yard.draw(c,t);
+      const pet=(x,y,pose,flip=false)=>Art.fetchPet(c,save.pet,x,y,scale(y),t,pose,flip);
+      if(phase==='carry') {
+        const u=elapsed/returnTime;
+        pet(mix(target.x,player.x,u),mix(target.y,player.y,u),'carry',target.x<player.x);
+      } else if(phase==='chase') {
+        const u=clamp((elapsed-.15)/(runTime-.15),0,1);
+        const x=mix(friend.x,target.x,u), y=mix(friend.y,target.y,u);
+        const progress=Math.min(1,elapsed/airTime);
+        const b=flight(target,progress,reduced);
+        oval(b.x,b.ground,Math.round(b.radius-b.z*.12),3,'#4e47374a');
+        const drawBall=()=>Art.ball(c,b.x,b.y,b.radius,reduced?0:progress*2*(target.x<84?-1:1));
+        if(b.ground<=y)drawBall();
+        if(!reduced&&u>0) {
+          for(let i=1;i<=3;i++) {
+            const step=Math.floor(u*12)-i;
+            if(step<0)break;
+            const foot=mix(friend.x,target.x,step/12)+(step%2?5:-5);
+            oval(foot,mix(friend.y,target.y,step/12),4-i,1,'#fffad1b0');
+          }
+        }
+        pet(x,y,u?'chase':'ready',target.x>friend.x);
+        if(b.ground>y)drawBall();
+      } else {
+        if(phase==='joy') {
+          const u=reduced?1:Math.min(1,elapsed/.38);
+          const x=mix(player.x,friend.x,u), y=mix(player.y,friend.y,u);
+          pet(x,y,'joy');
+          const h=reduced?112:127-20*elapsed;
+          heart(friend.x,h,'#fa4670');
+          spark(friend.x-13,h+7,'#fff6a1');
+          spark(friend.x+13,h+4,'#fff6a1');
+          if(canThrow())arrow(t);
+        } else {
+          pet(friend.x,friend.y,'ready');
+          if(phase==='aim')aim();
+          else arrow(t);
+        }
+        oval(84,183,10,3,'#4e47374a');
+        Art.ball(c,84,174,10);
+      }
+    }
+    return {draw,pause:cancelAim,destroy(){cancelAim();observer.disconnect();}};
+  }
+  root.BallGame={start,destination,flight};
+})(typeof window==='undefined'?module.exports:window);
 
 ;
 (() => {
@@ -5478,7 +5888,7 @@ dialog .feature {width:70px;margin:auto}
         src.buffer=buf;src.connect(audio.destination);src.start();
         return;
       }
-      const notes = {good:[523,660,784],coin:[880,1320],bad:[330,262],tap:[600]};
+      const notes = {good:[523,660,784],coin:[880,1320],bad:[330,262],tap:[600],throw:[392,587],bounce:[294]};
       (notes[kind]||notes.tap).forEach((f,i)=>{
         const osc=audio.createOscillator(),gain=audio.createGain(),t=start+i*.085;
         osc.type='triangle';osc.frequency.value=f;
@@ -5545,7 +5955,9 @@ dialog .feature {width:70px;margin:auto}
       'Коснись зверька и придумай ему имя. Некоторые имена волшебные!',
       'Коснись ауры и посмотри, как изменится питомец. Каждая аура даёт бонус.',
       'Первый домик уже ждёт тебя. В нём восемь комнат!'
-    ][step] : 'Коснись мебели, чтобы помочь питомцу. Нажми на его просьбу или загляни в «Уход». В телефоне ждут друзья, а по ТВ идут новости.';
+    ][step] : screen==='fetch'
+      ? 'Проведи пальцем от мяча по траве и отпусти. Чем длиннее свайп, тем дальше бросок. Можно просто коснуться травы. Когда питомец принесёт мяч, вырастут радость и активность!'
+      : 'Коснись мебели, чтобы помочь питомцу. Нажми на его просьбу или загляни в «Уход». В телефоне ждут друзья, а по ТВ идут новости.';
     modal(creating?'Как играть':'Пауза',
       '<p>'+hint+'</p>'+primary('resume',creating?'Понятно':'Продолжить')+
       (!creating ? btn('sound',icon(muted?'mute':'sound')+(muted?'Включить звук':'Выключить звук')) : '')+
@@ -5648,8 +6060,9 @@ dialog .feature {width:70px;margin:auto}
       '<button data-do="bathroom" class="wash-warning" hidden>'+icon('bath')+'Питомец давно не мылся!'+icon('right')+'</button>'+
       '<div id="care-status" role="status" hidden></div>'+
       '<nav>'+btn('needs',icon('heart')+'Уход')+btn('phone',icon('phone')+'Телефон'+badge())+
+      btn('fetch',icon('ball')+'Мячик')+
       btn('shop',icon('shop')+'Лавка')+btn('tv',icon('tv')+'Новости','news')+'</nav>');
-    component=Home.start(stage,{save,sound,persist,reduced,furnish,tv,icon,decorate,toast});
+    component=Home.start(stage,{save,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast});
     draw=component.draw;
     draw(reduced?0:time,0);
     Updates.applyIfReady();
@@ -5659,6 +6072,18 @@ dialog .feature {width:70px;margin:auto}
     const value=Math.ceil(save.care.levels[id]), label=Game.care.needs[id].label;
     return '<span class="need-meter'+(value<=30?' low':'')+'"><span>'+label+'<b>'+value+'%</b></span>'+
       '<progress aria-label="'+label+'" value="'+value+'" max="100"></progress></span>';
+  }
+  function playFetch() {
+    show('fetch','<div class="bar">'+back('home')+'<h1>Игра в мяч</h1>'+pause+'</div>'+
+      '<div class="fetch-field"><canvas id="yard" width="336" height="400" tabindex="0" role="button" '+
+      'aria-label="Бросить мяч. Проведи пальцем, коснись травы или нажми пробел"></canvas></div>'+
+      '<p class="fetch-hint" role="status"></p><div class="fetch-levels">'+
+      ['love','exercise'].map(id=>'<div data-need="'+id+'">'+icon(Game.care.needs[id].icon)+needMeter(id)+'</div>').join('')+'</div>');
+    component=BallGame.start(stage,{save,sound,reduced,onReturn(){
+      if(Game.care.use(save,'fetch'))persist();
+    }});
+    draw=component.draw;
+    draw(reduced?0:time,0);
   }
   function needs() {
     modal('Уход за питомцем','<div class="needs">'+Object.entries(Game.care.needs).map(([id,info])=>
@@ -5834,7 +6259,7 @@ dialog .feature {width:70px;margin:auto}
     house() {sound('good');},
     prev() {opening(step-1);},
     pause:menu, resume:dismiss, home, phone, profile, shop, product, chat, tv, fight,
-    needs, furnish, care, bathroom:()=>furnish('bath'),
+    needs, furnish, care, fetch:playFetch, bathroom:()=>furnish('bath'),
     wish() {
       const id=Game.care.wish(save);
       if(id)furnish(Game.care.needs[id].action);
@@ -5871,7 +6296,7 @@ dialog .feature {width:70px;margin:auto}
     if((e.key==='Enter'||e.key===' ')&&e.target.id==='preview') {e.preventDefault();commands.petting();}
     else if(e.key==='Escape') {
       e.preventDefault();
-      if(['home','task','opening'].includes(screen))menu();
+      if(['home','task','fetch','opening'].includes(screen))menu();
       else if(screen==='chat') phone();
       else home();
     }
@@ -5881,7 +6306,7 @@ dialog .feature {width:70px;margin:auto}
     if(!document.hidden)return;
     flushCare();
     if(screen==='battle')component.pause();
-    else if(screen==='task'&&!popup.open)menu();
+    else if(['task','fetch'].includes(screen)&&!popup.open)menu();
   });
   setInterval(()=>{
     if(!save || document.hidden || popup.open || !['home','phone','chat'].includes(screen))return;
