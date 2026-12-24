@@ -296,10 +296,13 @@ button.money:has(.large) {padding-inline:3px}
 }
 .wall-photo:active:not(:disabled) {background:#fff5b840;transform:none}
 #rooms {width:100%;height:100%;cursor:pointer;touch-action:none}
+.arrange #rooms {cursor:grab}
+.arrange #rooms:active {cursor:grabbing}
 .home[data-busy] #rooms {cursor:default;outline:none}
-.home nav {display:flex;gap:5px}
-.home nav button {flex:1;min-width:0;flex-direction:column;position:relative;gap:2px;font-size:clamp(11px,3.35vw,15px);padding:6px 0 9px}
-.home nav [data-do=phone],.home nav .news {flex:1.18}
+.home nav {display:flex;gap:clamp(3px,1vw,5px);margin-inline:-4px}
+.home nav button {flex:1;min-width:44px;flex-direction:column;position:relative;gap:2px;font-size:clamp(10px,2.95vw,13.5px);padding:6px 0 9px}
+.home nav [data-do=phone],.home nav .news {flex:1.22}
+.home nav [data-do=bag] {background:#e2d3ff;box-shadow:inset 0 3px #fff5ff,inset 0 -4px #b397e9,0 3px var(--ink)}
 .home nav [data-do=needs] {background:#ffe0e4}
 .home nav [data-do=fetch] {background:#b4f4e3;box-shadow:inset 0 3px #edfff8,inset 0 -4px #68cfbc,0 3px #60324b}
 .home nav .ico {width:clamp(28px,5.15dvh,44px)}
@@ -398,8 +401,12 @@ progress::-moz-progress-bar {background:var(--fill,#4bd7ae)}
 .bubble.mine {background:#9df2c4;align-self:end;border-radius:16px 2px 16px 16px}
 .chat .offer {display:flex;flex-direction:column;gap:11px}
 .chat .primary {font-size:1.06em}
-.tabs {display:flex;gap:9px}
-.tabs button {flex:1}
+.departments {display:flex;gap:5px}
+.departments button {
+  flex:1;min-width:0;flex-direction:column;gap:3px;padding:5px 0 7px;
+  font-size:clamp(11px,3.2vw,15px);
+}
+.departments .ico {width:clamp(23px,5dvh,34px)}
 .goal {
   display:flex;align-items:center;justify-content:center;gap:10px;
   min-height:50px;color:var(--ink);background:#fff8e4;border:2px solid #884850;border-radius:12px;
@@ -412,7 +419,18 @@ progress::-moz-progress-bar {background:var(--fill,#4bd7ae)}
 .goal.alert {background:#ffde72;border:3px solid var(--ink);padding-bottom:9px}
 .goal.alert .ico:last-child {width:16px}
 .goal.complete {background:#b4f4e3}
-#stage.shop {gap:clamp(8px,1.7dvh,15px)}
+#stage.shop {gap:clamp(8px,1.7dvh,15px);background:#fff1cf}
+#stage.bag {background:#e3daf8}
+.shop .bar,.shop .tabs,.shop .goal,.switch-store {flex:none}
+.shop .scroll {flex:1;overscroll-behavior:contain}
+.switch-store {
+  min-height:46px;background:#d7c4fc;
+  box-shadow:inset 0 3px #f7eeff,inset 0 -4px #b397e9,0 3px var(--ink)
+}
+.bag .switch-store {background:#ffdf80;box-shadow:inset 0 3px #fffddd,inset 0 -4px #ee9b51,0 3px var(--ink)}
+.switch-store .ico:last-child {width:17px}
+.empty-bag {flex:1;display:grid;place-content:center;justify-items:center;gap:14px;padding:5%}
+.empty-bag canvas {width:68px}
 .goods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:13px;font-size:.92em;align-content:start}
 .goods button {padding:10px 3px 12px;flex-direction:column;gap:5px}
 .goods .owned {background:#d2f3d9;box-shadow:inset 0 3px #fffef1,inset 0 -4px #80cfab,0 3px #60324b}
@@ -421,6 +439,38 @@ progress::-moz-progress-bar {background:var(--fill,#4bd7ae)}
 .goods .money {font-size:.98em}
 .goods .money canvas {width:21px}
 .goods .focus {background:#ffda69}
+.goods.collection {gap:10px}
+.winter-tip {grid-column:1/-1;display:flex;align-items:center;gap:8px;text-align:left;color:#624363;padding:5px}
+.goods .merch {position:relative;padding:6px 3px 9px;gap:3px;line-height:1.12}
+.merch:not(.owned) {background:#fffae7;box-shadow:inset 0 -4px #f1cf9d,0 3px #764355}
+.merch:has(.winter-tag):not(.owned) {background:#dcf7ff;box-shadow:inset 0 -4px #92d5ed,0 3px #4f527c}
+.merch .winter-tag {position:absolute;top:6px;right:6px;width:20px}
+.merch span:not(.money) {margin-block:auto}
+.merch .sample {width:clamp(60px,12.5dvh,90px)}
+.merch small {font-size:1em;min-height:23px;display:grid;align-items:center}
+.merch small .money {color:var(--ink);gap:3px}
+.merch.owned small {color:#116352}
+dialog>.sample {width:clamp(78px,19dvh,126px);margin-inline:auto}
+.snack {display:flex;position:relative;justify-content:center;align-items:center}
+.snack canvas:first-child {width:110px}
+.snack .sample {width:50px}
+.snack .ico {position:absolute;top:0;left:calc(50% + 24px)}
+@media(prefers-reduced-motion:no-preference) {
+  .snack .sample {animation:nibble .65s ease-in both}
+  .snack .ico {animation:love .35s .55s ease-out both}
+  @keyframes nibble {to {transform:translate(-65px,8px) scale(.1);opacity:0}}
+  @keyframes love {from {transform:translateY(25px) scale(.3);opacity:0}}
+}
+.arrange .where {
+  display:flex;gap:12px;align-items:center;justify-content:center;
+  background:#fff3d4;border:3px solid var(--ink);border-radius:13px;
+  box-shadow:inset 0 -4px #f4c291,0 3px #60324b;padding:4px 6px 7px;
+}
+.where .sample {width:52px}
+.where small {display:block;margin-top:3px;color:#664149}
+.place-actions {display:flex;gap:10px}
+.place-actions button {flex:1}
+.place-actions .primary {flex:1.4}
 .stat {display:grid;grid-template-columns:auto 1fr 1.65em;text-align:left;gap:7px;align-items:center}
 .stat .meter {display:flex;gap:2px;min-width:0}
 .meter i {width:14px;height:18px;border:1px solid #794149;box-shadow:inset 0 -3px #e58648;background:#ffc650}
@@ -611,10 +661,15 @@ dialog .feature {width:70px;margin:auto}
   .auras button {min-height:44px}
   #stage:not(.opening) {padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
   .home nav button {padding:4px 0 6px}
+  .shop .goal+.goods {gap:10px}
+  .shop .goal+.goods button {gap:3px;padding-block:6px 8px}
   .pet-tag {font-size:14px}
   dialog {gap:10px;padding:14px}
 }
 @media(max-height:540px) {
+  .shop .goal+.goods {gap:7px}
+  .shop .goal+.goods button {padding-block:3px 6px;gap:2px}
+  .shop .goal+.goods .item {width:28px}
   dialog[open] {gap:10px}
   .needs {gap:7px}
   .needs button {min-height:44px;padding-block:2px 6px}
@@ -646,7 +701,7 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.2.2"></main>
+    <main id="stage" data-version="0.2.3"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <dialog id="training" aria-label="Режим тестирования"></dialog>
@@ -654,7 +709,7 @@ dialog .feature {width:70px;margin:auto}
     <dialog id="relocation" aria-labelledby="house-title"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="16-d86dbc0157eecdd0">
+  <script data-build="17-b6597eb2bc58a5e2">
 (() => {
   'use strict';
 
@@ -736,9 +791,211 @@ dialog .feature {width:70px;margin:auto}
 })();
 
 ;
+// Координата вещи — середина нижнего края спрайта на общей карте 168 × 200.
+// Места и занятость одинаковы в каждом оформлении дома, включая этажи.
+(function(root) {
+  'use strict';
+  const sizes={
+    plant:[16,21], lamp:[14,22], teddy:[18,17], cushion:[20,12],
+    fir:[24,32], ornaments:[18,15], snowglobe:[16,18], gift:[16,15]
+  };
+  // Свободные прямоугольники пола между стенами, мебелью и проходами.
+  // В спальне оставляем зайку, в гостиной — середину ковра для питомца.
+  const floor=[
+    [26,91,86,140], [86,102,108,120],   // ковёр и место под когтеточкой
+    [67,157,91,189], [90,167,110,190],  // прихожая
+    [51,25,65,51], [70,41,94,54]       // у кроватки и на коврике в ванной
+  ];
+  const onFloor=(x,y)=>floor.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b);
+  const fits=([w,h],x,y,[l,t,r,b])=>x-w/2>=l&&x+w/2<=r&&y-h>=t&&y<=b;
+  const pads={};
+  for(const [id,[w,h]] of Object.entries(sizes)) {
+    // У высокой ёлки один ряд вместо двух, чтобы подсказки не сливались.
+    const points=h>22?[[39,124],[73,124],[79,189]]:
+      [[36,113],[76,113],[56,113],[36,137],[76,137],[97,119],[78,188],[100,189],[58,48],[81,53]];
+    pads[id]=points.filter(([x,y])=>floor.some(area=>fits([w,h],x,y,area)));
+  }
+  const spots=id=>typeof id==='string'&&Object.hasOwn(pads,id)?pads[id]:[];
+
+  function canPlace(id,x,y,decor,ignore=null) {
+    if(!spots(id).length||!Number.isInteger(x)||!Number.isInteger(y)||
+      !floor.some(area=>fits(sizes[id],x,y,area)))return false;
+    const [w,h]=sizes[id];
+    return !decor.some(item=>{
+      if(item===ignore)return false;
+      const [width,height]=sizes[item.id];
+      return Math.abs(x-item.x)*2<w+width&&y>item.y-height&&item.y>y-h;
+    });
+  }
+
+  // Плюсы предлагают удобные места для одного тапа. При перетаскивании
+  // проверяем всю площадь вещи с точностью до одного пикселя карты.
+  function slide(id,x,y,decor,ignore=null) {
+    if(!spots(id).length||at(decor,x,y,ignore))return null;
+    const [w,h]=sizes[id];
+    for(const [l,t,r,b] of floor) {
+      if(x<l||x>r||y<t||y>b||w>r-l||h>b-t)continue;
+      const a=Math.max(l+w/2,Math.min(r-w/2,Math.round(x)));
+      const base=Math.max(t+h,Math.min(b,Math.round(y+h/2)));
+      if(canPlace(id,a,base,decor,ignore))return [a,base];
+    }
+    return null;
+  }
+  function freeSpots(id,decor,ignore=null) {
+    const result=spots(id).filter(([x,y])=>canPlace(id,x,y,decor,ignore));
+    if(!spots(id).length)return result;
+    // Вещи могут стоять между предложенными точками. Если все плюсы в
+    // комнате заняты, ищем оставшийся свободный участок для нового плюса.
+    const [w,h]=sizes[id];
+    for(const area of floor) {
+      if(result.some(([x,y])=>fits(sizes[id],x,y,area)))continue;
+      const [l,t,r,b]=area;
+      search: for(let y=t+h;y<=b;y++)for(let x=l+w/2;x<=r-w/2;x++) {
+        if(canPlace(id,x,y,decor,ignore)) {
+          result.push([x,y]);
+          break search;
+        }
+      }
+    }
+    return result;
+  }
+
+  function at(decor,x,y,ignore=null,margin=0) {
+    return decor.find(item=>{
+      if(item===ignore)return false;
+      const [w,h]=sizes[item.id];
+      return Math.abs(x-item.x)<=w/2+margin&&y>=item.y-h-margin&&y<=item.y+margin;
+    });
+  }
+
+  // На маленьком экране допускаем промах на несколько пикселей. Если два
+  // предмета стоят рядом, прямое попадание в один важнее края другого.
+  function touch(decor,x,y) {
+    if(!onFloor(x,y))return;
+    return at(decor,x,y)||at(decor,x,y,null,4);
+  }
+
+  // Расширяем зоны для пальца только над свободным полом. Нажатие на занятую
+  // вещь не должно «прыгать» к соседнему плюсику.
+  function pick(id,x,y,decor,ignore=null,free=freeSpots(id,decor,ignore)) {
+    if(!onFloor(x,y)||at(decor,x,y,ignore))return null;
+    let best=null, distance=Infinity;
+    for(const point of free) {
+      const [a,b]=point, h=sizes[id][1];
+      const d=Math.hypot(x-a,y-b+h/2);
+      if(d<distance&&d<=Math.max(14,h/2+1)) {
+        best=point;
+        distance=d;
+      }
+    }
+    return best||slide(id,x,y,decor,ignore);
+  }
+
+  root.Placement={sizes,spots,freeSpots,canPlace,at,touch,pick,slide};
+})(typeof window==='undefined'?module.exports:window);
+
+;
+// Вещи питомца и декор путешествуют вместе с ним. В bag хранятся только
+// свободные экземпляры декора, а головной убор остаётся в гардеробе и при носке.
+((root)=>{
+  'use strict';
+  const placement=typeof window==='undefined'?require('./placement').Placement:root.Placement;
+  const goods={
+    fir:       {group:'decor',name:'Нарядная ёлка',price:30,winter:true},
+    ornaments: {group:'decor',name:'Ёлочные шары',price:10,winter:true},
+    snowglobe: {group:'decor',name:'Снежный шар',price:15,winter:true},
+    gift:      {group:'decor',name:'Подарок',price:10,winter:true},
+    plant:     {group:'decor',name:'Цветок',price:10},
+    lamp:      {group:'decor',name:'Лунная лампа',price:20},
+    teddy:     {group:'decor',name:'Плюшевый мишка',price:15},
+    cushion:   {group:'decor',name:'Пуф-лапка',price:15},
+
+    cookie:    {group:'food',name:'Имбирное печенье',price:5,food:35,winter:true},
+    apple:     {group:'food',name:'Яблоко',price:2,food:20},
+    banana:    {group:'food',name:'Банан',price:3,food:30},
+    pear:      {group:'food',name:'Груша',price:2,food:20},
+    sausage:   {group:'food',name:'Сосиска в тесте',price:6,food:60},
+    eggs:      {group:'food',name:'Яичница',price:5,food:50},
+
+    santa:     {group:'hats',name:'Праздничный колпак',price:20,winter:true},
+    firband:   {group:'hats',name:'Ободок с ёлочками',price:15,winter:true},
+    antlers:   {group:'hats',name:'Оленьи ушки',price:15},
+    beanie:    {group:'hats',name:'Шапка с помпоном',price:15},
+    bow:       {group:'hats',name:'Ободок с бантом',price:10},
+    cap:       {group:'hats',name:'Кепка',price:10}
+  };
+  const known=id=>typeof id==='string'&&Object.hasOwn(goods,id);
+  const available=(id,season)=>known(id)&&(!goods[id].winter||season==='winter');
+  function buy(s,id,season) {
+    if(!available(id,season))return false;
+    const {price,group}=goods[id],count=s.bag[id]||0;
+    if(s.coins<price||group==='hats'&&count||!Number.isSafeInteger(count+1))return false;
+    s.coins-=price;
+    s.bag[id]=count+1;
+    return true;
+  }
+  function take(s,id) {
+    if(--s.bag[id]===0)delete s.bag[id];
+  }
+  function feed(s,id) {
+    const c=s.care;
+    if(!known(id)||!goods[id].food||!s.bag[id]||c.event||Math.ceil(c.levels.food)>=100)return false;
+    take(s,id);
+    c.levels.food=Math.min(100,c.levels.food+goods[id].food);
+    c.waitingFood=false;
+    return true;
+  }
+  function wear(s,id) {
+    if(!known(id)||goods[id].group!=='hats'||!s.bag[id])return false;
+    if(s.pet.hat===id)delete s.pet.hat;
+    else s.pet.hat=id;
+    return true;
+  }
+  // Предпросмотр не затрагивает сохранение. Покупка списывается из сумки
+  // только при подтверждении, перестановка меняет координаты того же экземпляра.
+  function place(s,id,x,y,original=null) {
+    if(!known(id)||goods[id].group!=='decor')return false;
+    if(original?original.id!==id||!s.decor.includes(original):!s.bag[id])return false;
+    if(!placement.canPlace(id,x,y,s.decor,original))return false;
+    if(original)Object.assign(original,{x,y});
+    else {
+      take(s,id);
+      s.decor.push({id,x,y});
+    }
+    return true;
+  }
+  function pack(s,entry) {
+    const index=s.decor.indexOf(entry);
+    if(index<0)return false;
+    s.decor.splice(index,1);
+    s.bag[entry.id]=Math.min(Number.MAX_SAFE_INTEGER,(s.bag[entry.id]||0)+1);
+    return true;
+  }
+  function restore(s,hat) {
+    const {bag,decor}=s;
+    s.bag={};
+    s.decor=[];
+    for(const [id,item] of Object.entries(goods)) {
+      const count=bag?.[id];
+      if(Number.isSafeInteger(count)&&count>0)s.bag[id]=item.group==='hats'?1:count;
+    }
+    if(known(hat)&&goods[hat].group==='hats'&&s.bag[hat])s.pet.hat=hat;
+    if(!Array.isArray(decor))return;
+    for(const entry of decor) {
+      if(!known(entry?.id)||goods[entry.id].group!=='decor')continue;
+      const {id,x,y}=entry;
+      if(placement.canPlace(id,x,y,s.decor))s.decor.push({id,x,y});
+      else s.bag[id]=Math.min(Number.MAX_SAFE_INTEGER,(s.bag[id]||0)+1);
+    }
+  }
+  root.Stock={goods,available,buy,feed,wear,place,pack,restore};
+})(typeof window==='undefined'?module.exports:window);
+
+;
 /* Rules shared by the UI and the node:test suite. No browser APIs here. */
 (function (root) {
   'use strict';
+  const stock=typeof window==='undefined'?require('./stock').Stock:root.Stock;
   const pets = {
     corgi: ['Корги', 'Поля'], chick: ['Цыплёнок', 'Алёна'], bunny: ['Зайчик', 'Ева'],
     bear: ['Медвежонок', 'Матвей'], kitten: ['Котёнок', 'Тея'], owlcat: ['Совокот', 'Папа']
@@ -967,6 +1224,7 @@ dialog .feature {width:70px;margin:auto}
   function create(pet, now) {
     const s = {
       version: 2, pet, coins: 0, wins: 0, completed: 0, items: {}, secrets:[], trainingUnlocked:false,
+      bag:{}, decor:[],
       upgrades: { health: 0, claws: 0, teeth: 0, speed: 0 },
       offers: [], messages: {}, turn: 0, next: now, care: careState()
     };
@@ -1059,7 +1317,9 @@ dialog .feature {width:70px;margin:auto}
     try {
       const s = JSON.parse(json);
       if (![1,2].includes(s.version) || typeof s.pet.name !== 'string' || !s.pet.name.trim()) return null;
+      const hat=s.pet.hat;
       s.pet = makePet(s.pet.kind, s.pet.name, s.pet.aura);
+      stock.restore(s,hat);
       const names = contacts(s);
       if (![s.coins, s.turn, s.completed, s.wins, s.next].every(integer)
         || !furniture.every(id => integer(s.upgrades[id]) && s.upgrades[id] <= levelCount)
@@ -1779,6 +2039,108 @@ dialog .feature {width:70px;margin:auto}
     }
   }
 
+  // Головные уборы лежат на той же сетке, что и мордочка. Один прозрачный
+  // слой подходит всем питомцам и не размножает кадры анимации в frames.
+  const hats=new Map();
+  function hatSprite(id,back) {
+    const key=back&&id==='cap'?'capBack':id;
+    if(hats.has(key))return hats.get(key);
+    const layer=document.createElement('canvas');
+    layer.width=84;layer.height=76;
+    const c=layer.getContext('2d'), {r,soft,box,oval,poly,stamp}=brush(c);
+    const red='#ed355f', wine='#9f2154', pink='#ff8296';
+    const fir='#158677', jade='#46db8e', pine='#105271';
+    function pom(x,y) {
+      oval(x-6,y-6,13,13,ink);
+      oval(x-4,y-4,9,9,'#a4d5ef');
+      oval(x-4,y-4,8,7,white);
+      r(x-1,y+2,2,2,cream);
+    }
+    if(id==='beanie') {
+      pom(31,-2);
+      oval(13,0,38,20,ink);oval(15,2,34,16,pine);
+      oval(16,2,30,14,'#2198b0');oval(19,3,23,12,'#50dfda');
+      for(const x of [19,26,33,40]) {
+        r(x,7,2,3,mint);r(x+2,6,2,2,white);
+      }
+      box(10,10,44,10,'#1884a5',ink,3);
+      soft(12,12,39,5,'#4de2e1',2);
+      for(let x=14;x<=48;x+=5) {
+        r(x,13,2,4,'#1ea7b8');r(x+2,12,2,2,'#acfff0');
+      }
+      box(34,9,12,11,cream,ink,2);
+      stamp(36,12,heart,heartColors);
+    } else if(id==='cap') {
+      oval(11,-1,42,30,ink);oval(13,1,38,26,wine);
+      oval(14,1,33,21,red);oval(16,2,23,11,pink);
+      poly('#398af4',26,14,30,5,35,1,42,3,47,7,50,14);
+      poly('#7ce2ff',28,12,32,5,36,2,43,5,36,4,34,7,33,12);
+      c.clearRect(0,8+15,layer.width,layer.height); // Срез тульи под козырьком.
+      box(27,-4,10,6,gold,ink,2);
+      if(back) {
+        box(10,12,44,8,'#2865c8',ink,3);
+        box(22,11,20,9,gold,ink,2);
+        for(let x=25;x<38;x+=4)r(x,14,2,2,wine);
+      } else {
+        stamp(35,5,['...oo...','...gg...','oggggggo','.gyyyyg.','..gyyg..','.gyyyyg.','.gg..gg.'],{o:wine,g:gold,y:cream});
+        poly(ink,10,12,47,12,56,14,64,18,64,21,58,23,23,19,12,20,10,18);
+        poly('#ca5a33',12,14,46,14,60,18,62,20,56,21,23,17,12,18);
+        poly(gold,12,14,46,14,59,18,47,18,25,16,12,17);
+        r(17,14,17,2,cream);
+      }
+    } else if(id==='santa') {
+      poly(ink,10,15,14,6,25,-4,35,-7,44,-7,51,-4,58,5,58,12,49,12,51,17);
+      poly(wine,13,14,16,7,26,-2,35,-5,43,-5,50,-2,56,6,54,10,46,5,49,15);
+      poly(red,14,13,17,7,28,-2,36,-5,43,-5,50,-1,53,5,44,1,40,13);
+      poly(pink,18,10,28,0,35,-3,40,-3,32,0,25,7);
+      r(18,9,4,2,cream);
+      box(9,10,45,11,'#99c2ea',ink,4);
+      soft(11,12,40,6,white,2);
+      for(let x=15;x<45;x+=7)r(x,17,4,2,cream);
+      pom(56,10);
+    } else if(id==='bow'||id==='antlers'||id==='firband') {
+      const ribbon=id==='bow', deer=id==='antlers';
+      poly(ink,5,24,7,17,16,12,24,10,40,10,48,12,57,17,59,24,54,24,51,20,39,16,25,16,13,20,10,24);
+      poly(ribbon?'#be50da':deer?fir:red,7,22,9,18,17,14,25,12,39,12,47,14,55,18,57,22,55,22,52,19,39,14,25,14,12,19,9,22);
+      for(const side of [0,1]) {
+        const shape=(color,...points)=>poly(color,...points.map((a,j)=>side&&j%2===0?64-a:a));
+        if(ribbon) {
+          shape(ink,31,5,17,-4,10,-4,7,1,7,12,11,18,18,18,31,12);
+          shape(wine,30,7,16,-2,11,-2,9,2,9,11,12,16,17,16,30,10);
+          shape('#ff4181',28,7,16,-2,11,-2,9,2,9,11,12,14,19,12);
+          shape('#ff91bb',10,8,10,2,13,0,17,0,24,5,15,3);
+          shape(wine,17,5,28,8,25,10,20,10,22,8);
+          r(side?48:13,1,3,2,white);
+        } else if(deer) {
+          shape(ink,18,14,17,10,10,6,8,1,8,-4,14,-4,15,2,18,3,18,-6,20,-8,24,-8,25,-5,23,1,27,-2,30,1,28,5,23,8,24,14);
+          shape('#c46639',20,13,19,8,12,5,10,1,10,-2,12,-2,13,3,20,6,20,-5,23,-6,21,5,27,1,28,2,21,8,22,13);
+          shape('#ffcb6b',11,-2,12,-2,13,3,19,6,13,5,11,2);
+          r(side?42:20,-5,2,5,gold);
+          shape(ink,20,14,13,8,0,7,1,14,7,20,14,20);
+          shape('#e79342',17,14,12,10,2,9,3,13,8,18,13,18);
+          shape('#ffb38f',14,14,5,11,9,16,13,17);
+        } else {
+          const x=side?46:18;
+          poly(ink,x,-6,x-9,5,x-6,5,x-12,13,x,18,x+11,13,x+6,5,x+9,5);
+          poly(fir,x,-3,x-5,4,x-2,4,x-9,12,x,16,x+8,12,x+2,4,x+5,4);
+          poly(jade,x,-2,x-5,4,x+3,4,x-2,2);
+          poly(jade,x,4,x-8,12,x-2,11);
+          r(x-4,8,3,3,rose);r(x+2,9,3,3,gold);r(x,5,2,2,white);
+          stamp(x-4,-8,['...ooo...','...ogo...','ooogggooo','oggyyyggo','.oggyggo.','..ogggo..','.oggoggo.'],{o:'#9f4338',g:gold,y:cream});
+        }
+      }
+      if(ribbon) {
+        box(25,3,14,13,wine,ink,4);soft(27,5,10,7,rose,2);
+        r(29,6,4,2,'#ffd9ed');
+      } else {
+        oval(26,7,12,12,ink);oval(28,9,8,8,'#e57236');
+        oval(28,9,7,6,gold);r(30,10,3,2,white);r(31,14,2,3,ink);
+      }
+    } else return null;
+    hats.set(key,layer);
+    return layer;
+  }
+
   function pet(ctx, pet, x, y, scale = 1, t = 0, pose = 'idle', flip = false) {
     const happy=pose==='joy', asleep=pose==='sleep'||pose==='curl';
     const frame=pose==='walk'?Math.round(Math.sin(t*14)*3):0;
@@ -1791,15 +2153,22 @@ dialog .feature {width:70px;margin:auto}
     const p=pixels(ctx,x-16*scale,y-(32+hop)*scale,scale);
     p.soft(5,28+hop,23,5,'#42294438',2);
     aura(p,pet.aura,t);
-    drawSprite(ctx,image,x,y,scale,hop,flip);
+    drawSprite(ctx,image,x,y,scale,hop,flip,pet,pose,bob);
     if(happy){p.spark(0,5,gold);p.spark(32,1,gold);}
   }
-  function drawSprite(ctx,image,x,y,scale,hop,flip) {
+  function drawSprite(ctx,image,x,y,scale,hop,flip,animal,pose,bob) {
     ctx.save();
     ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(x),Math.round(y-scale*hop));
     if(flip)ctx.scale(-1,1);
-    ctx.drawImage(image,-Math.round(21*scale),-Math.round(36*scale),2*Math.round(21*scale),Math.round(38*scale));
+    const w=2*Math.round(21*scale),h=Math.round(38*scale),top=-Math.round(36*scale);
+    ctx.drawImage(image,-w/2,top,w,h);
+    if(animal.hat) {
+      const layer=hatSprite(animal.hat,pose==='watch'||pose==='chase');
+      const curled=pose==='curl'||pose==='rug';
+      const dx=curled?-7:0,dy=bob+(curled?12:0)+(animal.kind==='bunny'?3:0);
+      if(layer)ctx.drawImage(layer,-w/2+dx*w/84,top+dy*h/76,w,h);
+    }
     ctx.restore();
   }
 
@@ -3195,7 +3564,7 @@ dialog .feature {width:70px;margin:auto}
   const grip=['..iii..','.ihhhi.','ihbbbbi','ibbbssi','isbbbbi','.isssi.','..iii..'];
   function fetchPet(ctx,animal,x,y,scale,t,pose,flip=false) {
     const {kind,special}=animal;
-    if(pose==='joy')return pet(ctx,{kind,special},x,y,scale,t,'joy',flip);
+    if(pose==='joy')return pet(ctx,{kind,special,hat:animal.hat},x,y,scale,t,'joy',flip);
     const ready=pose==='ready', carry=pose==='carry';
     const stride=Math.round(Math.sin(t*(ready?4:17))*(ready?1:4));
     const wave=ready?Math.round(Math.sin(t*7)):Math.sign(stride);
@@ -3204,7 +3573,7 @@ dialog .feature {width:70px;margin:auto}
     const image=sprite(kind,special,pose,stride,wave,bob,ready&&(t+.8)%4.4<.13,ready&&t%3>2.7?2:0);
     const p=pixels(ctx,Math.round(x),Math.round(y),scale,flip);
     p.soft(-12+hop,-4,24-2*hop,6,'#42294438',2);
-    drawSprite(ctx,image,x,y,scale,hop,flip);
+    drawSprite(ctx,image,x,y,scale,hop,flip,animal,pose,bob);
     if(!carry)return;
 
     // Голова и задние лапки двигаются, а мяч остаётся на высоте передачи игроку.
@@ -3333,7 +3702,7 @@ dialog .feature {width:70px;margin:auto}
   // скрывает его лапки. Ткань и миску оставляем того уровня, который уже куплен.
   function carePet(ctx,who,x,y,t,{action='',flip=false,pose='idle',dirty=false,progress=0}={}) {
     const p=pixels(ctx),{rect:r,box,soft,stamp,spark}=p;
-    const animal=dirty||action?{kind:who.kind,special:who.special}:who;
+    const animal=dirty||action?{kind:who.kind,special:who.special,hat:who.hat}:who;
     const [fur,shade,light,chest]=coat[who.kind];
     x=Math.round(x);y=Math.round(y);
     const breathe=Math.round(Math.sin(t*2.5));
@@ -3346,7 +3715,7 @@ dialog .feature {width:70px;margin:auto}
       x=21;y=28;
       ctx.save();
       ctx.beginPath();ctx.rect(5,2,32,22);ctx.clip();
-      pet(ctx,{kind:who.kind},x,y+breathe,.72,t,'sleep');
+      pet(ctx,{kind:who.kind,hat:who.hat},x,y+breathe,.72,t,'sleep');
       ctx.restore();
       r(10,24,22,2,white);
       for(const a of [12,25]) {
@@ -6182,6 +6551,18 @@ dialog .feature {width:70px;margin:auto}
       box(1,2,18,7,'#ff6365');box(0,5,20,5,'#f95866');
       for(let i=4;i<18;i+=7){r(i,3,3,5,white);r(i,8,3,1,'#ffc59c');}
       r(3,3,14,1,'#ffbf90');r(7,14,1,1,sun);
+    } else if(type==='bag') {
+      box(6,0,8,6,'#a86354');r(8,2,4,2,white);
+      box(0,9,20,9,'#984278');box(2,3,16,17,'#ea5e81');
+      box(3,3,14,9,'#ff9877');r(5,4,10,1,'#ffda9d');r(4,5,2,3,'#ffb888');
+      box(5,12,10,7,'#bd4169');r(6,14,8,3,'#ff835f');r(9,8,3,6,ink);
+      r(10,9,1,4,sun);r(9,16,3,1,'#ffdf95');r(5,6,1,1,white);
+    } else if(type==='hat') {
+      box(7,0,6,6,'#fff6d2');oval(10,12,8,8,ink);oval(10,12,7,7,'#3795aa');
+      oval(9,11,6,6,'#55e6e9');r(7,6,4,1,'#cdffff');r(5,8,2,3,'#b3ffea');
+      box(0,12,20,7,'#32bbd5');r(2,13,16,1,'#a6ffed');
+      for(let x=3;x<18;x+=3)r(x,14,1,4,'#277c9d');
+      box(11,11,7,8,white);r(13,13,3,2,pink);r(14,15,1,1,pink);
     } else if(type==='pause') {
       box(4,3,5,14,'#aa6187');box(12,3,5,14,'#aa6187');
     } else if(type==='sound'||type==='mute') {
@@ -6890,6 +7271,365 @@ dialog .feature {width:70px;margin:auto}
     c.fillText(World.labels.season[season],152,18);c.textAlign='start';
   }
   window.Scenes={ paint, garden, preview, portrait, icon, meadow, reunion, weather };
+})();
+
+;
+// Вещи в комнате и на полках лавки. Каждая строка задаёт один ряд пикселей.
+// Точка прозрачна, подчёркивание даёт тень, X — лампочки гирлянды и блики.
+(() => {
+  'use strict';
+  const colors={
+    '#':'#422944','_':'#42294438',w:'#fffdf0',c:'#fff1cf',u:'#ffe1a0',
+    Y:'#ffef77',y:'#ffcb44',o:'#ff922d',O:'#d46229',
+    R:'#ff805c',r:'#f43a4c',D:'#ba224d',d:'#851c47',
+    P:'#ffcae2',p:'#ff7ba6',H:'#e54084',h:'#a93378',
+    L:'#dee1ff',l:'#bd9aff',v:'#8957c5',V:'#5c388a',
+    S:'#cdfbff',s:'#79dcff',b:'#39a6dd',B:'#3762a5',
+    G:'#d6f96e',g:'#8eda4d',a:'#4ca341',A:'#286149',
+    M:'#8bffbd',m:'#35cb8d',t:'#1e9e7a',T:'#116064',
+    C:'#ffc181',f:'#f0954b',k:'#c46438',K:'#883f36'
+  };
+  const sprites={
+    plant:[
+      '......###.......',
+      '.....#PPp###....',
+      '....#PpPpHPP#...',
+      '....#pHwyopH#...',
+      '....#PpooHpH#...',
+      '.....#HpHpH#....',
+      '.####.##h##.###.',
+      '#GGgg#.#a#.#GgA#',
+      '#gagag#Aa##ggAA#',
+      '.#gaaAg#a#gagA#.',
+      '..##aAA#aAaA##..',
+      '...K##A#aA##K...',
+      '..############..',
+      '..#uCCCCCCffk#..',
+      '..#fkkkkkkkKK#..',
+      '...#ffkppkfK#...',
+      '...#CfpwwpfK#...',
+      '...#ffkppfkK#...',
+      '.___#ffkfkk#___.',
+      '.____######____.',
+      '....________....'
+    ],
+    lamp:[
+      '.....#####....',
+      '...##Ywyy#....',
+      '..#Ywyy##.o...',
+      '.#Ywyy#..oXo..',
+      '.#Ycyy#...o...',
+      '#Ywyyy#.......',
+      '#Yyyyyo#...o..',
+      '#Yyyoyo#..oXo.',
+      '.#yyyyo##..o..',
+      '.#Yyyyooy#####',
+      '..#Yyyyooyyyo#',
+      '...#Yyyyyooy#.',
+      '....##oyoyoo#.',
+      '......#####...',
+      '......#y#.....',
+      '......#o#.....',
+      '...o..#y#..o..',
+      '....###o###...',
+      '...#LLlllvv#..',
+      '..#llvvvVVVV#.',
+      '.__#########_.',
+      '...________...'
+    ],
+    teddy:[
+      '..###........###..',
+      '.#uCf######CfCCk#.',
+      '#CfKfCuCCCCfffffk#',
+      '#CffCuuCCCfffffkK#',
+      '.##CCCCCfffffff##.',
+      '.#CCC#CCffff#ffk#.',
+      '.#CCf#fcuucf#ffk#.',
+      '.#fppfcu##ucfppk#.',
+      '..#fffcuKKucffk#..',
+      '...##fffCCfkk##...',
+      '..#Cf#PrDyyDr#fk#.',
+      '.#CfK#rrDyyrr#ffk#',
+      '.#ffk#fcuuucf#fkK#',
+      '.##CCC#cuuuc#CCC#.',
+      '.#Cffk#fkffk#Cffk#',
+      '__#ffk######kffk#_',
+      '.__###______###__.'
+    ],
+    cushion:[
+      '.....##########.....',
+      '...##LLllllllll##...',
+      '..#Llllhhllhhlllv#..',
+      '.#LlhhlPPlLPPlhhlv#.',
+      '#LllPPlllhhlllPPlvv#',
+      '#lllvlllhPPhlllvlvv#',
+      '#vlllllhPPPPhlllvvv#',
+      '#vlvvllhPPPPHllvvvV#',
+      '.#vllvvvHHHHvvvvlV#.',
+      '._#VvvvvvllvvvvVV#_.',
+      '.__##############__.',
+      '....____________....'
+    ],
+    fir:[
+      '...........##...........',
+      '..........#yy#..........',
+      '.......###YXYy###.......',
+      '.......#YwXXXYYo#.......',
+      '........#yXXXYo#........',
+      '.........#Yyyo#.........',
+      '........#Yyoyyo#........',
+      '........###mm###........',
+      '.........#Mmgm#.........',
+      '........#Mmgttm#........',
+      '.......#MmmXymtt#.......',
+      '......#MmPpmmXYmt#......',
+      '.....#MmtprDmttmmm#.....',
+      '.....#tmtmDtmTTtmt#.....',
+      '......#mMTTmmMMtt#......',
+      '.....#MMmyXmmGtttm#.....',
+      '....#MmXymmtmSsbttm#....',
+      '...#MmymmtmtmsbBtyXg#...',
+      '...#mtmMtTTtmtBttgtt#...',
+      '....###tTMMmtTttMt##....',
+      '....#MMgmmmMMmmtmtm#....',
+      '...#MmmSsmgmmXyymttm#...',
+      '..#MgmmbBtXyytttXgPpt#..',
+      '.#MmmtyXymttMmmttprDtm#.',
+      '#MtyXmtmMMtmPptMmtDtmtt#',
+      '#mtmMtmttmtprDtmtmtmtmT#',
+      '.##TttTTMtmMDtmMTTttT##.',
+      '...###..###tt###..###...',
+      '.......#CCCCffff#.......',
+      '......_#ffkfkkkK#___....',
+      '....____########_____...',
+      '.......____________.....'
+    ],
+    ornaments:[
+      '.......####.......',
+      '..###..#Yy#..###..',
+      '..#y#######..#y#..',
+      '.###d#PSsbb######.',
+      '#PRrP#Swsbb#Ppplv#',
+      '#RwrD#ssbbB#Lwlvv#',
+      '#rrDD#bbBBV#llvvV#',
+      '.#DDDd#BBV#vvvvV#.',
+      '##################',
+      '#MmmmmmTyyTmmmmtT#',
+      '#ttttttTooTtttttT#',
+      '.#mMmmmTyyTmmmtT#.',
+      '.#mttttTyoTttttT#.',
+      '__##############__',
+      '..______________..'
+    ],
+    snowglobe:[
+      '.....######.....',
+      '...##Sssssb##...',
+      '..#Swwsssssbb#..',
+      '.#Swss###swsbb#.',
+      '.#Swbbrrr#ssbb#.',
+      '#Sss##rrr##ssbb#',
+      '#Sws#w#ww##bsbb#',
+      '#Sss#wwwoo#sbbb#',
+      '#ss#SwSwwS#bbwB#',
+      '#ssb#rrrr#bbBBV#',
+      '.#ww#SS#SrD#ww#.',
+      '.#wwSww#wSDSww#.',
+      '..##wwwSSSSS##..',
+      '..#yyyyyyyyyo#..',
+      '.#rRrrryyrrrDD#.',
+      '.#rDDDDyyDDDDd#.',
+      '__############__',
+      '..____________..'
+    ],
+    gift:[
+      '...###....###...',
+      '..#Ywy#..#Ywy#..',
+      '..#y#yo##oy#y#..',
+      '..#yo#YyyY#oy#..',
+      '...##Yyyyoyo#...',
+      '.##############.',
+      '#PRRRRdYwydRrrD#',
+      '#RrrrrdYyydrrDD#',
+      '.######oyo#####.',
+      '.#PrrrdYcydrrD#.',
+      '.#RrrrdYyydrrD#.',
+      '.#RrrrdYyydrrD#.',
+      '.#DDDDdyoodDDd#.',
+      '__############__',
+      '..____________..'
+    ],
+    apple:[
+      '........##............',
+      '.......#fK#....#####..',
+      '........#k#.###Gggg#..',
+      '........#K##Ggggaa#...',
+      '.........#K#gggaA#....',
+      '.....####.##AAA##.....',
+      '...##PRRR#K#RRRR##....',
+      '..#PRRRrrrdrrRRrrr#...',
+      '.#PRwwwRRrrrrrrrRDD#..',
+      '.#RwwRRRrrrrrrrrrrD#..',
+      '#RRwRRRrrrrrrrrrrrDD#.',
+      '#RRRRrrrrrrrrrrrrrDD#.',
+      '#RrrrrrrrrrrrrrrrrDd#.',
+      '#RrrrrrrrrrrrrrrrDDd#.',
+      '.#rrrrrrrrrrrrrrrDD#..',
+      '.#rRrrrrrrrrrrrDDDd#..',
+      '..#rRrrrrrrrrrDDDd#...',
+      '..#DRRrrrrDDDDDDdd#...',
+      '...#DDrrDDDdDDddd#....',
+      '..__##dddd###dd##___..',
+      '._____####___##______.',
+      '....______________....'
+    ],
+    banana:[
+      '.................###....',
+      '................#ffK#...',
+      '................#kkK#...',
+      '................#yo#....',
+      '................#Yo#....',
+      '................#Yyo#...',
+      '...............#wYyo#...',
+      '...............#wYyo#...',
+      '..............#wYYyo#...',
+      '.............#wYYyyo#...',
+      '............#wYYyyyo#...',
+      '..........##cYYYyyo#....',
+      '........##cYYYyyyyo#....',
+      '..######ccYYyyyyyo#.....',
+      '.#kYYYYYYYyyyyyyo#......',
+      '.#KYyyyyyyyyyyyo#.......',
+      '..#oyyyyyyyyyoo#........',
+      '...#ooyyyyooo##.........',
+      '....##ooooo##...........',
+      '.....######_________....',
+      '..____________________..',
+      '.....______________.....'
+    ],
+    sausage:[
+      '.................####...',
+      '................#PRrD#..',
+      '.............###RwrDDD#.',
+      '...........##uyy#rrDDd#.',
+      '..........#uwwyyof#Dd#..',
+      '.........#uwwcyyyok##...',
+      '.......##Kucyyyyyok#....',
+      '......#uccKyyyyyook#....',
+      '.....#uwwcyfoyyookK#....',
+      '....#ucwcyyykoookK#.....',
+      '...#kccyyyyyokkk##......',
+      '..#ucKyyyyyooK##........',
+      '..#ccyKyyyook#..........',
+      '..#yyyoKookK#...........',
+      '.##oyyokKK##............',
+      '#Rr#okk###..............',
+      '#Rrr#K#.................',
+      '#rDDd#______________....',
+      '.####_________________..',
+      '....________________....'
+    ],
+    eggs:[
+      '........########........',
+      '.....###SwwwwwwS###.....',
+      '...##Ssw########wsS##...',
+      '..#Ssb##wwwwwwww##bsS#..',
+      '.#Ss##wwwwwcwwwwww##sS#.',
+      '.#s#wwwwwwwwwwyyyyww#b#.',
+      '#Ss#wwwggwwwwycwyyoowbs#',
+      '#Sw#wwyyyywwwyyyyyyo#bs#',
+      '#Sw#wywcyyywwoyyyyoo#bs#',
+      '#Ss#cyyyyyyowwooooOccbs#',
+      '#bs#cooyyyyoowwwwwcc#bb#',
+      '.#s##cooooOwwwwggcc##b#.',
+      '.#bs#ccwwwwwwwwwccc#bb#.',
+      '..#bs##cccccccccc##bb#..',
+      '..#bbss##########ssbb#..',
+      '...##bssssssssssssb##...',
+      '...__##BBBBBBBBBB##__...',
+      '.._____##########_____..',
+      '....________________....',
+      '........________........'
+    ],
+    pear:[
+      '...........##.......',
+      '..........#fk#......',
+      '...#####.#fk#.......',
+      '...#Gggg#aK#........',
+      '....#gaaA#K#........',
+      '.....###goo#........',
+      '.......#GYgg#.......',
+      '......#GwYGga#......',
+      '......#GYGGga#......',
+      '.....#GwYGGgga#.....',
+      '....#GwwYGGggga#....',
+      '...#GwYYGGGgggga#...',
+      '..#GwYYGGGGggggga#..',
+      '.#GYGYGGGGggggggga#.',
+      '.#GGGGGGggggggggga#.',
+      '.#GGGGggggggggggga#.',
+      '.#Ggggggggggggggaa#.',
+      '..#gggggggggggaaa#..',
+      '...#aaaaaaaaaaaA#...',
+      '..__############__..',
+      '.__________________.',
+      '....____________....'
+    ],
+    cookie:[
+      '........######........',
+      '......##uCCCCf##......',
+      '.....#uwwwwwwwwf#.....',
+      '.....#Cwffffffwf#.....',
+      '....#uwf##ff##fwk#....',
+      '....#Cwf##ff##fwk#....',
+      '....#Cfpwffffwpfk#....',
+      '.....#fffwwwwffk#.....',
+      '..####fkkfffffkk####..',
+      '.#uCff#rrrryyrr#ffCf#.',
+      '#uwfff#DDDDyyDD#fffwf#',
+      '#Cwfffffffmmfffffffwk#',
+      '.#ffffkfffmmffkkfffk#.',
+      '..####kfffffffk#####..',
+      '.....#ffffppffkk#.....',
+      '....#fffffppfffk#.....',
+      '....#fwwwffffwwfk#....',
+      '...#ffccff##ffccf#....',
+      '...#fffffk##kfffkk#...',
+      '...#kffkk#..#kkkkK#...',
+      '..__#####____#####....',
+      '....______________....'
+    ]
+  };
+
+  // Статичные предметы рисуем один раз. Для светящихся храним два кадра.
+  const cache=new Map();
+  function draw(ctx,id,x,y,scale=1,t=0) {
+    const rows=sprites[id];
+    if(!Array.isArray(rows))return;
+    const bright=(id==='fir'||id==='lamp')&&Math.sin(t*3)>0;
+    const key=bright?id+'*':id;
+    let image=cache.get(key);
+    if(!image) {
+      image=document.createElement('canvas');
+      image.width=rows[0].length;
+      image.height=rows.length;
+      const c=image.getContext('2d');
+      rows.forEach((row,j)=>{
+        for(let i=0;i<row.length;i++) {
+          const pixel=row[i];
+          if(pixel==='.')continue;
+          c.fillStyle=pixel==='X'?(bright?colors.w:colors.y):colors[pixel];
+          c.fillRect(i,j,1,1);
+        }
+      });
+      cache.set(key,image);
+    }
+    const w=Math.round(scale*image.width),h=Math.round(scale*image.height);
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,Math.round(x-w/2),Math.round(y)-h,w,h);
+    ctx.restore();
+  }
+  window.Goods={draw};
 })();
 
 ;
@@ -9587,7 +10327,7 @@ dialog .feature {width:70px;margin:auto}
   }
 
   // Ходьба с запасом пути на следующий узел, чтобы бег оставался быстрым и при 30 кадрах/с.
-  function start(stage,{save,progress:campaign,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast}) {
+  function start(stage,{save,progress:campaign,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast,onDecor,placement}) {
     const $=selector=>stage.querySelector(selector);
     const canvas=$('#rooms'), pet=save.pet;
     const house=Storeys.create(canvas,save.house), {width,height,frame:c,project}=house;
@@ -9596,19 +10336,24 @@ dialog .feature {width:70px;margin:auto}
     const floor=$('.floor'), map=$('.map'), bubble=$('[data-do=wish]');
     const warning=$('.wash-warning'), status=$('#care-status'), nav=$('nav');
     const buttons=stage.querySelectorAll('.bar button,nav button,.wall-photo,.levels button');
-    if(campaign.photo) {
+    if(campaign.photo&&!placement) {
       const photo=$('.wall-photo'),[x,y]=project(Art.spots.photo);
       photo.style.left=x/width*100+'%';
       photo.style.top=y/height*100+'%';
     }
-    let at=Art.spots.start, route=[], flip=false, nextTV=6, ice=0, joy=0;
+    // После расстановки появляемся рядом с обновкой, чтобы её было видно.
+    const arrival=[Art.spots.start,[42,134],[74,134],[96,130]].find(
+      ([x,y])=>!Placement.at(save.decor,x,y-19,null,8))||Art.spots.start;
+    let at=arrival, route=[], flip=false, nextTV=6, ice=0, joy=0;
     let action='', elapsed=0, approach=0, wish=null, progress, countdown, seconds, lastAnchor;
     const caption=$('.pastime');
     let quiet=0, delay=8, plan=[], leisure='', playing=0, requesting=false, playingBall;
+    let press,skipClick=false;
 
     // Фоновые занятия можно прервать первым же касанием. Они не входят в busy,
     // не меняют шкалы и не сохраняют маршрут при выходе из домика.
     function interrupt() {
+      cancelPress();
       quiet=0;delay=8;
       if(!leisure)return;
       route=[];
@@ -9661,7 +10406,7 @@ dialog .feature {width:70px;margin:auto}
       }
     }
     function resize() {
-      const w=Math.floor(Math.min(floor.clientWidth-(house.triple?48:0),floor.clientHeight*width/height));
+      const w=Math.floor(Math.min(floor.clientWidth-(levelButtons.length?48:0),floor.clientHeight*width/height));
       map.style.width=w+'px';
       map.style.height=Math.floor(w*height/width)+'px';
       lastAnchor=null;
@@ -9669,6 +10414,90 @@ dialog .feature {width:70px;margin:auto}
     const observer=new ResizeObserver(resize);
     observer.observe(floor);
     resize();
+
+    function point(e) {
+      const rect=canvas.getBoundingClientRect();
+      return house.unproject((e.clientX-rect.left)*width/rect.width,(e.clientY-rect.top)*height/rect.height);
+    }
+
+    function drawThing(id,x,y,t) {
+      c.save();
+      // Привязка к середине предмета исключает переход на соседний этаж у порога.
+      house.transform(y-Placement.sizes[id][1]/2);
+      Goods.draw(c,id,x,y,1,t);
+      c.restore();
+    }
+    function drawDecor(t) {
+      for(const item of save.decor) {
+        if(item!==placement?.ignore)drawThing(item.id,item.x,item.y,t);
+      }
+    }
+
+    // У режима расстановки своя обработка карты. Пока примеряем вещь,
+    // обычные маршруты, просьбы, уход и звуки телевизора не запускаются.
+    if(placement) {
+      const {id,ignore,choose}=placement;
+      const [w,h]=Placement.sizes[id];
+      const free=Placement.freeSpots(id,save.decor,ignore);
+      const {r,box}=Scenes.paint(c);
+      let selected,drag,sliding=false;
+      function select(p) {
+        if(!p)return toast('Выбери место с плюсиком');
+        selected=p;
+        if(!sliding)sound('step');
+        choose(...p);
+      }
+      canvas.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        sliding=false;
+        const p=point(e);
+        if(!p||!Placement.pick(id,...p,save.decor,ignore,free))return;
+        drag={pointer:e.pointerId,x:e.clientX,y:e.clientY};
+        canvas.setPointerCapture(e.pointerId);
+      };
+      canvas.onpointermove=e=>{
+        if(drag?.pointer!==e.pointerId||!sliding&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+        sliding=true;
+        const p=point(e);
+        const next=p&&Placement.slide(id,...p,save.decor,ignore);
+        if(next&&(next[0]!==selected?.[0]||next[1]!==selected?.[1]))select(next);
+      };
+      canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
+      canvas.onclick=e=>{
+        if(sliding){sliding=false;return;}
+        const p=point(e);
+        select(p&&Placement.pick(id,...p,save.decor,ignore,free));
+      };
+      canvas.onkeydown=e=>{
+        if(!e.key.startsWith('Arrow')||!free.length)return;
+        e.preventDefault();
+        const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+        select(free[selected?(free.indexOf(selected)+delta+free.length)%free.length:0]);
+      };
+      function preview(t) {
+        house.draw(t,save,campaign,selected?house.section(selected[1]).n:0);
+        drawDecor(t);
+        r(0,0,width,height,'#281b4059');
+        for(const p of free) {
+          if(selected&&Math.abs(selected[0]-p[0])<w/2+6&&Math.abs(selected[1]-p[1])<h/2+6)continue;
+          const [x,y]=project([p[0],p[1]-h/2]);
+          box(x-7,y-7,15,16,'#25746d');
+          box(x-7,y-7,15,14,'#fff8dd');
+          r(x-5,y-5,11,10,'#41dba4');
+          r(x-1,y-4,3,8,'#243553');
+          r(x-4,y-1,9,3,'#243553');
+        }
+        if(!selected)return;
+        const [x,y]=selected;
+        const [l,top]=project([x-w/2,y-h]),[right,bottom]=project([x+w/2,y]);
+        for(const a of [l-2,right])for(const b of [top-2,bottom]) {
+          r(a===right?a-3:a,b,5,2,'#ffec82');
+          r(a,b===bottom?b-3:b,2,5,'#ffec82');
+        }
+        drawThing(id,x,y,t);
+      }
+      return {draw:preview,destroy:()=>observer.disconnect()};
+    }
 
     function move(distance) {
       if(reduced && route.length) {at=route.at(-1);route=[];return;}
@@ -9702,17 +10531,18 @@ dialog .feature {width:70px;margin:auto}
       const [x,y]=project(at), k=map.clientWidth/width;
       if(!k)return;
       const w=bubble.offsetWidth/k, h=bubble.offsetHeight/k;
-      const targets=['health','tv','claws','teeth','bath','toilet','speed','balcony'];
-      if(campaign.photo)targets.push('photo');
-      if(pet.special&&pet.kind==='kitten')targets.push('berry');
+      const targets=['health','tv','claws','teeth','bath','toilet','speed','balcony'].map(key=>Art.spots[key]);
+      if(campaign.photo)targets.push(Art.spots.photo);
+      if(pet.special&&pet.kind==='kitten')targets.push(Art.spots.berry);
+      for(const item of save.decor)targets.push([item.x,item.y-Placement.sizes[item.id][1]/2]);
       let best;
       for(const below of leisure==='watch'?[true,false]:[false,true]) {
         const top=below?y+5:y-31-h;
         if(top<0||top+h>height)continue;
         for(const offset of [w/2,w/2+11,w-13,13]) {
           const left=Math.max(0,Math.min(width-w,x-offset));
-          const covered=targets.filter(key=>{
-            const [a,b]=project(Art.spots[key]);
+          const covered=targets.filter(target=>{
+            const [a,b]=project(target);
             return a>left-7&&a<left+w+7&&b>top-1&&b<top+h+3;
           }).length;
           if(!best||covered<best.covered)best={left,below,covered};
@@ -9812,6 +10642,7 @@ dialog .feature {width:70px;margin:auto}
         return 1-ms/care.duration;
       }
       if(!action) {
+        if(press)return 0;
         if(!leisure)move(dt*76);
         wander(dt);
         return 0;
@@ -9828,7 +10659,7 @@ dialog .feature {width:70px;margin:auto}
       if(action||!house.triple||![1,2,3].includes(n))return;
       interrupt();
       route=[];
-      at=[null,[76,180],Art.spots.start,[48,48]][n];
+      at=[null,[76,180],arrival,[48,48]][n];
       joy=.7;
       ice=0;
       sound('step');
@@ -9848,6 +10679,7 @@ dialog .feature {width:70px;margin:auto}
         for(const button of levelButtons)button.setAttribute('aria-pressed',button.dataset.do==='floor/'+level);
       }
       house.draw(t,save,campaign,level);
+      drawDecor(t);
       const pastime=route.length?'':leisure;
       if(campaign.opponent&&!action&&pastime!=='watch'&&(nextTV-=dt)<=0){sound('tv');nextTV=31;}
       const [x,y]=at.map(Math.round);
@@ -9862,6 +10694,11 @@ dialog .feature {width:70px;margin:auto}
       const {heart,r,oval,spark}=Scenes.paint(c);
       if(joy)heart(x,Math.max(3,y-34),'#f95883');
       c.restore();
+      if(press) {
+        const [a,b]=project([press.item.x,press.item.y]);
+        r(a-9,b,18,4,'#422944');
+        r(a-8,b+1,Math.min(16,16*(performance.now()-press.start)/holdTime),2,'#ffde65');
+      }
       if(ice) {
         c.save();house.transform(Art.spots.berry[1]);
         for(let i=0;i<9;i++)r(137+Math.round(i/2),76+i,10-i,1,'#da8849');
@@ -9894,13 +10731,50 @@ dialog .feature {width:70px;margin:auto}
           id==='balcony'?x>=116&&y>=153:near(spot,16,15))return furnish(id);
       }
       if(touchPet)return begin('pet');
+      if(Placement.touch(save.decor,x,y))return toast('Зажми, чтобы переставить');
       sound('step');
       route=walk(at,x,y);
     }
+    const holdTime=500;
+    function cancelPress() {
+      if(!press)return;
+      clearTimeout(press.timer);
+      press=null;
+      skipClick=true;
+    }
+    canvas.style.webkitTouchCallout='none';
+    canvas.oncontextmenu=e=>e.preventDefault();
+    canvas.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return cancelPress();
+      skipClick=false;
+      if(action||!save.decor.length)return;
+      const p=point(e);
+      const item=p&&Placement.touch(save.decor,...p);
+      if(!item)return;
+      canvas.setPointerCapture(e.pointerId);
+      press={item,pointer:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now()};
+      press.timer=setTimeout(()=>{
+        interrupt();
+        if(action||document.hidden||!canvas.isConnected)return;
+        sound('tap');
+        onDecor(item);
+      },holdTime);
+    };
+    canvas.onpointermove=e=>{
+      if(press?.pointer===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)cancelPress();
+    };
+    canvas.onpointerup=e=>{
+      if(press?.pointer!==e.pointerId)return;
+      cancelPress();
+      skipClick=false;
+    };
+    canvas.onpointercancel=canvas.onlostpointercapture=cancelPress;
+    window.addEventListener('blur',cancelPress);
+    document.addEventListener('visibilitychange',cancelPress);
     canvas.onclick=e=>{
-      const rect=canvas.getBoundingClientRect();
-      const point=house.unproject((e.clientX-rect.left)*width/rect.width,(e.clientY-rect.top)*height/rect.height);
-      if(point)interact(...point);
+      if(skipClick)return;
+      const p=point(e);
+      if(p)interact(...p);
     };
     canvas.onkeydown=e=>{
       if(action)return;
@@ -9910,7 +10784,12 @@ dialog .feature {width:70px;margin:auto}
       if(e.key===' '||e.key==='Enter'){e.preventDefault();begin('pet');}
     };
     return {draw,begin,interrupt,goToFloor,pause:interrupt,get busy(){return !!action;},
-      destroy(){interrupt();observer.disconnect();}};
+      destroy(){
+        interrupt();
+        observer.disconnect();
+        window.removeEventListener('blur',cancelPress);
+        document.removeEventListener('visibilitychange',cancelPress);
+      }};
   }
   window.Home={activities,start};
 })();
@@ -10985,6 +11864,184 @@ dialog .feature {width:70px;margin:auto}
 })();
 
 ;
+// Витрина и рюкзак пользуются одним каталогом и теми же спрайтами, что и дом.
+(() => {
+  'use strict';
+  const {goods}=Stock;
+  const tabs={
+    furniture:['Мебель','bed'],items:['Бонусы','wand'],decor:['Декор','flower'],
+    food:['Еда','bowl'],hats:['Шапки','hat']
+  };
+  const groups=['decor','food','hats'];
+  const picture=id=>'<canvas class="sample" width="88" height="88" data-good="'+id+'" aria-hidden="true"></canvas>';
+  function paint(canvas,pet) {
+    const id=canvas.dataset.good, c=canvas.getContext('2d');
+    c.imageSmoothingEnabled=false;
+    if(goods[id].group==='hats')Art.pet(c,{...pet,hat:id,aura:null},44,80,2);
+    else {
+      const [w,h]=Placement.sizes[id]||[24,22];
+      const k=Math.floor(80/Math.max(w,h));
+      Goods.draw(c,id,44,44+h*k/2,k);
+    }
+  }
+
+  function init(stage,{state,show,modal,home,arrange,supplies,amount,btn,back,icon,primary,
+    needMeter,petImage,toast,sound,persist}) {
+    let tab,inventory,season,selection;
+    const seasonNow=()=>World.current.season;
+    const owns=id=>state().bag[id]>0;
+    const inBag=group=>Object.keys(goods).filter(id=>goods[id].group===group&&owns(id));
+    const groupsWithGoods=group=>inBag(group).length||group==='decor'&&state().decor.length;
+    const heading=()=>'<div class="bar">'+back('home')+'<h1>'+(inventory?'Мои вещи':'Лавка')+'</h1>'+amount(state().coins)+'</div>';
+    function categories() {
+      return '<div class="tabs departments">'+(inventory?groups:Object.keys(tabs)).map(key=>{
+        const [name,sprite]=tabs[key], action=inventory?'bag/':'shop/';
+        return '<button data-do="'+action+key+'" aria-pressed="'+(key===tab)+'">'+icon(sprite)+name+'</button>';
+      }).join('')+'</div>';
+    }
+    function card(id,index) {
+      const item=goods[id],s=state(), placed=index!==undefined;
+      const unique=item.group==='hats',owned=unique&&owns(id);
+      const note=placed?'В домике':owned?(s.pet.hat===id?'Надето':'В рюкзаке'):
+        inventory?'× '+s.bag[id]:amount(item.price);
+      const command=placed?'manage/'+index:(inventory?'inspect/':'offer/')+id;
+      return btn(command,
+        (item.winter?icon('winter','winter-tag'):'')+picture(id)+'<span>'+item.name+'</span>'+
+        '<small>'+note+'</small>', 'merch'+(placed||owned?' owned':''));
+    }
+    function shelf() {
+      const s=state();
+      const ids=inventory?inBag(tab):Object.keys(goods).filter(id=>goods[id].group===tab&&Stock.available(id,season));
+      const placed=inventory&&tab==='decor'?s.decor:[];
+      if(!ids.length&&!placed.length) {
+        const label={decor:'Здесь будут украшения для дома',food:'Здесь будут угощения',hats:'Здесь будут шапки и ободки'};
+        return '<div class="empty-bag">'+icon('bag')+'<p>'+label[tab]+'</p></div>';
+      }
+      const tip=!inventory&&season!=='winter'?
+        '<p class="winter-tip">'+icon('winter')+'Включи зиму дома, чтобы увидеть зимние товары.</p>':'';
+      return '<div class="scroll goods collection">'+ids.map(id=>card(id)).join('')+
+        placed.map(({id},index)=>card(id,index)).join('')+tip+'</div>';
+    }
+    function open(group,bag=false,keepScroll=false) {
+      const top=keepScroll?stage.querySelector('.scroll')?.scrollTop:0;
+      tab=group;
+      inventory=bag;
+      season=seasonNow();
+      const list=groups.includes(tab)?shelf():supplies(tab);
+      const link=inventory?btn('shop/'+tab,icon('shop')+'В лавку'+icon('right'),'switch-store'):
+        btn(groups.includes(tab)?'bag/'+tab:'bag',icon('bag')+'Мои вещи'+icon('right'),'switch-store');
+      show(inventory?'bag shop':'shop',heading()+categories()+list+link,'home');
+      if(top&&stage.querySelector('.scroll'))stage.querySelector('.scroll').scrollTop=top;
+    }
+    const shop=(group='furniture')=>open(group);
+    const bag=(group=groups.find(groupsWithGoods)||'decor')=>open(group,true);
+    function refresh() {
+      if(season!==seasonNow()&&!inventory&&groups.includes(tab))open(tab,false,true);
+    }
+    function offer(id) {
+      const item=goods[id];
+      if(item.group==='hats'&&owns(id))return inspect(id);
+      const hint=item.food?'Сытость +'+item.food+'%':item.group==='hats'?'Можно надеть и снять в разделе «Мои вещи».':'После покупки выбери место в домике.';
+      const enough=state().coins>=item.price;
+      modal(item.name,picture(id)+'<p>'+hint+'</p>'+
+        (enough?primary('purchase/'+id,'Купить'+amount(item.price)):
+          '<p>Не хватает '+(item.price-state().coins)+' монет.</p>'+primary('phone','К сообщениям'))+
+        btn('resume','Закрыть'));
+    }
+    function purchase(id) {
+      if(!Stock.buy(state(),id,seasonNow())) {
+        open(tab,false,true);
+        toast('Проверь сезон и монеты');
+        return;
+      }
+      persist();sound('coin');
+      open(tab,false,true);
+      inspect(id,true);
+    }
+    function inspect(id,bought=false) {
+      if(!owns(id))return;
+      const item=goods[id],s=state();
+      let detail='',action;
+      if(item.group==='food') {
+        detail=needMeter('food');
+        const gain=Math.min(100-Math.ceil(s.care.levels.food),item.food);
+        action=gain?primary('feed/'+id,'Покормить · +'+gain+'%'):'<p>Питомец уже сыт!</p>';
+      } else if(item.group==='hats') {
+        action=primary('wear/'+id,s.pet.hat===id?'Снять':'Надеть');
+      } else {
+        action=Placement.freeSpots(id,s.decor).length?primary('place/'+id,'Поставить'):'<p>Нет места. Убери другую вещь в рюкзак.</p>';
+      }
+      modal(bought?'Покупка в рюкзаке!':item.name,picture(id)+
+        (bought?'<p>'+item.name+'</p>':'')+detail+action+btn('resume',bought?'К покупкам':'Закрыть'));
+    }
+    function feed(id) {
+      const s=state();
+      if(!Stock.feed(s,id))return;
+      persist();sound('food');
+      open(tab,inventory,true);
+      modal('Ням-ням!','<div class="snack">'+petImage('me')+picture(id)+icon('heart')+'</div>'+
+        needMeter('food')+primary('resume','Готово'));
+    }
+    function wear(id) {
+      const s=state();
+      if(!Stock.wear(s,id))return;
+      persist();sound('magic');
+      open(tab,inventory,true);
+      toast(s.pet.hat?'Надето!':'Убрано в рюкзак');
+    }
+    function manage(entry) {
+      const index=state().decor.indexOf(entry);
+      if(index<0)return;
+      modal(goods[entry.id].name,picture(entry.id)+
+        primary('moveDecor/'+index,'Переставить')+btn('pack/'+index,icon('bag')+'В инвентарь')+btn('resume','Закрыть'));
+    }
+    function pack(index) {
+      const s=state();
+      if(!Stock.pack(s,s.decor[index]))return;
+      persist();sound('good');
+      if(stage.classList.contains('bag'))open('decor',true,true);
+      else home();
+      toast('Вещь в рюкзаке');
+    }
+    function place(id,ignore=null) {
+      const fromHome=stage.classList.contains('home');
+      selection={id,ignore,fromHome,choose(x,y) {
+        selection.point=[x,y];
+        const confirm=stage.querySelector('[data-do=confirmDecor]');
+        if(confirm.disabled) {
+          confirm.disabled=false;
+          stage.querySelector('.where small').textContent='Можно подвинуть пальцем';
+        }
+      }};
+      arrange(selection);
+    }
+    function cancelDecor() {
+      const {fromHome}=selection;
+      selection=null;
+      if(fromHome)home();
+      else open('decor',inventory);
+    }
+    function confirmDecor() {
+      if(!selection?.point)return;
+      const {id,point,ignore}=selection;
+      if(!Stock.place(state(),id,...point,ignore))return toast('Выбери свободное место');
+      selection=null;
+      persist();sound('good');home();
+      toast('Зажми вещь, чтобы переставить');
+    }
+    return {shop,refresh,manage,cancelDecor,commands:{
+      shop,bag,offer,purchase,inspect,feed,wear,place,pack,cancelDecor,confirmDecor,
+      manage:i=>manage(state().decor[i]),
+      moveDecor(i) {
+        const entry=state().decor[i];
+        if(entry)place(entry.id,entry);
+      }
+    }};
+  }
+  window.Boutique={init,paint,picture};
+})();
+
+;
 (() => {
   'use strict';
   const $ = sel => document.querySelector(sel);
@@ -11010,6 +12067,7 @@ dialog .feature {width:70px;margin:auto}
   };
   function decorate(el) {
     for (const canvas of el.querySelectorAll('canvas[data-icon]')) Scenes.icon(ctx(canvas),canvas.dataset.icon);
+    for (const canvas of el.querySelectorAll('canvas[data-good]')) Boutique.paint(canvas,save.pet);
     for (const canvas of el.querySelectorAll('canvas[data-face]')) Scenes.portrait(ctx(canvas),canvas.dataset.face);
     for (const canvas of el.querySelectorAll('canvas[data-pet]')) {
       const pet = canvas.dataset.pet==='me' ? {...save.pet,aura:null} : {kind:canvas.dataset.pet};
@@ -11045,7 +12103,7 @@ dialog .feature {width:70px;margin:auto}
   // Считаем только время активной игры. Для уже начатой передышки в сохранении
   // есть отдельный срок по часам телефона, который не зависит от частоты кадров.
   function advanceCare(now) {
-    if(!save || screen==='opening' || document.hidden || pausedByMenu() || component?.paused || component?.busy) {
+    if(!save || screen==='opening' || screen==='arrange' || document.hidden || pausedByMenu() || component?.paused || component?.busy) {
       lastTick=0;
       return;
     }
@@ -11122,6 +12180,7 @@ dialog .feature {width:70px;margin:auto}
     if(!World.update(new Date(Date.now()),view))return;
     displayWorld();
     if(relocation.open)village.refresh();
+    if(screen==='shop')boutique.refresh();
   }
   // Не перезапускаем сцену при смене даты или освещения.
   setInterval(()=>{if(!document.hidden)refreshWorld();},1000);
@@ -11331,14 +12390,29 @@ dialog .feature {width:70px;margin:auto}
       '<button data-do="bathroom" class="wash-warning" hidden>'+icon('bath')+'Питомец давно не мылся!'+icon('right')+'</button>'+
       '<div id="care-status" role="status" hidden></div>'+
       '<nav>'+btn('needs',icon('heart')+'Уход')+btn('phone',icon('phone')+'Телефон'+badge())+
-      btn('fetch',icon('ball')+'Мячик')+
+      btn('fetch',icon('ball')+'Мячик')+btn('bag',icon('bag')+'Вещи','','Мои вещи')+
       btn('shop',icon('shop')+'Лавка')+btn('tv',icon('tv')+'Новости'+alert,'news')+'</nav>');
     updateWallet();
-    component=Home.start(stage,{save,progress,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast});
+    component=Home.start(stage,{save,progress,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast,onDecor:boutique.manage});
+    drawHome();
+    Updates.applyIfReady();
+  }
+  function drawHome() {
     const garden=Scenes.garden($('.garden'));
     draw=(t,dt)=>{garden(t);component.draw(t,dt);};
     draw(reduced?0:time,0);
-    Updates.applyIfReady();
+  }
+  function arrange(placement) {
+    const id=placement.id;
+    show('arrange home','<canvas class="garden" aria-hidden="true"></canvas>'+
+      '<div class="where">'+Boutique.picture(id)+'<div><h1>'+Stock.goods[id].name+'</h1>'+
+      '<small role="status">Коснись плюсика</small></div></div>'+
+      '<div class="floor"><div class="map"><canvas id="rooms" tabindex="0" '+
+      'aria-label="Выбери место. Переключай плюсики стрелками."></canvas></div></div>'+
+      '<div class="place-actions">'+btn('cancelDecor','Отмена')+
+      '<button class="primary" data-do="confirmDecor" disabled>Поставить</button></div>','home');
+    component=Home.start(stage,{save,progress:Game.progress(save),placement,reduced,sound,toast});
+    drawHome();
   }
 
   function needMeter(id) {
@@ -11377,7 +12451,8 @@ dialog .feature {width:70px;margin:auto}
     modal(activity.title||furniture[0],
       '<div class="care-item">'+icon(sprite,'feature')+needMeter(activity.need)+'</div>'+
       (id==='scratch'?'<small>Ещё и активность +20%</small>':'')+
-      primary('care/'+id,activity.label)+upgrade+btn('resume','Закрыть'));
+      primary('care/'+id,activity.label)+
+      (id==='food'?btn('bag/food',icon('bag')+'Еда из рюкзака'):'')+upgrade+btn('resume','Закрыть'));
   }
   function care(id) {
     if(id==='bath') {
@@ -11475,19 +12550,16 @@ dialog .feature {width:70px;margin:auto}
     return '<div class="goal">'+icon('tv')+'<span>До боя №'+(save.wins+1)+'<small>Мебель уровня '+target+'</small></span>'+
       '<b>'+count+' из '+total+'</b></div>';
   }
-  function shop(tab='furniture') {
+  function supplies(tab) {
     const furniture=tab==='furniture', list=furniture?upgrades:items;
-    show('shop','<div class="bar">'+back('home')+'<h1>Лавка</h1>'+amount(save.coins)+'</div>'+
-      '<div class="tabs"><button data-do="shop" aria-pressed="'+furniture+'">Для дома</button>'+
-      '<button data-do="shop/items" aria-pressed="'+!furniture+'">Предметы</button></div>'+
-      (furniture?goal():'')+
+    return (furniture?goal():'')+
       '<div class="scroll goods">'+Object.entries(list).map(([id,[label,hint,sprite]])=>{
         const cost=Game.price(save,id);
         const level=furniture?Game.furnitureLevel(save,id):0;
         return btn('product/'+id,icon(furniture?sprite:id,'item')+label+
           '<small>'+hint+(furniture?' · Ур. '+level:'')+'</small>'+
           (cost==null?(furniture?'Готово':'Куплено'):amount(cost)),cost==null?'owned':'');
-      }).join('')+'</div>');
+      }).join('')+'</div>';
   }
   function product(id) {
     const furniture=!!upgrades[id];
@@ -11670,8 +12742,10 @@ dialog .feature {width:70px;margin:auto}
     draw(0);
     if(!fromWall&&musicOff)sound('ending');
   }
+  const boutique=Boutique.init(stage,{state:()=>save,show,modal,home,arrange,supplies,amount,btn,back,icon,primary,
+    needMeter,petImage,toast,sound,persist});
   const commands={
-    ...village.commands,code:codeEntry,codeBack:closeCode,houses:chooseHouse,
+    ...boutique.commands,...village.commands,code:codeEntry,codeBack:closeCode,houses:chooseHouse,
     floor:n=>component.goToFloor(Number(n)),
     view(kind) {
       view=kind==='auto'?{}:World.cycle(kind,new Date(Date.now()),view);
@@ -11708,7 +12782,7 @@ dialog .feature {width:70px;margin:auto}
     aura(id) {aura=id;joy=time+.6;stage.onchoice();},
     house() {sound('good');},
     prev() {opening(step-1);},
-    pause:menu, resume:dismiss, home, phone, profile, shop, product, chat, tv, fight, reunion,
+    pause:menu, resume:dismiss, home, phone, profile, product, chat, tv, fight, reunion,
     training:trainingList, leaveTraining, practice:id=>practice(Number(id)),
     retry:()=>component?.retry?.(),
     needs, furnish, care, photo:()=>reunion(true), fetch:playFetch, bathroom:()=>furnish('bath'),
@@ -11731,7 +12805,7 @@ dialog .feature {width:70px;margin:auto}
       if(!Game.buy(save,id))return;
       persist();sound('coin');
       if(screen==='home')home();
-      else shop(upgrades[id]?'furniture':'items');
+      else boutique.shop(upgrades[id]?'furniture':'items');
       if(upgrades[id]&&screen==='shop')return;
       if(upgrades[id]&&Game.progress(save).opponent)toast('Срочные новости! Включи телевизор!');
       else toast(upgrades[id]?'Стало уютнее! '+upgrades[id][1]+' +1':'Теперь у тебя есть '+items[id][0].toLowerCase()+'!');
@@ -11753,6 +12827,7 @@ dialog .feature {width:70px;margin:auto}
     else if(e.key==='Escape') {
       e.preventDefault();
       if(['home','task','fetch','opening'].includes(screen))menu();
+      else if(screen==='arrange')boutique.cancelDecor();
       else if(screen==='chat') phone();
       else home();
     }
