@@ -275,6 +275,9 @@ button[aria-pressed=true]:not(.square) {
 .money {display:flex;justify-content:center;align-items:center;gap:5px;flex:none;font-size:1.05em}
 button.money {background:#fff1b0;padding:4px 9px 6px}
 .money .ico {width:29px}
+button.money:has(.large) {padding-inline:3px}
+.bar .money.large {font-size:clamp(10px,3.2vw,14px);gap:2px}
+.bar .money.large .ico {width:1.5em}
 .floor {flex:1;min-height:0;position:relative}
 .floor .map {position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%}
 .floor .levels+.map {right:48px;max-width:calc(100% - 48px)}
@@ -464,8 +467,8 @@ dialog h2 {overflow-wrap:anywhere}
 dialog p {line-height:1.5}
 dialog small {color:#735061}
 dialog .feature {width:70px;margin:auto}
-#popup:has(.practice-button) {gap:clamp(7px,1.6dvh,14px);padding:clamp(12px,2.4dvh,20px)}
-#popup:has(.practice-button) p {font-size:.92em;line-height:1.3}
+#popup:has(.shortcuts) {gap:clamp(7px,1.6dvh,14px);padding:clamp(12px,2.4dvh,20px)}
+#popup:has(.shortcuts) p {font-size:.92em;line-height:1.3}
 .mix {display:flex;gap:8px}
 .mix:empty {display:none}
 .mix button {flex:1;gap:5px;font-size:clamp(14px,4vw,17px);padding:4px 3px 7px}
@@ -480,6 +483,9 @@ dialog .feature {width:70px;margin:auto}
 #code-form {display:flex;flex-direction:column;gap:12px}
 #code-form input {padding:8px;text-align:center;font-size:18px}
 #code-error {color:#aa244f;font-size:.95em}
+#codes>.money:not(.large) {font-size:1.65em}
+#codes>.money .ico {width:1.6em}
+#code-result {overflow-wrap:anywhere}
 #codes>canvas {width:120px;align-self:center}
 #relocation {
   width:min(100%,460px);max-width:100%;height:100dvh;max-height:100dvh;
@@ -640,7 +646,7 @@ dialog .feature {width:70px;margin:auto}
 </head>
 <body>
   <div id="game">
-    <main id="stage" data-version="0.2.1"></main>
+    <main id="stage" data-version="0.2.2"></main>
     <aside id="toast" role="status" hidden></aside>
     <dialog id="popup" aria-labelledby="modalTitle"></dialog>
     <dialog id="training" aria-label="Режим тестирования"></dialog>
@@ -648,7 +654,7 @@ dialog .feature {width:70px;margin:auto}
     <dialog id="relocation" aria-labelledby="house-title"></dialog>
     <div id="rotate">Поверни телефон вертикально</div>
   </div>
-  <script data-build="15-eaa4946e56dc40bc">
+  <script data-build="16-d86dbc0157eecdd0">
 (() => {
   'use strict';
 
@@ -834,8 +840,18 @@ dialog .feature {width:70px;margin:auto}
   }
   function enterCode(s,input) {
     if(typeof input!=='string')return null;
-    input=input.replace(/[‐‑–—]/g,'-');
-    if(same(input,'Злодей'))return 'training';
+    input=normal(input).replace(/[‐‑–—]/g,'-');
+    if(input==='злодеи') {
+      s.trainingUnlocked=true;
+      return 'training';
+    }
+    const money=input.match(/^деньги\s+(\d+)$/);
+    if(money) {
+      const coins=Number(money[1]);
+      if(!coins||!Number.isSafeInteger(s.coins+coins))return null;
+      s.coins+=coins;
+      return 'coins';
+    }
     const id=secretHouses.find(id=>same(input,houses[id].code));
     if(!id)return null;
     if(!s.secrets.includes(id))s.secrets.push(id);
@@ -950,7 +966,7 @@ dialog .feature {width:70px;margin:auto}
   const contacts = s => [...friends.filter(n => !same(n, s.pet.name)), ...family];
   function create(pet, now) {
     const s = {
-      version: 2, pet, coins: 0, wins: 0, completed: 0, items: {}, secrets:[],
+      version: 2, pet, coins: 0, wins: 0, completed: 0, items: {}, secrets:[], trainingUnlocked:false,
       upgrades: { health: 0, claws: 0, teeth: 0, speed: 0 },
       offers: [], messages: {}, turn: 0, next: now, care: careState()
     };
@@ -1030,7 +1046,7 @@ dialog .feature {width:70px;margin:auto}
     } else {
       if (action === 'charm' && s.items.charm) delete s.items.charm;
       else if (action !== 'done' || !o.active) return false;
-      s.coins += reward;
+      s.coins = Math.min(Number.MAX_SAFE_INTEGER,s.coins+reward);
       s.completed++;
     }
     s.messages[o.who] = { job: o.job, action };
@@ -1068,6 +1084,7 @@ dialog .feature {width:70px;margin:auto}
       }
       if (s.wins>levelCount || (s.extraWins!==undefined && !integer(s.extraWins))) return null;
       s.care = careState(s.care);
+      s.trainingUnlocked=s.trainingUnlocked===true;
       s.secrets=Array.isArray(s.secrets)?secretHouses.filter(id=>s.secrets.includes(id)):[];
       restorePlots(s);
       return s;
@@ -5407,10 +5424,7 @@ dialog .feature {width:70px;margin:auto}
         <button data-command="resume" class="primary ar-action">Продолжить</button>
         <div class="mix"></div>
         <button data-command="retry" class="ar-action">Начать заново</button>
-        <div class="shortcuts">
-          ${options.onCode?'<button data-command="code" class="code-button">Ввести код</button>':''}
-          ${options.onTraining?'<button data-command="training" class="practice-button">Тестовые бои</button>':''}
-        </div>
+        <div class="shortcuts"></div>
         <button data-command="exit" class="ar-action">${training?'К злодеям':'Домой'}</button>
       </div>`;
     container.replaceChildren(scene);
@@ -5640,6 +5654,7 @@ dialog .feature {width:70px;margin:auto}
       paused = true;
       options.battleMusic?.(null);
       options.soundControls?.(overlay.querySelector('.mix'));
+      options.shortcuts?.(overlay.querySelector('.shortcuts'));
       cancelAnimationFrame(frame);
       board.inert = true;
       overlay.querySelector('.ar-advice').textContent=moves[fight.phase==='patrol'?fight.nextMove:fight.move].tip;
@@ -5678,8 +5693,6 @@ dialog .feature {width:70px;margin:auto}
       } else if (action === 'pause') pause();
       else if (action === 'resume') resume();
       else if (action === 'retry'&&paused) finish('retry');
-      else if (action === 'training'&&paused) options.onTraining?.();
-      else if (action === 'code'&&paused) options.onCode?.();
       else if (action === 'exit') finish('exit');
       else if (action === 'heal' && !potion.hidden && fight.heal()) {
         potion.hidden = true;
@@ -11178,6 +11191,10 @@ dialog .feature {width:70px;margin:auto}
     row.lastElementChild.disabled=muted;
     decorate(row);
   }
+  function shortcuts(row) {
+    row.innerHTML=btn('code','Ввести код','code-button')+
+      (save.trainingUnlocked&&!training.contains(row)?btn('training','Тестовые бои','practice-button'):'');
+  }
   const statusText = () => '<small>Версия '+stage.dataset.version+' · <span id="status">'+offline+'</span></small>';
   function menu() {
     component?.pause?.();
@@ -11193,13 +11210,14 @@ dialog .feature {width:70px;margin:auto}
       : 'Улучши четыре вещи в домике, чтобы открыть бой по ТВ. Победа откроет новые улучшения.';
     modal(creating?'Как играть':'Пауза',
       '<p>'+hint+'</p>'+primary('resume',creating?'Понятно':'Продолжить')+
-      (!creating ? '<div class="mix"></div>' : '')+
-      (!creating ? '<div class="shortcuts">'+btn('code','Ввести код','code-button')+
-        btn('training','Тестовые бои','practice-button')+'</div>' : '')+
+      (!creating ? '<div class="mix"></div><div class="shortcuts"></div>' : '')+
       (screen==='home'&&save.wins?btn('houses','Выбор домика','houses-button'):'')+
       (screen==='home'?btn('restart','Начать заново'):component?.retry?btn('retry','Начать заново'):'')+
       (!storageOK?'<p>Сохранение на устройстве недоступно</p>':'')+statusText());
-    if(!creating)soundControls(popup.querySelector('.mix'));
+    if(!creating) {
+      soundControls(popup.querySelector('.mix'));
+      shortcuts(popup.querySelector('.shortcuts'));
+    }
   }
   function draft() {return Game.makePet(kind,nickname,aura);}
   function opening(n) {
@@ -11282,7 +11300,14 @@ dialog .feature {width:70px;margin:auto}
       }
     };
   }
-  const amount = coins => '<span class="money">'+icon('coin')+coins+'</span>';
+  const amount = coins => '<span class="money'+(coins>=1000000?' large':'')+'">'+icon('coin')+coins+'</span>';
+  function updateWallet() {
+    const wallet=stage.querySelector('button.money');
+    if(!wallet)return;
+    wallet.setAttribute('aria-label','Монеты · '+save.coins);
+    wallet.innerHTML=amount(save.coins);
+    decorate(wallet);
+  }
   const badge=()=>save.offers.length?'<span class="badge">'+save.offers.length+'</span>':'';
   function home(keepOffers=false) {
     if(!keepOffers&&Game.tick(save,Date.now()))persist();
@@ -11292,7 +11317,7 @@ dialog .feature {width:70px;margin:auto}
       btn('profile',petImage('me')+'<div class="pet-name"><span>'+esc(save.pet.name)+'</span>'+
         '<small class="pastime" hidden></small></div>','avatar')+
       (save.wins?btn('houses','<canvas width="68" height="65" aria-hidden="true" data-address></canvas>','address','Выбор домика'):'')+
-      btn('shop',amount(save.coins),'money','Монеты · '+save.coins)+'</div>'+
+      btn('shop','','money')+'</div>'+
       '<div class="bar calendar" role="group" aria-label="Вид домика">'+
       btn('view/phase','')+btn('view/auto','','today')+btn('view/season','')+'</div>'+
       '<div class="floor">'+(Game.houses[save.house].floors===3?
@@ -11308,6 +11333,7 @@ dialog .feature {width:70px;margin:auto}
       '<nav>'+btn('needs',icon('heart')+'Уход')+btn('phone',icon('phone')+'Телефон'+badge())+
       btn('fetch',icon('ball')+'Мячик')+
       btn('shop',icon('shop')+'Лавка')+btn('tv',icon('tv')+'Новости'+alert,'news')+'</nav>');
+    updateWallet();
     component=Home.start(stage,{save,progress,sound,persist,reduced,furnish,tv,playFetch,icon,decorate,toast});
     const garden=Scenes.garden($('.garden'));
     draw=(t,dt)=>{garden(t);component.draw(t,dt);};
@@ -11499,7 +11525,7 @@ dialog .feature {width:70px;margin:auto}
       '<form id="code-form"><label class="name">'+
       '<input id="secret-code" aria-label="Секретный код" maxlength="40" placeholder="Секретный код" '+
       'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>'+
-      '<p id="code-error" role="alert" hidden>Такого кода нет. Попробуй ещё!</p>'+
+      '<p id="code-error" role="alert" hidden></p>'+
       '<button class="primary" type="submit">Проверить</button></form>'+btn('codeBack','Назад');
     codes.showModal();
     const input=$('#secret-code'), error=$('#code-error');
@@ -11507,25 +11533,39 @@ dialog .feature {width:70px;margin:auto}
     input.oninput=()=>{error.hidden=true;input.removeAttribute('aria-invalid');};
     $('#code-form').onsubmit=e=>{
       e.preventDefault();
+      const {coins,trainingUnlocked}=save;
       const id=Game.enterCode(save,input.value);
       if(!id) {
+        error.textContent=/^деньги(?:\s|$)/i.test(input.value.trim())?
+          'Проверь сумму. Введи целое число больше нуля, например «Деньги 100».':'Такого кода нет. Попробуй ещё!';
         error.hidden=false;
         input.setAttribute('aria-invalid','true');
         input.focus();
         input.select();
         return;
       }
-      sound('magic');
+      sound(id==='coins'?'coin':'magic');
       if(id==='training') {
         closeCode();
+        if(!trainingUnlocked) {
+          persist();
+          document.querySelectorAll('.shortcuts').forEach(shortcuts);
+        }
         trainingList();
         return;
       }
       persist();
-      const when=save.wins?'Коснись плюса на лужайке, чтобы купить домик.':'После первой победы его можно будет купить на лужайке.';
-      codes.innerHTML='<h2 id="code-title">Секрет открыт!</h2><canvas width="68" height="65"></canvas>'+
-        '<p id="code-result">«'+Game.houses[id].name+'»<br>'+when+'</p>'+primary('codeBack','Понятно');
-      Facades.draw(ctx(codes.querySelector('canvas')),id,34,62);
+      if(id==='coins') {
+        updateWallet();
+        codes.innerHTML='<h2 id="code-title">Монеты получены!</h2>'+amount('+'+(save.coins-coins))+
+          '<p id="code-result">На счету '+save.coins+'</p>'+primary('codeBack','Понятно');
+        decorate(codes);
+      } else {
+        const when=save.wins?'Коснись плюса на лужайке, чтобы купить домик.':'После первой победы его можно будет купить на лужайке.';
+        codes.innerHTML='<h2 id="code-title">Секрет открыт!</h2><canvas width="68" height="65"></canvas>'+
+          '<p id="code-result">«'+Game.houses[id].name+'»<br>'+when+'</p>'+primary('codeBack','Понятно');
+        Facades.draw(ctx(codes.querySelector('canvas')),id,34,62);
+      }
       codes.querySelector('button').focus();
     };
   }
@@ -11550,6 +11590,7 @@ dialog .feature {width:70px;margin:auto}
 
   // Тестовая арена живёт поверх паузы. Ни игра, ни задание под ней не пересоздаются.
   function trainingList() {
+    if(!save?.trainingUnlocked)return;
     practiceArena?.destroy();
     practiceArena=null;
     lastTick=0;
@@ -11575,11 +11616,11 @@ dialog .feature {width:70px;margin:auto}
     lastTick=0;
   }
   function practice(level,retry=false) {
-    if(!training.open||!Number.isInteger(level)||level<1||level>Arena.levelCount)return;
+    if(!save?.trainingUnlocked||!training.open||!Number.isInteger(level)||level<1||level>Arena.levelCount)return;
     const pet={...save.pet};
     const levels=Object.fromEntries(Object.keys(upgrades).map(id=>[id,level]));
     const stats=Game.stats({pet,upgrades:levels,items:{}});
-    practiceArena=Arena.start(training,{pet,stats,level,training:true,retry,potion:true,reduced,sound,battleMusic,soundControls,onCode:codeEntry,
+    practiceArena=Arena.start(training,{pet,stats,level,training:true,retry,potion:true,reduced,sound,battleMusic,soundControls,shortcuts,
       onEnd:result=>result==='retry'?practice(level,true):trainingList()});
   }
   training.addEventListener('cancel',e=>{
@@ -11590,7 +11631,7 @@ dialog .feature {width:70px;margin:auto}
     const level=Game.progress(save).opponent;
     if(!level)return tv();
     show('battle','');
-    component=Arena.start(stage,{pet:save.pet,stats:Game.stats(save),level,retry,onTraining:trainingList,onCode:codeEntry,battleMusic,soundControls,
+    component=Arena.start(stage,{pet:save.pet,stats:Game.stats(save),level,retry,battleMusic,soundControls,shortcuts,
       potion:!!save.items.potion,reduced,sound,
       onPotion(){delete save.items.potion;persist();},
       onVictory(){if(Game.win(save,level))persist();},
